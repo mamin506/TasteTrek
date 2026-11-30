@@ -106,4 +106,26 @@ h1 {
   box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.15);
   font-size: calc(var(--cell) * 0.58);
   line-height: 1;
+  transition: scale 140ms ease-out, box-shadow 140ms ease-out;
+}
+
+.tile.lifted {
+  z-index: 2;
+  scale: 1.12;
+  box-shadow: 0 3px 0 rgb(214 168 128 / 0.45), 0 14px 28px rgb(150 90 50 / 0.3);
+}
+
+.cell.merge-target::before {
+  background: rgb(255 222 160 / 0.95);
+  box-shadow: 0 0 0 3px rgb(255 196 110 / 0.9), 0 0 18px rgb(255 196 110 / 0.75);
+}
+
+.cell.merge-target .tile {
+  scale: 1.06;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
 }
