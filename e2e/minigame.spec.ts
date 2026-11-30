@@ -53,7 +53,8 @@ test('小游戏 opens a full-screen overlay with a stack of tiles that fits with
   expect(tiles).toBeGreaterThanOrEqual(75)
   expect(await page.locator(freeTiles).count()).toBeGreaterThan(0)
   expect(await page.locator('[data-tile][data-free="false"]').count()).toBeGreaterThan(0)
-  await expect(page.locator('[data-tray]')).toHaveCount(7)
+  await expect(page.locator('[data-tray]')).toHaveCount(5)
+  await expect(page.locator('[data-tray-locked]')).toHaveCount(2)
   await expect(page.locator(trayTiles)).toHaveCount(0)
   await expect(page.locator('[data-tool="undo"]')).toBeDisabled()
   await expect(page.locator('[data-tool="remove"]')).toBeDisabled()
@@ -122,7 +123,7 @@ test('greedy play until the tray fills ends the run, and 再来一局 deals a ne
   while ((await minigame.getAttribute('data-status')) === 'playing') await takeGreedily(page)
 
   await expect(minigame).toHaveAttribute('data-status', 'lost')
-  await expect(page.locator(trayTiles)).toHaveCount(7)
+  await expect(page.locator(trayTiles)).toHaveCount(5)
   await expect(page.getByRole('button', { name: '再来一局' })).toBeVisible()
   expect(await overflow(page)).toEqual({ x: 0, y: 0 })
 

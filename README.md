@@ -56,4 +56,4 @@ To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fi
 npm run difficulty
 ```
 
-The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. `npm test` fails if the greedy win rate on the standard deal leaves the 15% to 30% band.
+The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. `npm test` fails if the greedy win rate on the standard deal leaves the 0.5% to 6% band.

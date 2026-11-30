@@ -96,8 +96,11 @@ describe('the tray', () => {
     expect(g.status).toBe('playing')
   })
 
-  test('the seventh tile with no triple loses the game', () => {
-    const six = row(['rice', 'rice', 'fish', 'fish', 'sushi', 'sushi'], 10, 4)
+  // Pairs only, one short of a full tray, so the next tile decides.
+  const almostFull = (['rice', 'rice', 'fish', 'fish', 'sushi', 'sushi'] as const).slice(0, TRAY_SLOTS - 1)
+
+  test('filling the last slot with no triple loses the game', () => {
+    const six = row([...almostFull], 10, 4)
     const ramen = tile(1, 'ramen', 0, 0)
     const g = game([ramen, tile(2, 'ramen', 2, 0)], six)
 
@@ -107,14 +110,14 @@ describe('the tray', () => {
     expect(next.status).toBe('lost')
   })
 
-  test('a seventh tile that makes a triple clears instead of losing', () => {
-    const six = row(['rice', 'rice', 'fish', 'fish', 'sushi', 'sushi'], 10, 4)
+  test('a last-slot tile that makes a triple clears instead of losing', () => {
+    const six = row([...almostFull], 10, 4)
     const rice = tile(1, 'rice', 0, 0)
     const g = game([rice, tile(2, 'ramen', 2, 0)], six)
 
     const next = tap(g, rice)
 
-    expect(kindsOf(next.tray)).toEqual(['fish', 'fish', 'sushi', 'sushi'])
+    expect(kindsOf(next.tray)).toEqual(almostFull.filter((k) => k !== 'rice'))
     expect(next.status).toBe('playing')
   })
 

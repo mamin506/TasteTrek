@@ -1,7 +1,9 @@
 import type { KindId } from './kinds.ts'
 import { seeded, shuffled } from './random.ts'
 
-export const TRAY_SLOTS = 7
+export const TRAY_SLOTS = 5
+// Slots drawn locked beside the tray, so a reward can unlock them later.
+export const LOCKED_SLOTS = 2
 // 移出 moves this many tiles from the front of the tray to the holding row.
 export const REMOVE_COUNT = 3
 

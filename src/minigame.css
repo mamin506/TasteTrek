@@ -305,3 +305,11 @@
     transition: none;
   }
 }
+
+.mini-tray .mini-slot-locked {
+  display: grid;
+  place-items: center;
+  background: rgb(160 120 90 / 0.12);
+  font-size: calc(var(--slot) * 0.32);
+  opacity: 0.55;
+}

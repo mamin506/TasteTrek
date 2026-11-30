@@ -12,11 +12,11 @@ describe('standard deal difficulty', () => {
     expect(report.solutionFullestTray).toBeLessThanOrEqual(3)
   })
 
-  test('a greedy player with no tools wins 15% to 30% of deals', () => {
+  test('a greedy player with no tools wins 0.5% to 6% of deals', () => {
     const rate = report.greedyWins / report.games
 
-    expect(rate).toBeGreaterThanOrEqual(0.15)
-    expect(rate).toBeLessThanOrEqual(0.3)
+    expect(rate).toBeGreaterThanOrEqual(0.005)
+    expect(rate).toBeLessThanOrEqual(0.06)
   })
 
   test('a greedy run wins exactly when it never needs a seventh slot', () => {

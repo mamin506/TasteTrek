@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { deal, type Deal } from './minigame/deal.ts'
 import { kinds } from './minigame/kinds.ts'
-import { canUse, isFree, placeInTray, play, REMOVE_COUNT, TOOLS, TRAY_SLOTS, type Action, type Game, type Result, type Tile, type Tool } from './minigame/model.ts'
+import { canUse, isFree, LOCKED_SLOTS, placeInTray, play, REMOVE_COUNT, TOOLS, TRAY_SLOTS, type Action, type Game, type Result, type Tile, type Tool } from './minigame/model.ts'
 import { seeded } from './minigame/random.ts'
 import './minigame.css'
 
@@ -166,6 +166,11 @@ export function MinigameView({ onFinish, onClose }: Props) {
                 </div>
               )
             })}
+            {Array.from({ length: LOCKED_SLOTS }, (_, i) => (
+              <div key={`locked-${i}`} class="mini-slot mini-slot-locked" data-tray-locked aria-label="未解锁">
+                🔒
+              </div>
+            ))}
           </div>
         </div>
       </div>
