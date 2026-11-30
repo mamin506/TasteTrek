@@ -1,4 +1,4 @@
-import { chains, generators, type ChainId, type GeneratorId } from './content.ts'
+import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
 import {
   COLS,
   ORDER_COUNT,
@@ -22,9 +22,9 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 2
+export const VERSION = 3
 
-// The stored shape, version 2. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 3. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
 type SaveFile = {
@@ -34,6 +34,8 @@ type SaveFile = {
   coins: number
   orders: { wants: SavedItem[] }[]
   orderSeed: number
+  levels: Record<GeneratorId, GeneratorLevel>
+  spawnSeed: number
 }
 
 type Raw = { readonly [key: string]: unknown }
@@ -44,6 +46,8 @@ type Migration = (save: Raw) => Raw
 const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Version 1 had no coins or orders, and called the sold item `recycled`. parse draws the orders.
   1: ({ recycled, ...save }) => ({ ...save, sold: recycled, coins: 0, orders: [], orderSeed: startingGame.orderSeed }),
+  // Version 2 had no generator levels. parse puts each generator it doesn't find at level 1.
+  2: (save) => ({ ...save, levels: {}, spawnSeed: startingGame.spawnSeed }),
 }
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`
@@ -68,14 +72,17 @@ export function serialize(game: Game): string {
     coins: game.coins,
     orders: game.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
     orderSeed: game.orderSeed,
+    levels: game.levels,
+    spawnSeed: game.spawnSeed,
   }
   return JSON.stringify(save)
 }
 
 // Reads a stored save. Text that isn't a save of a known version, or whose board isn't
 // COLS × ROWS cells, gives null. Inside a readable save, a cell or sold item that isn't a
-// real piece becomes empty, coins that aren't a whole number from 0 up become 0, and an
-// order that isn't a real order, or repeats an earlier one, is drawn again.
+// real piece becomes empty, coins that aren't a whole number from 0 up become 0, an order
+// that isn't a real order, or repeats an earlier one, is drawn again, and a generator
+// without a real level is at level 1.
 export function parse(text: unknown): Game | null {
   if (typeof text !== 'string') return null
   let data: unknown
@@ -86,7 +93,7 @@ export function parse(text: unknown): Game | null {
   }
   const save = isRaw(data) ? migrate(data) : null
   if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
-  const { coins, orderSeed } = save
+  const { coins, orderSeed, spawnSeed } = save
   const slots: (Order | null)[] = []
   for (let i = 0; i < ORDER_COUNT; i++) {
     const order = Array.isArray(save.orders) ? orderFrom(save.orders[i]) : null
@@ -97,8 +104,8 @@ export function parse(text: unknown): Game | null {
     sold: itemOf(save.sold),
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
     ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed),
-    levels: startingGame.levels,
-    spawnSeed: startingGame.spawnSeed,
+    levels: levelsOf(save.levels),
+    spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
   }
 }
 
@@ -156,6 +163,16 @@ function orderFrom(value: unknown): Order | null {
   const wants = value.wants.map(itemOf)
   if (!wants.every((want) => want !== null && want.level >= 2)) return null
   return wants.length === 1 || wants.length === 2 ? orderOf(wants as [Item] | [Item, Item]) : null
+}
+
+// Every generator in content.ts, each at its saved level if that is a real one, else at level 1.
+function levelsOf(value: unknown): Record<GeneratorId, GeneratorLevel> {
+  const saved = isRaw(value) ? value : {}
+  const levelOf = (id: GeneratorId): GeneratorLevel => {
+    const level = saved[id]
+    return typeof level === 'number' && Object.hasOwn(generatorLevels, level) ? (level as GeneratorLevel) : 1
+  }
+  return { riceBasket: levelOf('riceBasket'), fishingRod: levelOf('fishingRod') }
 }
 
 function isSeed(value: unknown): value is number {

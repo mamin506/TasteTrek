@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest'
 import { COLS, ROWS, boardFrom, cell, generator, item, orderOf, startingBoard, startingGame, type Game } from './model.ts'
 import { DISCARDED_KEY, SAVE_KEY, clearSave, loadGame, migrate, parse, saveGame, serialize } from './save.ts'
 
-// A game some way into play: generators moved, items merged up both chains, a 🍙 sold,
-// coins earned, and three orders on the cards.
+// A game some way into play: generators moved and upgraded, items merged up both chains,
+// a 🍙 sold, coins earned, and three orders on the cards.
 const game: Game = {
   board: boardFrom([
     [0, 0, generator('fishingRod')],
@@ -18,12 +18,12 @@ const game: Game = {
   coins: 137,
   orders: [orderOf([item('fish', 3)]), orderOf([item('rice', 2), item('rice', 4)]), orderOf([item('rice', 2), item('rice', 2)])],
   orderSeed: 2024,
-  levels: startingGame.levels,
-  spawnSeed: startingGame.spawnSeed,
+  levels: { riceBasket: 3, fishingRod: 2 },
+  spawnSeed: 31337,
 }
 
 // The stored JSON of `game`, as a plain object to break on purpose.
-type Stored = { version: unknown; board: unknown[]; sold: unknown; coins: unknown; orders: unknown[]; orderSeed: unknown }
+type Stored = { version: unknown; board: unknown[]; sold: unknown; coins: unknown; orders: unknown[]; orderSeed: unknown; levels: unknown; spawnSeed: unknown }
 const stored = () => JSON.parse(serialize(game)) as Stored
 const text = (value: unknown) => JSON.stringify(value)
 
@@ -37,10 +37,10 @@ describe('serialize and parse', () => {
     expect(serialize(parse(serialize(game))!)).toBe(serialize(game))
   })
 
-  test('the stored form is version 2 with pieces named by their content ids', () => {
+  test('the stored form is version 3 with pieces and generators named by their content ids', () => {
     const save = stored()
 
-    expect(save.version).toBe(2)
+    expect(save.version).toBe(3)
     expect(save.board).toHaveLength(COLS * ROWS)
     expect(save.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'rice', level: 5 })
     expect(save.board[cell(0, 0)]).toEqual({ kind: 'generator', id: 'fishingRod' })
@@ -49,6 +49,8 @@ describe('serialize and parse', () => {
     expect(save.coins).toBe(137)
     expect(save.orders[1]).toEqual({ wants: [{ kind: 'item', chain: 'rice', level: 2 }, { kind: 'item', chain: 'rice', level: 4 }] })
     expect(save.orderSeed).toBe(2024)
+    expect(save.levels).toEqual({ riceBasket: 3, fishingRod: 2 })
+    expect(save.spawnSeed).toBe(31337)
   })
 })
 
@@ -63,7 +65,7 @@ describe('parse starts fresh on a save it cannot recognise', () => {
     ['no version', text({ ...stored(), version: undefined })],
     ['version as text', text({ ...stored(), version: '1' })],
     ['version 0, older than any save', text({ ...stored(), version: 0 })],
-    ['version 3, from a newer build', text({ ...stored(), version: 3 })],
+    ['version 4, from a newer build', text({ ...stored(), version: 4 })],
     ['a fractional version', text({ ...stored(), version: 1.5 })],
     ['no board', text({ ...stored(), board: undefined })],
     ['a board that is not a list', text({ ...stored(), board: { 0: null } })],
@@ -171,6 +173,42 @@ describe('parse empties what is wrong inside a readable save', () => {
     expect(parsed.orderSeed).toBe(startingGame.orderSeed)
   })
 
+  test.each([
+    ['level 0', 0],
+    ['level 4, past the top', 4],
+    ['a fractional level', 2.5],
+    ['a level below 0', -1],
+    ['a level as text', '2'],
+    ['no level', undefined],
+    ['null', null],
+  ])('a generator at %s is at level 1 and the rest stays', (_, bad) => {
+    const parsed = parse(text({ ...stored(), levels: { riceBasket: bad, fishingRod: 2 } }))
+
+    expect(parsed).toEqual({ ...game, levels: { riceBasket: 1, fishingRod: 2 } })
+  })
+
+  test('a level for a generator content.ts does not know is dropped', () => {
+    expect(parse(text({ ...stored(), levels: { riceBasket: 3, fishingRod: 2, oven: 3 } }))).toEqual(game)
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['a list', [3, 2]],
+    ['text', 'max'],
+  ])('levels that are %s put every generator at level 1', (_, bad) => {
+    expect(parse(text({ ...stored(), levels: bad }))).toEqual({ ...game, levels: { riceBasket: 1, fishingRod: 1 } })
+  })
+
+  test.each([
+    ['below 0', -1],
+    ['a fraction', 0.5],
+    ['2^32 or more', 2 ** 32],
+    ['text', '31337'],
+    ['missing', undefined],
+  ])('a spawn seed %s is replaced and the rest stays', (_, bad) => {
+    expect(parse(text({ ...stored(), spawnSeed: bad }))).toEqual({ ...game, spawnSeed: startingGame.spawnSeed })
+  })
+
   test('a second copy of a generator is dropped', () => {
     const save = stored()
     save.board[cell(6, 0)] = { kind: 'generator', id: 'fishingRod' }
@@ -216,11 +254,11 @@ describe('a version 1 save', () => {
     expect(new Set(parsed.orders.map((order) => JSON.stringify(order))).size).toBe(3)
   })
 
-  test('draws the same orders every time, and then saves as version 2', () => {
+  test('draws the same orders every time, and then saves as version 3', () => {
     const parsed = parse(text(v1))!
 
     expect(parse(text(v1))).toEqual(parsed)
-    expect(JSON.parse(serialize(parsed)).version).toBe(2)
+    expect(JSON.parse(serialize(parsed)).version).toBe(3)
     expect(parse(serialize(parsed))).toEqual(parsed)
   })
 
@@ -230,6 +268,22 @@ describe('a version 1 save', () => {
     expect(parsed.board).toEqual(startingBoard)
     expect(parsed.sold).toBeNull()
     expect(parsed.coins).toBe(0)
+  })
+})
+
+describe('a version 2 save', () => {
+  const { levels, spawnSeed, ...v3 } = stored()
+  const v2 = { ...v3, version: 2 }
+
+  test('keeps its board, sold item, coins, and orders, and has every generator at level 1', () => {
+    expect(parse(text(v2))).toEqual({ ...game, levels: { riceBasket: 1, fishingRod: 1 }, spawnSeed: startingGame.spawnSeed })
+  })
+
+  test('then saves as version 3 and loads back the same', () => {
+    const parsed = parse(text(v2))!
+
+    expect(JSON.parse(serialize(parsed)).version).toBe(3)
+    expect(parse(serialize(parsed))).toEqual(parsed)
   })
 })
 
@@ -289,7 +343,7 @@ describe('storage', () => {
   })
 
   test('an unreadable save is set aside before the game starts fresh', () => {
-    const newer = text({ ...stored(), version: 3 })
+    const newer = text({ ...stored(), version: 4 })
     const { storage, map } = memory({ [SAVE_KEY]: newer })
 
     expect(loadGame(storage)).toBeNull()
