@@ -1,0 +1,33 @@
+# 味觉环游 (TasteTrek)
+
+TasteTrek is a free, calm, Chinese-language emoji merge game for one player. It runs in Safari on an iPad held in portrait. It has no energy system, no timers, and no purchases. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
+
+The app uses Vite, TypeScript, and Preact.
+
+## Scripts
+
+Run `npm install` once. To run the browser check, also install WebKit with `npx playwright install webkit`.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the dev server with hot reload. |
+| `npm run build` | Type-checks with `tsc -b`, then builds to `dist/`. |
+| `npm run preview` | Serves the `dist/` build at `http://localhost:4173`. |
+| `npm test` | Runs the Vitest unit tests in `src/**/*.test.ts`. |
+| `npm run check` | Runs the Playwright checks in `e2e/` on WebKit, as an iPad in portrait and as an iPhone. |
+
+## The browser check
+
+`npm run check` builds the app, serves it with `vite preview`, and loads it on each device profile. It fails if any of the following is true:
+
+- The title 味觉环游 or the subtitle 环球美食合成游戏 is not visible.
+- The page logs a console error or throws an uncaught error.
+- The page scrolls horizontally.
+
+To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
+
+```sh
+BASE_URL=https://your-deploy.vercel.app npm run check
+```
+
+To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
