@@ -13,7 +13,7 @@ type Minigame = { readonly step: 'closed' } | { readonly step: 'choosing' } | { 
 
 export function App() {
   // The merge game lives here, above the board, so everything that joins the save shares one state.
-  const [game, setGame] = useState<Game>(() => loadGame() ?? startingGame)
+  const [game, setGame] = useState<Game>(() => loadGame(Date.now()) ?? startingGame)
   // Saved as each change renders, so the save never lags what's on screen.
   useLayoutEffect(() => saveGame(game), [game])
   const [minigame, setMinigame] = useState<Minigame>({ step: 'closed' })

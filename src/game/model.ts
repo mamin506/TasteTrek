@@ -1,5 +1,6 @@
 import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
 import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel, type Look } from './content.ts'
+import { fullEnergy, type Energy } from './energy.ts'
 
 export const COLS = 7
 export const ROWS = 9
@@ -34,6 +35,8 @@ export type Game = {
   readonly levels: Readonly<Record<GeneratorId, GeneratorLevel>>
   // The random state the next tap on a generator rolls from, a whole number in [0, 2^32).
   readonly spawnSeed: number
+  // 体力, which each generator tap that makes an item spends.
+  readonly energy: Energy
 }
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
@@ -276,4 +279,5 @@ export const startingGame: Game = {
   orderSeed: 1,
   levels: { riceBasket: 1, fishingRod: 1 },
   spawnSeed: 1,
+  energy: fullEnergy,
 }

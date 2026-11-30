@@ -1,4 +1,5 @@
 import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
   COLS,
   ORDER_COUNT,
@@ -22,9 +23,9 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 3
+export const VERSION = 4
 
-// The stored shape, version 3. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 4. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
 type SaveFile = {
@@ -36,6 +37,9 @@ type SaveFile = {
   orderSeed: number
   levels: Record<GeneratorId, GeneratorLevel>
   spawnSeed: number
+  // The 体力 points, and the time in milliseconds since the epoch when they were true.
+  energy: number
+  energyAt: number
 }
 
 type Raw = { readonly [key: string]: unknown }
@@ -48,6 +52,8 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: ({ recycled, ...save }) => ({ ...save, sold: recycled, coins: 0, orders: [], orderSeed: startingGame.orderSeed }),
   // Version 2 had no generator levels. parse puts each generator it doesn't find at level 1.
   2: (save) => ({ ...save, levels: {}, spawnSeed: startingGame.spawnSeed }),
+  // Version 3 had no 体力. It starts full, and parse dates it to the load.
+  3: (save) => ({ ...save, energy: MAX_ENERGY }),
 }
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`
@@ -74,6 +80,8 @@ export function serialize(game: Game): string {
     orderSeed: game.orderSeed,
     levels: game.levels,
     spawnSeed: game.spawnSeed,
+    energy: game.energy.points,
+    energyAt: game.energy.at,
   }
   return JSON.stringify(save)
 }
@@ -81,9 +89,11 @@ export function serialize(game: Game): string {
 // Reads a stored save. Text that isn't a save of a known version, or whose board isn't
 // COLS × ROWS cells, gives null. Inside a readable save, a cell or sold item that isn't a
 // real piece becomes empty, coins that aren't a whole number from 0 up become 0, an order
-// that isn't a real order, or repeats an earlier one, is drawn again, and a generator
-// without a real level is at level 1.
-export function parse(text: unknown): Game | null {
+// that isn't a real order, or repeats an earlier one, is drawn again, a generator
+// without a real level is at level 1, and 体力 that isn't a whole number from 0 up is full.
+// `now` dates 体力 with no time of its own, and stands in for a time after it, which a
+// clock set back can leave.
+export function parse(text: unknown, now: number): Game | null {
   if (typeof text !== 'string') return null
   let data: unknown
   try {
@@ -93,7 +103,7 @@ export function parse(text: unknown): Game | null {
   }
   const save = isRaw(data) ? migrate(data) : null
   if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
-  const { coins, orderSeed, spawnSeed } = save
+  const { coins, orderSeed, spawnSeed, energy, energyAt } = save
   const slots: (Order | null)[] = []
   for (let i = 0; i < ORDER_COUNT; i++) {
     const order = Array.isArray(save.orders) ? orderFrom(save.orders[i]) : null
@@ -106,6 +116,7 @@ export function parse(text: unknown): Game | null {
     ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed),
     levels: levelsOf(save.levels),
     spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
+    energy: energyOf(energy, energyAt, now),
   }
 }
 
@@ -116,11 +127,11 @@ const browserStorage = () => localStorage
 // Storage can be missing or throw (private browsing, blocked site data, a full quota).
 // Then these do nothing and the game plays on without saving.
 
-export function loadGame(storage: () => Store = browserStorage): Game | null {
+export function loadGame(now: number, storage: () => Store = browserStorage): Game | null {
   try {
     const text = storage().getItem(SAVE_KEY)
     if (text === null) return null
-    const game = parse(text)
+    const game = parse(text, now)
     if (!game) storage().setItem(DISCARDED_KEY, text)
     return game
   } catch {
@@ -173,6 +184,13 @@ function levelsOf(value: unknown): Record<GeneratorId, GeneratorLevel> {
     return typeof level === 'number' && Object.hasOwn(generatorLevels, level) ? (level as GeneratorLevel) : 1
   }
   return { riceBasket: levelOf('riceBasket'), fishingRod: levelOf('fishingRod') }
+}
+
+function energyOf(points: unknown, at: unknown, now: number): Energy {
+  return {
+    points: typeof points === 'number' && Number.isSafeInteger(points) && points >= 0 ? points : MAX_ENERGY,
+    at: typeof at === 'number' && Number.isFinite(at) ? Math.min(at, now) : now,
+  }
 }
 
 function isSeed(value: unknown): value is number {
