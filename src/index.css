@@ -23,10 +23,6 @@ body {
 }
 
 .game {
-  /* The page gutter is 1rem a side and the board frame pads 0.5rem a side, so 3rem in all.
-     The board stays within 70% of the viewport height, leaving room for later bars. */
-  --cell: min(calc((100vw - 3rem) / 7), calc(70vh / 9), 6rem);
-  --cell: min(calc((100vw - 3rem) / 7), calc(70dvh / 9), 6rem);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -59,9 +55,22 @@ h1 {
 
 .play-area {
   flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* The board, and the rows under it, as large as the play area allows.
+   The board frame pads 0.5rem a side, and --below is the height of the rows under it. */
+.table {
+  --below: 2rem;
+  --cell: min(calc((100cqw - 1rem) / 7), calc((100cqh - 1rem - var(--below)) / 9), 6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .board-frame {
@@ -136,6 +145,24 @@ h1 {
 
 .cell.merge-target .tile {
   scale: 1.06;
+}
+
+.hint {
+  height: 2rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 400ms;
+}
+
+.hint.shown {
+  opacity: 1;
+  visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {

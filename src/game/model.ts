@@ -56,6 +56,25 @@ export function drop(board: Board, from: Cell, to: Cell): { board: Board; result
   return { board: put(board, [from, target], [to, moving]), result: 'swapped' }
 }
 
+export type SpawnOutcome = { result: 'spawned'; board: Board; at: Cell } | { result: 'full'; board: Board }
+
+// Puts a level-1 item of the generator's chain into the empty cell nearest the generator,
+// by steps along rows and columns. Ties go to the cell that comes first in reading order.
+export function spawn(board: Board, from: Cell): SpawnOutcome {
+  const source = board[from]
+  if (source?.kind !== 'generator') throw new Error(`no generator at cell ${from}`)
+  let nearest: Cell | null = null
+  for (let at = 0 as Cell; at < board.length; at++) {
+    if (board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
+  }
+  if (nearest === null) return { result: 'full', board }
+  return { result: 'spawned', board: put(board, [nearest, item(generators[source.id].makes, 1)]), at: nearest }
+}
+
+function steps(a: Cell, b: Cell): number {
+  return Math.abs((a % COLS) - (b % COLS)) + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS))
+}
+
 function put(board: Board, ...changes: readonly (readonly [Cell, Piece | null])[]): Board {
   const next = board.slice()
   for (const [at, piece] of changes) next[at] = piece

@@ -1,75 +1,116 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { COLS, ROWS, cell, drop, lookOf, merged, startingBoard, type Board, type Cell } from './game/model.ts'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { COLS, ROWS, cell, drop, lookOf, merged, spawn, startingBoard, type Board, type Cell } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
+// How far a press on a generator may wander and still count as a tap, in CSS pixels.
+const TAP_SLOP = 8
+const HINT_MS = 2000
 
-type Drag = { pointerId: number; from: Cell; startX: number; startY: number; tile: HTMLElement }
+// A pointer held on a tile. An item drags from the first touch. A generator stays a
+// press, which a release turns into a tap, until the pointer travels TAP_SLOP away.
+type Press = { pointerId: number; from: Cell; startX: number; startY: number; tile: HTMLElement; dragging: boolean }
 
-// How tiles reach their new cells once the board re-renders after a drop.
-// A settling tile starts at its old on-screen offset from its new cell.
+// How tiles reach their cells once the board re-renders.
+// A settling or flying tile starts at its old on-screen offset from its new cell.
+type Offset = { dx: number; dy: number }
 type Landing =
   | { kind: 'pop'; at: Cell }
-  | { kind: 'settle'; tiles: readonly { at: Cell; dx: number; dy: number; scale: string }[] }
+  | { kind: 'settle'; tiles: readonly ({ at: Cell; scale: string } & Offset)[] }
+  | ({ kind: 'fly'; at: Cell } & Offset)
 
 export function BoardView() {
   const [board, setBoard] = useState<Board>(startingBoard)
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
+  const [hinting, setHinting] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
-  const drag = useRef<Drag | null>(null)
+  const press = useRef<Press | null>(null)
   const landing = useRef<Landing | null>(null)
+  const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useLayoutEffect(() => {
     if (landing.current && boardRef.current) land(boardRef.current, landing.current)
     landing.current = null
   }, [board])
 
+  useEffect(() => () => clearTimeout(hintTimer.current), [])
+
+  function hintFull() {
+    clearTimeout(hintTimer.current)
+    setHinting(true)
+    hintTimer.current = setTimeout(() => setHinting(false), HINT_MS)
+  }
+
   function onPointerDown(e: PointerEvent) {
     const el = boardRef.current!
-    if (drag.current || e.button !== 0) return
+    if (press.current || e.button !== 0) return
     const from = cellAtPoint(el, e.clientX, e.clientY)
     const tile = from === null ? null : tileAt(el, from)
     if (from === null || !tile) return
     e.preventDefault()
     el.setPointerCapture(e.pointerId)
     for (const animation of tile.getAnimations()) animation.finish()
-    drag.current = { pointerId: e.pointerId, from, startX: e.clientX, startY: e.clientY, tile }
-    setLifted(from)
+    const dragging = board[from]?.kind === 'item'
+    press.current = { pointerId: e.pointerId, from, startX: e.clientX, startY: e.clientY, tile, dragging }
+    if (dragging) setLifted(from)
     setHover(from)
   }
 
   function onPointerMove(e: PointerEvent) {
-    const d = drag.current
-    if (!d || e.pointerId !== d.pointerId) return
-    d.tile.style.translate = `${e.clientX - d.startX}px ${e.clientY - d.startY}px`
+    const p = press.current
+    if (!p || e.pointerId !== p.pointerId) return
+    const dx = e.clientX - p.startX
+    const dy = e.clientY - p.startY
+    if (!p.dragging) {
+      if (Math.hypot(dx, dy) < TAP_SLOP) return
+      p.dragging = true
+      setLifted(p.from)
+    }
+    p.tile.style.translate = `${dx}px ${dy}px`
     setHover(cellAtPoint(boardRef.current!, e.clientX, e.clientY))
   }
 
   function finish(e: PointerEvent, dropped: boolean) {
-    const d = drag.current
-    if (!d || e.pointerId !== d.pointerId) return
-    drag.current = null
+    const p = press.current
+    if (!p || e.pointerId !== p.pointerId) return
+    press.current = null
     setLifted(null)
     setHover(null)
-
-    const el = boardRef.current!
-    const to = dropped ? cellAtPoint(el, e.clientX, e.clientY) : null
-    const outcome = to === null ? null : drop(board, d.from, to)
-    if (to === null || !outcome || outcome.result === 'none') {
-      const translate = d.tile.style.translate || '0px 0px'
-      d.tile.style.translate = ''
-      play(d.tile, [{ translate, scale: LIFT }, { translate: '0px 0px', scale: '1' }], SETTLE)
+    if (!p.dragging) {
+      if (dropped) tap(p.from, p.tile)
       return
     }
 
-    const moved = { at: to, ...offset(d.tile, cellAt(el, to)), scale: LIFT }
-    const swappedBack = () => ({ at: d.from, ...offset(tileAt(el, to)!, cellAt(el, d.from)), scale: '1' })
+    const el = boardRef.current!
+    const to = dropped ? cellAtPoint(el, e.clientX, e.clientY) : null
+    const outcome = to === null ? null : drop(board, p.from, to)
+    if (to === null || !outcome || outcome.result === 'none') {
+      const translate = p.tile.style.translate || '0px 0px'
+      p.tile.style.translate = ''
+      play(p.tile, [{ translate, scale: LIFT }, { translate: '0px 0px', scale: '1' }], SETTLE)
+      return
+    }
+
+    const moved = { at: to, ...offset(p.tile, cellAt(el, to)), scale: LIFT }
+    const swappedBack = () => ({ at: p.from, ...offset(tileAt(el, to)!, cellAt(el, p.from)), scale: '1' })
     landing.current =
       outcome.result === 'merged'
         ? { kind: 'pop', at: to }
         : { kind: 'settle', tiles: outcome.result === 'moved' ? [moved] : [moved, swappedBack()] }
-    d.tile.style.translate = ''
+    p.tile.style.translate = ''
+    setBoard(outcome.board)
+  }
+
+  function tap(generator: Cell, tile: HTMLElement) {
+    const outcome = spawn(board, generator)
+    if (outcome.result === 'full') {
+      play(tile, SHAKE, { duration: 380, easing: 'ease-in-out' })
+      hintFull()
+      return
+    }
+    play(tile, SQUISH, { duration: 220, easing: 'ease-out' })
+    landing.current = { kind: 'fly', at: outcome.at, ...offset(tile, cellAt(boardRef.current!, outcome.at)) }
     setBoard(outcome.board)
   }
 
@@ -77,51 +118,86 @@ export function BoardView() {
     lifted !== null && hover !== null && hover !== lifted && merged(board[lifted], board[hover]) ? hover : null
 
   return (
-    <div class="board-frame">
-      <div
-        class="board"
-        ref={boardRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={(e) => finish(e, true)}
-        onPointerCancel={(e) => finish(e, false)}
-        onLostPointerCapture={(e) => finish(e, false)}
-      >
-        {board.map((piece, index) => {
-          const look = piece && lookOf(piece)
-          return (
-            <div
-              key={index}
-              class={index === mergeTarget ? 'cell merge-target' : 'cell'}
-              data-cell={index}
-              data-chain={piece?.kind === 'item' ? piece.chain : undefined}
-              data-level={piece?.kind === 'item' ? piece.level : undefined}
-              data-generator={piece?.kind === 'generator' ? piece.id : undefined}
-              role={look ? 'img' : undefined}
-              aria-label={look?.name}
-            >
-              {piece && look && (
-                <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>{look.emoji}</span>
-              )}
-            </div>
-          )
-        })}
+    <div class="table">
+      <div class="board-frame">
+        <div
+          class="board"
+          ref={boardRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={(e) => finish(e, true)}
+          onPointerCancel={(e) => finish(e, false)}
+          onLostPointerCapture={(e) => finish(e, false)}
+        >
+          {board.map((piece, index) => {
+            const look = piece && lookOf(piece)
+            return (
+              <div
+                key={index}
+                class={index === mergeTarget ? 'cell merge-target' : 'cell'}
+                data-cell={index}
+                data-chain={piece?.kind === 'item' ? piece.chain : undefined}
+                data-level={piece?.kind === 'item' ? piece.level : undefined}
+                data-generator={piece?.kind === 'generator' ? piece.id : undefined}
+                role={look ? 'img' : undefined}
+                aria-label={look?.name}
+              >
+                {piece && look && (
+                  <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>{look.emoji}</span>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </div>
+      <p class={hinting ? 'hint shown' : 'hint'} role="status">
+        棋盘满啦，把不用的拖到回收篮吧
+      </p>
     </div>
   )
 }
 
+const SQUISH: Keyframe[] = [
+  { transform: 'scale(1)' },
+  { transform: 'scale(1.12, 0.86)', offset: 0.4 },
+  { transform: 'scale(0.96, 1.05)', offset: 0.75 },
+  { transform: 'scale(1)' },
+]
+
+const SHAKE: Keyframe[] = [
+  { transform: 'translateX(0)' },
+  { transform: 'translateX(-3px) rotate(-3deg)', offset: 0.25 },
+  { transform: 'translateX(3px) rotate(3deg)', offset: 0.5 },
+  { transform: 'translateX(-2px) rotate(-1.5deg)', offset: 0.75 },
+  { transform: 'translateX(0)' },
+]
+
 function land(el: HTMLElement, landing: Landing) {
-  if (landing.kind === 'pop') {
-    play(
-      tileAt(el, landing.at),
-      [{ transform: 'scale(0.6)' }, { transform: 'scale(1.18)', offset: 0.55 }, { transform: 'scale(1)' }],
-      { duration: 260, easing: 'ease-out' },
-    )
-    return
-  }
-  for (const { at, dx, dy, scale } of landing.tiles) {
-    play(tileAt(el, at), [{ translate: `${dx}px ${dy}px`, scale, zIndex: 1 }, { translate: '0px 0px', scale: '1', zIndex: 1 }], SETTLE)
+  switch (landing.kind) {
+    case 'pop':
+      play(
+        tileAt(el, landing.at),
+        [{ transform: 'scale(0.6)' }, { transform: 'scale(1.18)', offset: 0.55 }, { transform: 'scale(1)' }],
+        { duration: 260, easing: 'ease-out' },
+      )
+      return
+    case 'settle':
+      for (const { at, dx, dy, scale } of landing.tiles) {
+        play(tileAt(el, at), [{ translate: `${dx}px ${dy}px`, scale, zIndex: 1 }, { translate: '0px 0px', scale: '1', zIndex: 1 }], SETTLE)
+      }
+      return
+    case 'fly':
+      // About 250ms in flight, then a small pop as it lands.
+      play(
+        tileAt(el, landing.at),
+        [
+          { translate: `${landing.dx}px ${landing.dy}px`, scale: '0.45', zIndex: 1, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' },
+          { translate: '0px 0px', scale: '1.14', zIndex: 1, offset: 0.75 },
+          { translate: '0px 0px', scale: '1', zIndex: 1 },
+        ],
+        { duration: 330 },
+      )
+      return
   }
 }
 

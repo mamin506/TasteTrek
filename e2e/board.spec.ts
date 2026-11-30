@@ -1,5 +1,5 @@
-import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
+import { cellOf, centre, dragTo } from './helpers.ts'
 
 test('board shows 7×9 cells, both generators, and the starting items', async ({ page }) => {
   await page.goto('/')
@@ -24,7 +24,7 @@ test('board fits the viewport with square cells and no page scroll', async ({ pa
       overflowX: root.scrollWidth - root.clientWidth,
       overflowY: root.scrollHeight - root.clientHeight,
       viewport: { width: innerWidth, height: innerHeight },
-      board: { left: board.left, right: board.right, top: board.top, bottom: board.bottom, height: board.height },
+      board: { left: board.left, right: board.right, top: board.top, bottom: board.bottom },
       cell: { width: cell.width, height: cell.height },
     }
   })
@@ -35,27 +35,8 @@ test('board fits the viewport with square cells and no page scroll', async ({ pa
   expect(fit.board.right).toBeLessThanOrEqual(fit.viewport.width)
   expect(fit.board.top).toBeGreaterThanOrEqual(0)
   expect(fit.board.bottom).toBeLessThanOrEqual(fit.viewport.height)
-  expect(fit.board.height).toBeLessThanOrEqual(fit.viewport.height * 0.7 + 1)
   expect(fit.cell.width).toBeCloseTo(fit.cell.height, 0)
 })
-
-async function dragTo(page: Page, from: Locator, to: { x: number; y: number }) {
-  const box = (await from.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(to.x, to.y, { steps: 10 })
-  await page.mouse.up()
-}
-
-async function centre(cell: Locator) {
-  const box = (await cell.boundingBox())!
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-}
-
-async function cellOf(page: Page, selector: string, nth = 0) {
-  const index = await page.locator(selector).nth(nth).getAttribute('data-cell')
-  return page.locator(`[data-cell="${index}"]`)
-}
 
 test('dragging a level-1 rice onto another merges them into 米饭', async ({ page }) => {
   await page.goto('/')
@@ -90,7 +71,7 @@ test('dropping an item outside the board leaves it where it was', async ({ page 
   const source = await cellOf(page, '[data-chain="fish"][data-level="1"]')
   const board = (await page.locator('.board').boundingBox())!
 
-  await dragTo(page, source, { x: board.x + board.width / 2, y: board.y + board.height + 20 })
+  await dragTo(page, source, { x: board.x + board.width / 2, y: board.y - 30 })
 
   await expect(source).toHaveAttribute('data-chain', 'fish')
   await expect(source).toHaveAttribute('data-level', '1')

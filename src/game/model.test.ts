@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { boardFrom, cell, drop, generator, item, lookOf, startingBoard, type Board } from './model.ts'
+import { COLS, ROWS, boardFrom, cell, drop, generator, item, lookOf, spawn, startingBoard, type Board, type Placement } from './model.ts'
 
 const a = cell(0, 0)
 const b = cell(3, 4)
@@ -124,6 +124,76 @@ describe('drop', () => {
     const before = structuredClone(board)
 
     drop(board, a, b)
+
+    expect(board).toEqual(before)
+  })
+})
+
+describe('spawn', () => {
+  test('a generator makes a level-1 item of its chain in an empty neighbouring cell', () => {
+    const board = boardFrom([[3, 4, generator('fishingRod')]])
+
+    const outcome = spawn(board, b)
+
+    expect(outcome).toMatchObject({ result: 'spawned', at: cell(3, 3) })
+    expect(outcome.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
+    expect(outcome.board[b]).toEqual({ kind: 'generator', id: 'fishingRod' })
+  })
+
+  test('ties between equally near cells go to the one first in reading order', () => {
+    // The cells above and to the left are taken, so the nearest free ones are right (4,4)
+    // and below (3,5). (4,4) comes first reading left to right, top to bottom.
+    const board = boardFrom([
+      [3, 4, generator('riceBasket')],
+      [3, 3, item('fish', 1)],
+      [2, 4, item('fish', 1)],
+    ])
+
+    expect(spawn(board, b)).toMatchObject({ result: 'spawned', at: cell(4, 4) })
+  })
+
+  test('a cell one step along a row or column beats a diagonal one', () => {
+    // Every neighbour but (3,5) is taken: the diagonals are two steps away, (3,5) is one.
+    const board = boardFrom([
+      [3, 4, generator('riceBasket')],
+      [3, 3, item('fish', 1)],
+      [2, 4, item('fish', 1)],
+      [4, 4, item('fish', 1)],
+    ])
+
+    expect(spawn(board, b)).toMatchObject({ result: 'spawned', at: cell(3, 5) })
+  })
+
+  test('when the neighbours are full it reaches further out', () => {
+    // The generator sits in the top-left corner and its two neighbours are taken.
+    // The three cells two steps away are (2,0), (1,1), (0,2); (2,0) is first in reading order.
+    const board = boardFrom([
+      [0, 0, generator('riceBasket')],
+      [1, 0, item('fish', 1)],
+      [0, 1, item('fish', 1)],
+    ])
+
+    expect(spawn(board, a)).toMatchObject({ result: 'spawned', at: cell(2, 0) })
+  })
+
+  test('a full board reports full and changes nothing', () => {
+    const placements: Placement[] = []
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) placements.push([col, row, col === 3 && row === 4 ? generator('riceBasket') : item('fish', 1)])
+    }
+    const board = boardFrom(placements)
+
+    const outcome = spawn(board, b)
+
+    expect(outcome.result).toBe('full')
+    expect(outcome.board).toEqual(board)
+  })
+
+  test('spawning leaves the input board as it was', () => {
+    const board = boardFrom([[3, 4, generator('riceBasket')]])
+    const before = structuredClone(board)
+
+    spawn(board, b)
 
     expect(board).toEqual(before)
   })

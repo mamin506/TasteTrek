@@ -26,6 +26,8 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Dragging a 🌾 onto another 🌾 does not merge them into 🍚.
 - Dragging an item onto an empty cell does not move it, or dropping it off the board does not leave it in place.
 - Dragging the 🧺 generator onto an empty cell does not move it.
+- Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
+- Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖到回收篮吧, or the hint does not fade after about two seconds.
 
 To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
 
