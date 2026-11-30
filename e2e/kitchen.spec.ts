@@ -89,8 +89,14 @@ test('a second upgrade for 🪙1500 reaches the top level, which shows 已满级
   await expect(button(page, 'fishingRod')).toHaveText('还差 🪙500')
 })
 
-test('the header fits the coins, the title, 小游戏, and 厨房 in one row', async ({ page }) => {
-  await withSave(page, { coins: 12345 })
+test('the header fits the coins, 体力 with its countdown, the title, 小游戏, and 厨房 in one row', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
+    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, coins: 12345, energy: 88, energyAt: Date.now() }))
+  })
+  await page.reload()
+  await expect(page.locator('.energy-timer')).toBeVisible()
 
   const fit = await page.evaluate(() => {
     const box = (el: Element) => {
@@ -101,7 +107,8 @@ test('the header fits the coins, the title, 小游戏, and 厨房 in one row', a
     return {
       overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       width: innerWidth,
-      row: [document.querySelector('.coins')!, document.querySelector('.title')!, ...buttons].map(box),
+      stats: [document.querySelector('.coins')!, document.querySelector('.energy')!].map(box),
+      row: [document.querySelector('.masthead-stats')!, document.querySelector('.title')!, ...buttons].map(box),
     }
   })
 
@@ -111,9 +118,15 @@ test('the header fits the coins, the title, 小游戏, and 厨房 in one row', a
   expect(fit.row[3].right).toBeLessThanOrEqual(fit.width)
   for (let i = 1; i < fit.row.length; i++) {
     expect(fit.row[i].left).toBeGreaterThanOrEqual(fit.row[i - 1].right)
-    // One row: each overlaps the coin counter's height.
+    // One row: each overlaps the height of the coins and 体力.
     expect(fit.row[i].top).toBeLessThan(fit.row[0].bottom)
+    expect(fit.row[i].bottom).toBeGreaterThan(fit.row[0].top)
   }
+  // The coins and 体力 sit side by side or one above the other, inside their column.
+  const [coins, energy] = fit.stats
+  expect(energy.left >= coins.right || energy.top >= coins.bottom).toBe(true)
+  for (const stat of fit.stats) expect(stat.right).toBeLessThanOrEqual(fit.row[0].right)
+  await expect(page.locator('.masthead [data-energy]')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: '小游戏' })).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: '厨房' })).toBeInViewport({ ratio: 1 })
 })

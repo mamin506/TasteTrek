@@ -76,6 +76,6 @@ If Claude Code cannot test it in the browser, the feature is not done.
 ## Notes
 
 - Keep all game text in Chinese from the beginning
-- Do not add energy, timers, or purchases
+- Do not add purchases. 体力 is the one limit, and the 小游戏 always earns more
 - Prefer simple, working code over perfect architecture
 - The live link is the source of truth

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { BoardView } from './board-view.tsx'
 import { CoinCounter } from './coins.tsx'
+import { EnergyCounter, EnergyEmpty } from './energy.tsx'
 import { startingGame, type Game } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
 import { KitchenView } from './kitchen-view.tsx'
@@ -19,10 +20,14 @@ export function App() {
   const [minigame, setMinigame] = useState<Minigame>({ step: 'closed' })
   const close = () => setMinigame({ step: 'closed' })
   const [kitchen, setKitchen] = useState(false)
+  const [noEnergy, setNoEnergy] = useState(false)
   return (
     <main class="game">
       <header class="masthead">
-        <CoinCounter coins={game.coins} />
+        <div class="masthead-stats">
+          <CoinCounter coins={game.coins} />
+          <EnergyCounter energy={game.energy} />
+        </div>
         <div class="title">
           <h1>味觉环游</h1>
           <p class="subtitle">环球美食合成游戏</p>
@@ -40,7 +45,7 @@ export function App() {
       <div class="play-area">
         <div class="table">
           <OrderBar game={game} onChange={setGame} />
-          <BoardView game={game} onChange={setGame} />
+          <BoardView game={game} onChange={setGame} onNoEnergy={() => setNoEnergy(true)} />
         </div>
       </div>
       {/* Rewards for a finished 小游戏 will hook into onFinish. */}
@@ -60,6 +65,16 @@ export function App() {
             </button>
           </div>
         </div>
+      )}
+      {noEnergy && (
+        <EnergyEmpty
+          energy={game.energy}
+          onPlay={() => {
+            setNoEnergy(false)
+            setMinigame({ step: 'choosing' })
+          }}
+          onClose={() => setNoEnergy(false)}
+        />
       )}
       {kitchen && <KitchenView game={game} onChange={setGame} onClose={() => setKitchen(false)} />}
       {minigame.step === 'playing' && <MinigameView level={minigame.level} onFinish={() => {}} onClose={close} />}

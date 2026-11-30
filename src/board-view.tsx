@@ -24,7 +24,8 @@ type Landing =
   | ({ kind: 'fly'; at: Cell; bonus: boolean } & Offset)
   | { kind: 'sold'; from: DOMRect }
 
-export function BoardView({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
+// `onNoEnergy` runs when a generator tap finds no 体力.
+export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange: (game: Game) => void; onNoEnergy: () => void }) {
   // `sold` is the last item dropped on 出售, which one tap buys back for what it sold for.
   const { board, sold } = game
   const [lifted, setLifted] = useState<Cell | null>(null)
@@ -132,10 +133,11 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
   }
 
   function tap(generator: Cell, tile: HTMLElement) {
-    const outcome = spawn(game, generator)
-    if (outcome.result === 'full') {
+    const outcome = spawn(game, generator, Date.now())
+    if (outcome.result !== 'spawned') {
       play(tile, SHAKE, { duration: 380, easing: 'ease-in-out' })
-      hintFull()
+      if (outcome.result === 'full') hintFull()
+      else onNoEnergy()
       return
     }
     play(tile, SQUISH, { duration: 220, easing: 'ease-out' })

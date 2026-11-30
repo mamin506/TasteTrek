@@ -1,6 +1,6 @@
 # 味觉环游 (TasteTrek)
 
-TasteTrek is a free, calm, Chinese-language emoji merge game for one player. It runs in Safari on an iPad held in portrait. It has no energy system, no timers, and no purchases. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
+TasteTrek is a free, calm, Chinese-language emoji merge game for one player. It runs in Safari on an iPad held in portrait. It has no purchases. Generator taps spend 体力 ⚡, which comes back one point a minute up to 100 and is also earned by winning the 小游戏. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
 
 The app uses Vite, TypeScript, and Preact.
 
@@ -37,7 +37,10 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Dropping a generator on 出售 does not leave it on the board with the coins unchanged.
 - Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 🪙500 on a disabled 升级 button.
 - With enough coins, 升级 does not take exactly its price, show the new level and odds on the card and as a Lv badge on the board's generator, and keep them after a reload, or the top level does not show 已满级 ✨.
-- The coins, the title, 小游戏, and 厨房 do not fit in one header row.
+- The coins, 体力 with its countdown, the title, 小游戏, and 厨房 do not fit in one header row.
+- A fresh game does not show ⚡100, a generator tap that makes an item does not spend one 体力, or the spent 体力 does not survive a reload.
+- A minute after a spend (on Playwright's fake clock) the point does not come back, or the countdown does not go away at 100.
+- With 0 体力, a generator tap makes an item, or does not open 体力用完啦 with a countdown to the next point, 等一会儿 to close it, and 玩小游戏赚体力 to open the level picker. On a full board the full-board hint shows instead.
 - Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
 - Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
 - Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.

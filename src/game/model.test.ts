@@ -26,6 +26,7 @@ import {
   type Piece,
 } from './model.ts'
 import { chains, generatorLevels, generators, type GeneratorLevel } from './content.ts'
+import { MAX_ENERGY, pointsAt } from './energy.ts'
 
 const a = cell(0, 0)
 const b = cell(3, 4)
@@ -166,6 +167,9 @@ describe('drop', () => {
   })
 })
 
+// The moment of every tap, so 体力 has a clock to count from.
+const T = 1_800_000_000_000
+
 // A game on `board` with the starting orders, `coins`, and nothing sold.
 const gameOn = (board: Board, coins = 0): Game => ({ ...startingGame, board, coins })
 
@@ -173,7 +177,7 @@ describe('spawn', () => {
   test('a level-1 generator makes a level-1 item of its chain in an empty neighbouring cell', () => {
     const board = boardFrom([[3, 4, generator('fishingRod')]])
 
-    const outcome = spawn(gameOn(board), b)
+    const outcome = spawn(gameOn(board), b, T)
 
     expect(outcome).toMatchObject({ result: 'spawned', at: cell(3, 3), item: item('fish', 1) })
     expect(outcome.game.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
@@ -189,7 +193,7 @@ describe('spawn', () => {
       [2, 4, item('fish', 1)],
     ])
 
-    expect(spawn(gameOn(board), b)).toMatchObject({ result: 'spawned', at: cell(4, 4) })
+    expect(spawn(gameOn(board), b, T)).toMatchObject({ result: 'spawned', at: cell(4, 4) })
   })
 
   test('a cell one step along a row or column beats a diagonal one', () => {
@@ -201,7 +205,7 @@ describe('spawn', () => {
       [4, 4, item('fish', 1)],
     ])
 
-    expect(spawn(gameOn(board), b)).toMatchObject({ result: 'spawned', at: cell(3, 5) })
+    expect(spawn(gameOn(board), b, T)).toMatchObject({ result: 'spawned', at: cell(3, 5) })
   })
 
   test('when the neighbours are full it reaches further out', () => {
@@ -213,23 +217,59 @@ describe('spawn', () => {
       [0, 1, item('fish', 1)],
     ])
 
-    expect(spawn(gameOn(board), a)).toMatchObject({ result: 'spawned', at: cell(2, 0) })
+    expect(spawn(gameOn(board), a, T)).toMatchObject({ result: 'spawned', at: cell(2, 0) })
   })
 
   test('a full board reports full and changes nothing, not even the random state', () => {
     const game = gameOn(fullBoard({ col: 3, row: 4 }, generator('riceBasket')))
 
-    const outcome = spawn(game, b)
+    const outcome = spawn(game, b, T)
 
     expect(outcome.result).toBe('full')
     expect(outcome.game).toEqual(game)
+  })
+
+  test('a tap that makes an item spends one 体力', () => {
+    const game = gameOn(boardFrom([[3, 4, generator('riceBasket')]]))
+
+    const outcome = spawn(game, b, T)
+
+    expect(outcome.result).toBe('spawned')
+    expect(pointsAt(outcome.game.energy, T)).toBe(MAX_ENERGY - 1)
+  })
+
+  test('a tap on a full board spends no 体力', () => {
+    const game: Game = { ...gameOn(fullBoard({ col: 3, row: 4 }, generator('riceBasket'))), energy: { points: 5, at: T } }
+
+    const outcome = spawn(game, b, T)
+
+    expect(outcome.result).toBe('full')
+    expect(outcome.game).toEqual(game)
+  })
+
+  test('with no 体力 a tap makes nothing and changes nothing', () => {
+    const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), energy: { points: 0, at: T } }
+
+    const outcome = spawn(game, b, T + 59_999)
+
+    expect(outcome.result).toBe('noEnergy')
+    expect(outcome.game).toEqual(game)
+  })
+
+  test('with no 体力, a point that came back makes an item', () => {
+    const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), energy: { points: 0, at: T } }
+
+    const outcome = spawn(game, b, T + 60_000)
+
+    expect(outcome.result).toBe('spawned')
+    expect(pointsAt(outcome.game.energy, T + 60_000)).toBe(0)
   })
 
   test('spawning leaves the input game as it was', () => {
     const game = gameOn(boardFrom([[3, 4, generator('riceBasket')]]))
     const before = structuredClone(game)
 
-    spawn(game, b)
+    spawn(game, b, T)
 
     expect(game).toEqual(before)
   })
@@ -238,10 +278,11 @@ describe('spawn', () => {
   // away so the board never fills, and returns the share of each item level made.
   function rates(level: GeneratorLevel, count: number, spawnSeed = 12345) {
     const board = boardFrom([[3, 4, generator('riceBasket')]])
-    let game: Game = { ...gameOn(board), levels: { riceBasket: level, fishingRod: 1 }, spawnSeed }
+    // 体力 well past the max, which never regenerates, so it lasts every tap.
+    let game: Game = { ...gameOn(board), levels: { riceBasket: level, fishingRod: 1 }, spawnSeed, energy: { points: 2 * count, at: 0 } }
     const made = [0, 0, 0]
     for (let i = 0; i < count; i++) {
-      const outcome = spawn(game, b)
+      const outcome = spawn(game, b, T)
       if (outcome.result !== 'spawned') throw new Error('the board filled up')
       expect(outcome.game.board[outcome.at]).toEqual(outcome.item)
       made[outcome.item.level - 1]++
@@ -266,8 +307,8 @@ describe('spawn', () => {
   test('the same random state makes the same item, and each tap moves the state on', () => {
     const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), levels: { riceBasket: 3, fishingRod: 1 }, spawnSeed: 99 }
 
-    const first = spawn(game, b)
-    const again = spawn(game, b)
+    const first = spawn(game, b, T)
+    const again = spawn(game, b, T)
 
     expect(again).toEqual(first)
     expect(first.game.spawnSeed).not.toBe(game.spawnSeed)
@@ -275,10 +316,10 @@ describe('spawn', () => {
 
   test("a tap rolls with the tapped generator's level, not another's", () => {
     const board = boardFrom([[3, 4, generator('fishingRod')]])
-    let game: Game = { ...gameOn(board), levels: { riceBasket: 3, fishingRod: 1 } }
+    let game: Game = { ...gameOn(board), levels: { riceBasket: 3, fishingRod: 1 }, energy: { points: 1000, at: 0 } }
 
     for (let i = 0; i < 200; i++) {
-      const outcome = spawn(game, b)
+      const outcome = spawn(game, b, T)
       expect(outcome).toMatchObject({ result: 'spawned', item: item('fish', 1) })
       game = { ...outcome.game, board }
     }

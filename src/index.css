@@ -38,7 +38,7 @@ body {
     max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-/* The coins sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at the right. */
+/* The coins and 体力 sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at the right. */
 .masthead {
   width: 100%;
   display: grid;
@@ -52,6 +52,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 0.6em;
+  white-space: nowrap;
 }
 
 .masthead-actions {
@@ -74,13 +75,33 @@ body {
   white-space: nowrap;
 }
 
-/* On a phone the subtitle goes under the title, and the header buttons show only their
-   emoji, so the coins and both buttons fit beside it. The labels are still read aloud. */
-@media (max-width: 30rem) {
+/* Up to an iPad in portrait the subtitle goes under the title, so the coins and 体力 fit beside it. */
+@media (max-width: 56rem) {
   .title {
     flex-direction: column;
     align-items: center;
     gap: 0;
+  }
+}
+
+/* On a phone the header buttons also show only their emoji, and 体力 sits under the coins,
+   so all of them fit beside the title. The labels are still read aloud. */
+@media (max-width: 30rem) {
+  .masthead-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .masthead-stats .coins,
+  .energy {
+    height: 1.75rem;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+
+  .energy-max {
+    display: none;
   }
 
   .head-button {
@@ -119,6 +140,78 @@ body {
 .coin-icon {
   font-size: 1.15rem;
   line-height: 1;
+}
+
+.masthead-stats {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.energy {
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.8rem 0 0.45rem;
+  border-radius: 1.125rem;
+  background: rgb(255 238 196 / 0.85);
+  box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.energy-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+/* Below the max, a ring round the ⚡ fills as the next point comes back. */
+.energy-icon.regen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(#f0a52c calc(var(--regen) * 1turn), rgb(214 168 128 / 0.35) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+
+.energy-max {
+  color: var(--ink-soft);
+  font-size: 0.75em;
+  font-weight: 500;
+}
+
+.energy-timer {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.energy-card-emoji {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.level-card .energy-wait {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-play {
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .flying-coin {

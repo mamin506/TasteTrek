@@ -1,6 +1,6 @@
 import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
 import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel, type Look } from './content.ts'
-import { fullEnergy, type Energy } from './energy.ts'
+import { fullEnergy, spend, type Energy } from './energy.ts'
 
 export const COLS = 7
 export const ROWS = 9
@@ -82,12 +82,13 @@ export function drop(board: Board, from: Cell, to: Cell): { board: Board; result
   return { board: put(board, [from, target], [to, moving]), result: 'swapped' }
 }
 
-export type SpawnOutcome = { result: 'spawned'; game: Game; at: Cell; item: Item } | { result: 'full'; game: Game }
+export type SpawnOutcome = { result: 'spawned'; game: Game; at: Cell; item: Item } | { result: 'full' | 'noEnergy'; game: Game }
 
 // Puts an item of the generator's chain into the empty cell nearest the generator, by steps
-// along rows and columns. Ties go to the cell that comes first in reading order. The item's
-// level is rolled from spawnSeed with the odds of the generator's level. A full board rolls nothing.
-export function spawn(game: Game, from: Cell): SpawnOutcome {
+// along rows and columns, for one 体力 as of `now`. Ties go to the cell that comes first in
+// reading order. The item's level is rolled from spawnSeed with the odds of the generator's
+// level. A full board, or no 体力, rolls and spends nothing.
+export function spawn(game: Game, from: Cell, now: number): SpawnOutcome {
   const source = game.board[from]
   if (source?.kind !== 'generator') throw new Error(`no generator at cell ${from}`)
   let nearest: Cell | null = null
@@ -95,9 +96,11 @@ export function spawn(game: Game, from: Cell): SpawnOutcome {
     if (game.board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
   }
   if (nearest === null) return { result: 'full', game }
+  const energy = spend(game.energy, now)
+  if (energy === null) return { result: 'noEnergy', game }
   const { value, next } = step(game.spawnSeed)
   const made = item(generators[source.id].makes, levelFor(generatorLevels[game.levels[source.id]].odds, value))
-  return { result: 'spawned', at: nearest, item: made, game: { ...game, board: put(game.board, [nearest, made]), spawnSeed: next } }
+  return { result: 'spawned', at: nearest, item: made, game: { ...game, board: put(game.board, [nearest, made]), spawnSeed: next, energy } }
 }
 
 // The item level that `roll`, in [0, 1), lands on along the cumulative odds.
