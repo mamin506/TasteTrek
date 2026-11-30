@@ -38,10 +38,35 @@ body {
     max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
+/* The title stays centred; the 小游戏 button sits at the right. */
 .masthead {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 0.5rem;
+  align-items: center;
+}
+
+.title {
+  grid-column: 2;
   display: flex;
   align-items: baseline;
   gap: 0.6em;
+}
+
+.minigame-open {
+  justify-self: end;
+  height: 2.25rem;
+  padding: 0 0.8rem;
+  border: none;
+  border-radius: 1.125rem;
+  background: rgb(255 250 242 / 0.7);
+  box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 h1 {

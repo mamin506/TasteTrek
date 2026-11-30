@@ -31,6 +31,12 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖到回收篮吧, or the hint does not fade after about two seconds.
 - Dragging an item onto 回收篮 does not take it off the board and show it in the zone, or tapping the zone does not put it back in the first empty cell.
 - Dropping a generator on 回收篮 does not leave it on the board.
+- Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
+- Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
+- Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.
+- 返回 does not bring back the merge board exactly as it was.
+
+With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order`). The checks use this.
 
 To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
 

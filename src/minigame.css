@@ -1,0 +1,307 @@
+/* 美食叠叠消: a full-screen overlay over the merge board, which stays mounted underneath. */
+.mini {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(170deg, #fff6ea 0%, #fde6cc 55%, #f8d6bc 100%);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: mini-fade 220ms ease-out;
+}
+
+.mini-head {
+  width: 100%;
+  height: 2.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.mini-back {
+  justify-self: start;
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 1.25rem;
+  background: rgb(255 250 242 / 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+.mini-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.mini-left {
+  justify-self: end;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* Everything under the header. --tile fits the stack (8 tiles tall), the tools row (3rem),
+   the holding row and the tray (one slot each, plus the tray's padding), and three gaps. */
+.mini-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-column {
+  --tile: min(calc(100cqw / 7), calc((100cqw - 2.25rem) / 6.16), calc((100cqh - 5.25rem) / 9.76), 6rem);
+  --slot: calc(var(--tile) * 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mini-stack {
+  position: relative;
+  width: calc(var(--tile) * 7);
+  height: calc(var(--tile) * 8);
+  isolation: isolate;
+}
+
+.mini-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: linear-gradient(170deg, #fffdf8 0%, #fff0d8 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(220 176 136 / 0.45),
+    0 3px 0 #e2b88e,
+    0 5px 10px rgb(130 80 45 / 0.22);
+  line-height: 1;
+  transition: filter 180ms ease-out;
+}
+
+.mini-stack .mini-tile {
+  position: absolute;
+  left: calc(var(--x) * var(--tile) / 2);
+  top: calc(var(--y) * var(--tile) / 2);
+  width: var(--tile);
+  height: var(--tile);
+  font-size: calc(var(--tile) * 0.6);
+}
+
+/* Covered: shaded so it reads as underneath, with the food still easy to make out. */
+.mini-tile[data-free='false'] {
+  filter: brightness(0.84) sepia(0.3) saturate(0.8);
+}
+
+.mini-tile[data-free='true']:active {
+  scale: 0.95;
+}
+
+.mini-tools {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mini-tool {
+  position: relative;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 1.4rem;
+  background: rgb(255 250 242 / 0.9);
+  box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.12);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  transition: opacity 160ms ease-out;
+}
+
+.mini-tool:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.mini-badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: #f29e6d;
+  color: #fff;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.mini-held,
+.mini-tray {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.mini-held {
+  height: var(--slot);
+}
+
+.mini-tray {
+  padding: 0.375rem;
+  border-radius: 1rem;
+  background: rgb(160 100 60 / 0.14);
+  box-shadow: inset 0 2px 6px rgb(120 70 40 / 0.16);
+}
+
+.mini-slot {
+  position: relative;
+  width: var(--slot);
+  height: var(--slot);
+  border-radius: 22%;
+}
+
+.mini-held .mini-slot {
+  border: 1.5px dashed rgb(200 150 110 / 0.3);
+}
+
+.mini-tray .mini-slot {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.mini-slot .mini-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  font-size: calc(var(--slot) * 0.6);
+}
+
+.mini-tray .mini-tile {
+  pointer-events: none;
+}
+
+.mini-ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.mini-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(255 244 228 / 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: mini-fade 320ms ease-out 380ms both;
+}
+
+.mini-card {
+  padding: 1.5rem 2rem 1.75rem;
+  border-radius: 1.5rem;
+  background: #fffaf2;
+  box-shadow: 0 10px 36px rgb(150 90 50 / 0.2);
+  text-align: center;
+}
+
+.mini-card h3 {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.mini-emoji {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.mini-cheer {
+  animation: mini-cheer 700ms ease-out 450ms both;
+}
+
+.mini-note {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+
+.mini-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.mini-button {
+  height: 3rem;
+  padding: 0 1.4rem;
+  border: none;
+  border-radius: 1.5rem;
+  background: rgb(250 236 218);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+}
+
+.mini-button.primary {
+  background: linear-gradient(170deg, #ffd9ad 0%, #ffbf86 100%);
+  box-shadow: 0 2px 0 rgb(214 140 90 / 0.5);
+}
+
+@keyframes mini-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mini-cheer {
+  0% {
+    scale: 0.4;
+    rotate: -12deg;
+  }
+  60% {
+    scale: 1.2;
+    rotate: 6deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini,
+  .mini-panel,
+  .mini-cheer {
+    animation: none;
+  }
+
+  .mini-tile,
+  .mini-tool {
+    transition: none;
+  }
+}
