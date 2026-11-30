@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { COLS, ROWS, cell, drop, lookOf, merged, recycle, restore, spawn, startingBoard, type Board, type Cell, type Item } from './game/model.ts'
+import { COLS, ROWS, cell, drop, lookOf, merged, recycle, restore, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -21,13 +21,12 @@ type Landing =
   | ({ kind: 'fly'; at: Cell } & Offset)
   | { kind: 'recycled'; from: DOMRect }
 
-export function BoardView() {
-  const [board, setBoard] = useState<Board>(startingBoard)
+export function BoardView({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
+  // `recycled` is the last item dropped in the recycle zone, which one tap puts back.
+  const { board, recycled } = game
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
   const [hinting, setHinting] = useState(false)
-  // The last item dropped in the recycle zone, which one tap puts back.
-  const [recycled, setRecycled] = useState<Item | null>(null)
   const [overZone, setOverZone] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
   const zoneRef = useRef<HTMLButtonElement>(null)
@@ -104,8 +103,7 @@ export function BoardView() {
     if (binned?.result === 'recycled') {
       landing.current = { kind: 'recycled', from: p.tile.getBoundingClientRect() }
       p.tile.style.translate = ''
-      setRecycled(binned.item)
-      setBoard(binned.board)
+      onChange({ ...game, board: binned.board, recycled: binned.item })
       return
     }
 
@@ -126,7 +124,7 @@ export function BoardView() {
         ? { kind: 'pop', at: to }
         : { kind: 'settle', tiles: outcome.result === 'moved' ? [moved] : [moved, swappedBack()] }
     p.tile.style.translate = ''
-    setBoard(outcome.board)
+    onChange({ ...game, board: outcome.board })
   }
 
   function tap(generator: Cell, tile: HTMLElement) {
@@ -138,7 +136,7 @@ export function BoardView() {
     }
     play(tile, SQUISH, { duration: 220, easing: 'ease-out' })
     landing.current = { kind: 'fly', at: outcome.at, ...offset(tile, cellAt(boardRef.current!, outcome.at)) }
-    setBoard(outcome.board)
+    onChange({ ...game, board: outcome.board })
   }
 
   function putBack() {
@@ -151,8 +149,7 @@ export function BoardView() {
       return
     }
     landing.current = { kind: 'fly', at: outcome.at, ...offset(heldOf(zone), cellAt(boardRef.current!, outcome.at)) }
-    setRecycled(null)
-    setBoard(outcome.board)
+    onChange({ ...game, board: outcome.board, recycled: null })
   }
 
   const mergeTarget =

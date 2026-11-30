@@ -172,7 +172,7 @@ describe('storage', () => {
     const { storage } = memory()
 
     expect(loadGame(storage)).toBeNull()
-    saveGame(storage, game)
+    saveGame(game, storage)
     expect(loadGame(storage)).toEqual(game)
     clearSave(storage)
     expect(loadGame(storage)).toBeNull()
@@ -181,9 +181,9 @@ describe('storage', () => {
   test('saving twice stores the same text', () => {
     const { storage, map } = memory()
 
-    saveGame(storage, game)
+    saveGame(game, storage)
     const first = map.get(SAVE_KEY)
-    saveGame(storage, game)
+    saveGame(game, storage)
 
     expect(map.get(SAVE_KEY)).toBe(first)
   })
@@ -204,7 +204,7 @@ describe('storage', () => {
 
     for (const storage of [fail, broken]) {
       expect(loadGame(storage)).toBeNull()
-      expect(() => saveGame(storage, game)).not.toThrow()
+      expect(() => saveGame(game, storage)).not.toThrow()
       expect(() => clearSave(storage)).not.toThrow()
     }
   })

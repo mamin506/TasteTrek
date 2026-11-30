@@ -57,10 +57,12 @@ export function parse(text: unknown): Game | null {
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
+const browserStorage = () => localStorage
+
 // Storage can be missing or throw (private browsing, blocked site data, a full quota).
 // Then these do nothing and the game plays on without saving.
 
-export function loadGame(storage: () => Store): Game | null {
+export function loadGame(storage: () => Store = browserStorage): Game | null {
   try {
     const text = storage().getItem(SAVE_KEY)
     if (text === null) return null
@@ -72,7 +74,7 @@ export function loadGame(storage: () => Store): Game | null {
   }
 }
 
-export function saveGame(storage: () => Store, game: Game): void {
+export function saveGame(game: Game, storage: () => Store = browserStorage): void {
   try {
     storage().setItem(SAVE_KEY, serialize(game))
   } catch {
@@ -80,11 +82,11 @@ export function saveGame(storage: () => Store, game: Game): void {
   }
 }
 
-export function clearSave(storage: () => Store): void {
+export function clearSave(storage: () => Store = browserStorage): void {
   try {
     storage().removeItem(SAVE_KEY)
   } catch {
-    // Nothing stored to clear.
+    // Unavailable storage holds no save.
   }
 }
 

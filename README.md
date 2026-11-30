@@ -35,6 +35,8 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
 - Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.
 - 返回 does not bring back the merge board exactly as it was.
+- After a merge and a recycle, a reload does not bring back the same board and recycle zone.
+- `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
 
 With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order`). The checks use this.
 
@@ -45,6 +47,16 @@ BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
+
+## Saving
+
+The merge board and the item in 回收篮 are saved in `localStorage` under `tastetrek.save` after every change and loaded at startup. A 小游戏 run is not saved. If storage is blocked or full, the game plays on without saving.
+
+`src/game/save.ts` owns the format, `{ version: 1, board, recycled }`, with pieces named by their ids in `src/game/content.ts`. `parse` starts a fresh game when a save is unreadable, from an unknown version, or has a board that is not 7×9. It empties any cell that does not hold a real piece and puts each generator on the board exactly once. A save it cannot read is first copied to `tastetrek.save.discarded`.
+
+To change the format, bump `VERSION`, add a step from the old version to `MIGRATIONS`, and make `parse` read the new shape. A save from an older version then runs through each step on load.
+
+To start over, open the game with `?reset=1`. It clears the save, starts from the starting board, and removes `?reset=1` from the address so a refresh keeps the new game.
 
 ## Tuning the 小游戏
 
