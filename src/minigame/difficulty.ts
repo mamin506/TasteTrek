@@ -1,6 +1,6 @@
 import { deal, LEVELS, type DealConfig } from './deal.ts'
 import { freeTiles, play, type Game, type Result, type Tile, type TileId } from './model.ts'
-import { pick, seeded, type Rng } from './random.ts'
+import { pick, seeded, type Rng } from '../random.ts'
 
 // Plays `order` tap by tap. Throws if a tap does nothing, which means the order took a covered tile.
 // `fullestTray` counts each tapped tile as it lands, before a triple clears.

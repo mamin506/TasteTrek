@@ -1,6 +1,6 @@
 import { KIND_IDS, type KindId } from './kinds.ts'
 import { overlaps, startGame, tileId, type Game, type Tile, type TileId } from './model.ts'
-import { nextSeed, pick, shuffled, type Rng } from './random.ts'
+import { nextSeed, pick, shuffled, type Rng } from '../random.ts'
 
 // The stack's footprint in half-tiles: 7 tiles across, 8 down, sized for a portrait screen.
 export const STACK_WIDTH = 14

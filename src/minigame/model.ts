@@ -1,5 +1,5 @@
 import type { KindId } from './kinds.ts'
-import { seeded, shuffled } from './random.ts'
+import { seeded, shuffled } from '../random.ts'
 
 export const TRAY_SLOTS = 5
 // Slots drawn locked beside the tray, so a reward can unlock them later.

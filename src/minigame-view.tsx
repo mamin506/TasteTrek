@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { deal, LEVELS, type Deal, type LevelId } from './minigame/deal.ts'
 import { kinds } from './minigame/kinds.ts'
 import { canUse, isFree, LOCKED_SLOTS, placeInTray, play, REMOVE_COUNT, TOOLS, TRAY_SLOTS, type Action, type Game, type Result, type Tile, type Tool } from './minigame/model.ts'
-import { seeded } from './minigame/random.ts'
+import { seeded } from './random.ts'
 import './minigame.css'
 
 const FLY_MS = 200

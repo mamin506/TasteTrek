@@ -3,7 +3,7 @@ import { deal, LEVELS, STACK_HEIGHT, STACK_WIDTH } from './deal.ts'
 
 const STANDARD = LEVELS.normal.config
 import { overlaps, play } from './model.ts'
-import { seeded } from './random.ts'
+import { seeded } from '../random.ts'
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1)
 

@@ -1,3 +1,4 @@
+import { pick, type Rng } from '../random.ts'
 import { chains, generators, type ChainId, type GeneratorId, type Look } from './content.ts'
 
 export const COLS = 7
@@ -15,6 +16,9 @@ export type Board = readonly (Piece | null)[]
 
 // Everything the merge game keeps between visits: the board and the item in the recycle zone.
 export type Game = { readonly board: Board; readonly recycled: Item | null }
+
+// An order asks for one or two items, listed by chain then level, and pays rewardOf(order).
+export type Order = { readonly wants: readonly [Item] | readonly [Item, Item] }
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
 
@@ -90,6 +94,63 @@ export function restore(board: Board, recycled: Item): RestoreOutcome {
   const at = board.indexOf(null)
   if (at === -1) return { result: 'full', board }
   return { result: 'restored', board: put(board, [at as Cell, recycled]), at: at as Cell }
+}
+
+export function valueOf(item: Item): number {
+  return chains[item.chain][item.level - 1].value
+}
+
+// An order pays its items' value and a fifth more.
+export function rewardOf(order: Order): number {
+  return Math.round(order.wants.reduce((sum, want) => sum + valueOf(want), 0) * 1.2)
+}
+
+// Selling pays half an item's value, rounded up, so even a 🌾 pays 1.
+export function sellPrice(item: Item): number {
+  return Math.ceil(valueOf(item) / 2)
+}
+
+// Takes each wanted item off the board, the first match in reading order, one board item per
+// want. `held[i]` says whether want i was found; the board has every found item removed.
+export function collect(board: Board, wants: readonly Item[]): { board: Board; held: readonly boolean[] } {
+  const next = board.slice()
+  const held = wants.map((want) => {
+    const at = next.findIndex((piece) => piece?.kind === 'item' && piece.chain === want.chain && piece.level === want.level)
+    if (at !== -1) next[at] = null
+    return at !== -1
+  })
+  return { board: next, held }
+}
+
+export function isReady(order: Order, board: Board): boolean {
+  return collect(board, order.wants).held.every(Boolean)
+}
+
+// Wanted levels: mostly 2 and 3, sometimes 4. Never 1, which is a single tap.
+const WANTED_LEVELS = [2, 2, 2, 3, 3, 3, 4] as const
+const TWO_ITEMS = 0.3
+
+// Draws an order unlike any in `avoid`, so two cards on screen never ask for the same thing.
+export function drawOrder(rng: Rng, avoid: readonly Order[] = []): Order {
+  for (;;) {
+    const order = orderOf(rng() < TWO_ITEMS ? [drawWant(rng), drawWant(rng)] : [drawWant(rng)])
+    if (!avoid.some((other) => sameOrder(other, order))) return order
+  }
+}
+
+function drawWant(rng: Rng): Item {
+  const chain = pick(Object.keys(chains) as ChainId[], rng)
+  return item(chain, pick(WANTED_LEVELS.filter((level) => level <= chains[chain].length), rng))
+}
+
+// Lists the wants by chain then level, so equal orders compare equal.
+export function orderOf(wants: readonly [Item] | readonly [Item, Item]): Order {
+  const key = (want: Item) => `${want.chain}:${want.level}`
+  return { wants: wants.length === 2 && key(wants[1]) < key(wants[0]) ? [wants[1], wants[0]] : wants }
+}
+
+function sameOrder(a: Order, b: Order): boolean {
+  return a.wants.length === b.wants.length && a.wants.every((want, i) => want.chain === b.wants[i].chain && want.level === b.wants[i].level)
 }
 
 function steps(a: Cell, b: Cell): number {

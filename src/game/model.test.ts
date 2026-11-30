@@ -1,5 +1,26 @@
 import { describe, expect, test } from 'vitest'
-import { COLS, ROWS, boardFrom, cell, drop, generator, item, lookOf, recycle, restore, spawn, startingBoard, type Board, type Piece } from './model.ts'
+import { seeded } from '../random.ts'
+import {
+  COLS,
+  ROWS,
+  boardFrom,
+  cell,
+  drawOrder,
+  drop,
+  generator,
+  isReady,
+  item,
+  lookOf,
+  orderOf,
+  recycle,
+  restore,
+  rewardOf,
+  sellPrice,
+  spawn,
+  startingBoard,
+  type Board,
+  type Piece,
+} from './model.ts'
 
 const a = cell(0, 0)
 const b = cell(3, 4)
@@ -26,7 +47,7 @@ describe('drop', () => {
 
     expect(result).toBe('merged')
     expect(next[b]).toEqual({ kind: 'item', chain: 'rice', level: 2 })
-    expect(lookOf(next[b]!)).toEqual({ emoji: '🍚', name: '米饭' })
+    expect(lookOf(next[b]!)).toMatchObject({ emoji: '🍚', name: '米饭' })
     expect(next[a]).toBeNull()
   })
 
@@ -307,5 +328,89 @@ describe('starting board', () => {
 
   test.each(['rice', 'fish'] as const)('has a level-1 %s pair to merge right away', (chain) => {
     expect(items(startingBoard).filter((piece) => piece.chain === chain && piece.level === 1).length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('coin values', () => {
+  test('an order pays its items plus a fifth, rounded', () => {
+    // 🍙 is worth 8, 🍥 3, 🍣 20.
+    expect(rewardOf(orderOf([item('rice', 3)]))).toBe(10)
+    expect(rewardOf(orderOf([item('fish', 2)]))).toBe(4)
+    expect(rewardOf(orderOf([item('rice', 3), item('fish', 2)]))).toBe(13)
+    expect(rewardOf(orderOf([item('rice', 4), item('rice', 4)]))).toBe(48)
+  })
+
+  test('selling pays half the value rounded up, so every item pays at least 1', () => {
+    expect([1, 2, 3, 4, 5].map((level) => sellPrice(item('rice', level)))).toEqual([1, 2, 4, 10, 25])
+  })
+})
+
+describe('isReady', () => {
+  test('an order is ready when the board holds every item it wants', () => {
+    const board = boardFrom([
+      [0, 0, item('rice', 3)],
+      [5, 5, item('fish', 2)],
+    ])
+
+    expect(isReady(orderOf([item('rice', 3)]), board)).toBe(true)
+    expect(isReady(orderOf([item('rice', 3), item('fish', 2)]), board)).toBe(true)
+    expect(isReady(orderOf([item('rice', 3), item('fish', 3)]), board)).toBe(false)
+    expect(isReady(orderOf([item('rice', 2)]), board)).toBe(false)
+  })
+
+  test('two of the same item need two on the board', () => {
+    const order = orderOf([item('rice', 2), item('rice', 2)])
+    const one = boardFrom([[0, 0, item('rice', 2)]])
+    const two = boardFrom([
+      [0, 0, item('rice', 2)],
+      [6, 8, item('rice', 2)],
+    ])
+
+    expect(isReady(order, one)).toBe(false)
+    expect(isReady(order, two)).toBe(true)
+  })
+
+  test('generators never count toward an order', () => {
+    expect(isReady(orderOf([item('rice', 2)]), boardFrom([[0, 0, generator('riceBasket')]]))).toBe(false)
+  })
+})
+
+describe('drawOrder', () => {
+  const orders = (seed: number, count: number) => {
+    const rng = seeded(seed)
+    return Array.from({ length: count }, () => drawOrder(rng))
+  }
+
+  test('the same seed draws the same orders', () => {
+    expect(orders(42, 50)).toEqual(orders(42, 50))
+    expect(orders(42, 50)).not.toEqual(orders(43, 50))
+  })
+
+  test('asks for one or two items, never level 1 and never past the top of the chain', () => {
+    const wants = orders(1, 2000).flatMap((order) => {
+      expect([1, 2]).toContain(order.wants.length)
+      return order.wants
+    })
+
+    for (const want of wants) {
+      expect(want.level).toBeGreaterThanOrEqual(2)
+      expect(want.level).toBeLessThanOrEqual(want.chain === 'fish' ? 3 : 5)
+    }
+    // Mostly 2 and 3, sometimes 4.
+    const share = (level: number) => wants.filter((want) => want.level === level).length / wants.length
+    expect(share(2) + share(3)).toBeGreaterThan(0.8)
+    expect(share(4)).toBeGreaterThan(0.03)
+    expect(new Set(wants.map((want) => want.chain))).toEqual(new Set(['rice', 'fish']))
+  })
+
+  test('never draws an order equal to one it must avoid, whatever order the wants come in', () => {
+    const avoid = [orderOf([item('rice', 2)]), orderOf([item('fish', 2)]), orderOf([item('fish', 2), item('rice', 3)])]
+    const rng = seeded(7)
+
+    for (let i = 0; i < 500; i++) {
+      const order = drawOrder(rng, avoid)
+      expect(avoid).not.toContainEqual(order)
+      expect(order).toEqual(orderOf(order.wants))
+    }
   })
 })
