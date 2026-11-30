@@ -13,6 +13,9 @@ export type Cell = number & { readonly __brand: 'Cell' }
 
 export type Board = readonly (Piece | null)[]
 
+// Everything the merge game keeps between visits: the board and the item in the recycle zone.
+export type Game = { readonly board: Board; readonly recycled: Item | null }
+
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
 
 export function cell(col: number, row: number): Cell {
@@ -120,3 +123,5 @@ export const startingBoard: Board = boardFrom([
   [2, 7, item('fish', 1)],
   [6, 1, item('fish', 2)],
 ])
+
+export const startingGame: Game = { board: startingBoard, recycled: null }
