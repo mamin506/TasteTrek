@@ -14,7 +14,7 @@ export type DealConfig = {
   readonly layers: number
 }
 
-export const STANDARD: DealConfig = { tiles: 78, kinds: 10, layers: 12 }
+export const STANDARD: DealConfig = { tiles: 90, kinds: 9, layers: 12 }
 
 // `solution` taps every tile, each while it is free, and never holds more than 3 in the tray.
 export type Deal = { readonly game: Game; readonly solution: readonly TileId[] }
