@@ -13,7 +13,7 @@ test('board shows 7×9 cells, both generators, and the starting items', async ({
   await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveText('🌾')
 })
 
-test('board and recycle zone fit the viewport with square cells and no page scroll', async ({ page }) => {
+test('board and sell zone fit the viewport with square cells and no page scroll', async ({ page }) => {
   await page.goto('/')
 
   const fit = await page.evaluate(() => {
@@ -21,7 +21,7 @@ test('board and recycle zone fit the viewport with square cells and no page scro
     const board = document.querySelector('.board')!.getBoundingClientRect()
     const cell = document.querySelector('[data-cell]')!.getBoundingClientRect()
     const frame = document.querySelector('.board-frame')!.getBoundingClientRect()
-    const zone = document.querySelector('[data-recycle]')!.getBoundingClientRect()
+    const zone = document.querySelector('[data-sell]')!.getBoundingClientRect()
     return {
       overflowX: root.scrollWidth - root.clientWidth,
       overflowY: root.scrollHeight - root.clientHeight,

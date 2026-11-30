@@ -2,19 +2,19 @@ import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
 import { cellOf, centre, dragTo } from './helpers.ts'
 
-// Every cell's piece in order, and the item held in the recycle zone.
+// Every cell's piece in order, and the item held in the sell zone.
 const snapshot = (page: Page) =>
   page.evaluate(() => {
     const read = (el: HTMLElement) => `${el.dataset.chain ?? ''}:${el.dataset.level ?? ''}:${el.dataset.generator ?? ''}`
     return {
       board: [...document.querySelectorAll<HTMLElement>('[data-cell]')].map(read),
-      zone: read(document.querySelector<HTMLElement>('[data-recycle]')!),
+      zone: read(document.querySelector<HTMLElement>('[data-sell]')!),
     }
   })
 
-// Merges the two 🌾 into 🍚 and recycles the 🍥.
+// Merges the two 🌾 into 🍚 and sells the 🍥.
 async function play(page: Page) {
-  const zone = page.locator('[data-recycle]')
+  const zone = page.locator('[data-sell]')
   const target = await cellOf(page, '[data-chain="rice"][data-level="1"]', 1)
   await dragTo(page, await cellOf(page, '[data-chain="rice"][data-level="1"]', 0), await centre(target))
   await expect(target).toHaveAttribute('data-level', '2')
@@ -22,7 +22,7 @@ async function play(page: Page) {
   await expect(zone).toHaveAttribute('data-chain', 'fish')
 }
 
-test('a merge and a recycled item survive a reload', async ({ page }) => {
+test('a merge and a sold item survive a reload', async ({ page }) => {
   await page.goto('/')
   const start = await snapshot(page)
   await play(page)
@@ -31,9 +31,9 @@ test('a merge and a recycled item survive a reload', async ({ page }) => {
 
   await page.reload()
 
-  await expect(page.locator('[data-recycle]')).toHaveAttribute('data-chain', 'fish')
+  await expect(page.locator('[data-sell]')).toHaveAttribute('data-chain', 'fish')
   expect(await snapshot(page)).toEqual(played)
-  await expect(page.locator('[data-recycle]')).toContainText('🍥')
+  await expect(page.locator('[data-sell]')).toContainText('🍥')
 })
 
 test('?reset=1 starts again from the starting board, and a refresh keeps it', async ({ page }) => {

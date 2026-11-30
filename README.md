@@ -23,23 +23,23 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 
 - The title 味觉环游 or the subtitle 环球美食合成游戏 is not visible.
 - The page logs a console error or throws an uncaught error.
-- The page scrolls horizontally or vertically, or the 7×9 board and the recycle zone under it do not fit the viewport.
+- The page scrolls horizontally or vertically, or the 7×9 board and the 出售 zone under it do not fit the viewport.
 - Dragging a 🌾 onto another 🌾 does not merge them into 🍚.
 - Dragging an item onto an empty cell does not move it, or dropping it off the board does not leave it in place.
 - Dragging the 🧺 generator onto an empty cell does not move it.
 - Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
-- Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖到回收篮吧, or the hint does not fade after about two seconds.
+- Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖去出售吧, or the hint does not fade after about two seconds.
 - A fresh game does not show three order cards and 🪙 0, or the cards, board, and zone do not fit the screen.
 - Merging up the items an order wants does not mark its card ✓, or tapping it does not take those items, raise the coins by its reward, and bring a new order.
 - An order for two of an item is ready with only one, or tapping a card that is not ready changes anything.
 - After a reload the coins and orders are not the same.
-- Dragging an item onto 回收篮 does not take it off the board and show it in the zone, or tapping the zone does not put it back in the first empty cell.
-- Dropping a generator on 回收篮 does not leave it on the board.
+- Dragging an item onto 出售 does not take it off the board, pay half its value rounded up, and show it in the zone, or tapping the zone does not buy it back into the first empty cell for exactly what it sold for.
+- Dropping a generator on 出售 does not leave it on the board with the coins unchanged.
 - Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
 - Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
 - Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.
 - 返回 does not bring back the merge board exactly as it was.
-- After a merge and a recycle, a reload does not bring back the same board and recycle zone.
+- After a merge and a sale, a reload does not bring back the same board, coins, and 出售 zone.
 - `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
 
 With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order` on the tile; the order cards use `data-order` too, so tile selectors include `[data-tile]`). The checks use this.
@@ -54,7 +54,7 @@ To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fi
 
 ## Saving
 
-The merge game is saved in `localStorage` under `tastetrek.save` after every change and loaded at startup: the board, the last item sold, the coins, the three orders, and the seed the next order is drawn from. A 小游戏 run is not saved. If storage is blocked or full, the game plays on without saving.
+The merge game is saved in `localStorage` under `tastetrek.save` after every change and loaded at startup: the board, the last item sold on 出售, the coins, the three orders, and the seed the next order is drawn from. A 小游戏 run is not saved. If storage is blocked or full, the game plays on without saving.
 
 `src/game/save.ts` owns the format, `{ version: 2, board, sold, coins, orders, orderSeed }`, with pieces named by their ids in `src/game/content.ts`. `parse` starts a fresh game when a save is unreadable, from an unknown version, or has a board that is not 7×9. It empties any cell that does not hold a real piece and puts each generator on the board exactly once. Coins that are not a whole number from 0 up become 0. An order that does not ask for one or two real items at level 2 or above, or that repeats an earlier order, is drawn again from the seed. A save it cannot read is first copied to `tastetrek.save.discarded`.
 

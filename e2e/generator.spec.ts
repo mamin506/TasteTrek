@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.ts'
 import { centre, dragTo } from './helpers.ts'
 
 const COLS = 7
-const HINT = '棋盘满啦，把不用的拖到回收篮吧'
+const HINT = '棋盘满啦，把不用的拖去出售吧'
 
 const indexes = (page: Page, selector: string) =>
   page.locator(selector).evaluateAll((cells) => cells.map((cell) => Number(cell.getAttribute('data-cell'))))

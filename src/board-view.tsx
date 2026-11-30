@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { flyCoins } from './coins.tsx'
 import { NUDGE, play } from './motion.ts'
-import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, spawn, type Cell, type Game } from './game/model.ts'
+import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -14,16 +15,16 @@ type Press = { pointerId: number; from: Cell; startX: number; startY: number; ti
 
 // How tiles reach their places once the board re-renders.
 // A settling or flying tile starts at its old on-screen offset from its new cell.
-// A recycled item starts where its tile was dropped, at the tile's size.
+// A sold item starts where its tile was dropped, at the tile's size.
 type Offset = { dx: number; dy: number }
 type Landing =
   | { kind: 'pop'; at: Cell }
   | { kind: 'settle'; tiles: readonly ({ at: Cell; scale: string } & Offset)[] }
   | ({ kind: 'fly'; at: Cell } & Offset)
-  | { kind: 'recycled'; from: DOMRect }
+  | { kind: 'sold'; from: DOMRect }
 
 export function BoardView({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
-  // `sold` is the last item dropped in the recycle zone, which one tap puts back.
+  // `sold` is the last item dropped on 出售, which one tap buys back for what it sold for.
   const { board, sold } = game
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
@@ -100,11 +101,12 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
       return
     }
 
-    const binned = dropped && contains(zoneRef.current!, e.clientX, e.clientY) ? sell(game, p.from) : null
-    if (binned?.result === 'sold') {
-      landing.current = { kind: 'recycled', from: p.tile.getBoundingClientRect() }
+    const sale = dropped && contains(zoneRef.current!, e.clientX, e.clientY) ? sell(game, p.from) : null
+    if (sale?.result === 'sold') {
+      landing.current = { kind: 'sold', from: p.tile.getBoundingClientRect() }
       p.tile.style.translate = ''
-      onChange(binned.game)
+      flyCoins(zoneRef.current!, sale.price)
+      onChange(sale.game)
       return
     }
 
@@ -140,7 +142,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
     onChange({ ...game, board: outcome.board })
   }
 
-  function putBack() {
+  function buyBackSold() {
     const zone = zoneRef.current!
     const outcome = buyBack(game)
     if (outcome.result === 'nothingSold') return
@@ -155,7 +157,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
 
   const mergeTarget =
     lifted !== null && hover !== null && hover !== lifted && merged(board[lifted], board[hover]) ? hover : null
-  const binTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
+  const sellTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
     <>
@@ -191,24 +193,24 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
         </div>
       </div>
       <p class={hinting ? 'hint shown' : 'hint'} role="status">
-        棋盘满啦，把不用的拖到回收篮吧
+        棋盘满啦，把不用的拖去出售吧
       </p>
       <button
         type="button"
-        class={binTarget ? 'recycle bin-target' : 'recycle'}
+        class={sellTarget ? 'sell sell-target' : 'sell'}
         ref={zoneRef}
-        data-recycle=""
+        data-sell=""
         data-chain={sold?.chain}
         data-level={sold?.level}
-        onClick={putBack}
+        onClick={buyBackSold}
       >
-        <span class="recycle-label">♻️ 回收篮</span>
+        <span class="sell-label">🪙 出售</span>
         {sold && (
-          <span class="recycle-held">
+          <span class="sell-held">
             <span class="held-tile" aria-label={lookOf(sold).name}>
               {lookOf(sold).emoji}
             </span>
-            <span class="held-hint">点我放回</span>
+            <span class="held-hint">点我买回 🪙{sellPrice(sold)}</span>
           </span>
         )}
       </button>
@@ -257,7 +259,7 @@ function land(el: HTMLElement, zone: HTMLElement, landing: Landing) {
         { duration: 330 },
       )
       return
-    case 'recycled': {
+    case 'sold': {
       // The item shrinks from where it was dropped into the zone's slot.
       const held = heldOf(zone)
       const to = held.getBoundingClientRect()
