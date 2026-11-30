@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "playwright test"
+    "check": "playwright test",
+    "difficulty": "node scripts/minigame-difficulty.ts"
   },
   "dependencies": {
     "preact": "^11.2.0"

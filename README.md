@@ -15,6 +15,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 | `npm run preview` | Serves the `dist/` build at `http://localhost:4173`. |
 | `npm test` | Runs the Vitest unit tests in `src/**/*.test.ts`. |
 | `npm run check` | Runs the Playwright checks in `e2e/` on WebKit, as an iPad in portrait and as an iPhone. |
+| `npm run difficulty` | Measures how hard 美食叠叠消 deals are. See [Tuning the 小游戏](#tuning-the-小游戏). |
 
 ## The browser check
 
@@ -38,3 +39,15 @@ BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
+
+## Tuning the 小游戏
+
+美食叠叠消 deals every game so that it can be won. `deal()` in `src/minigame/deal.ts` removes the stack one free tile at a time, then gives the tiles their kinds in consecutive triples along that order. Playing that hidden order never puts more than 3 tiles in the tray.
+
+`STANDARD` in the same file sets the tile count, the number of kinds, and the number of layers. To see how hard a deal is, run:
+
+```sh
+npm run difficulty
+```
+
+The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. `npm test` fails if the greedy win rate on the standard deal leaves the 20% to 35% band.

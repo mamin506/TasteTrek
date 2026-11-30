@@ -12,12 +12,9 @@ export type DealConfig = {
   // How many kinds of food one deal uses.
   readonly kinds: number
   readonly layers: number
-  // From 0 to 1: how often the hidden order takes a tile its last step just uncovered,
-  // instead of any free tile. It sets how the triples thread through the layers.
-  readonly dig: number
 }
 
-export const STANDARD: DealConfig = { tiles: 90, kinds: 12, layers: 7, dig: 0.5 }
+export const STANDARD: DealConfig = { tiles: 78, kinds: 10, layers: 12 }
 
 // `solution` taps every tile, each while it is free, and never holds more than 3 in the tray.
 export type Deal = { readonly game: Game; readonly solution: readonly TileId[] }
@@ -31,7 +28,7 @@ export function deal(rng: Rng, config: DealConfig = STANDARD): Deal {
   if (config.tiles % 3 !== 0) throw new RangeError(`${config.tiles} tiles is not a multiple of 3`)
   if (config.kinds > KIND_IDS.length) throw new RangeError(`only ${KIND_IDS.length} kinds of food exist`)
   const spots = stack(rng, config)
-  const order = removalOrder(spots, rng, config.dig)
+  const order = removalOrder(spots, rng)
   const foods = shuffled(KIND_IDS, rng).slice(0, config.kinds)
   const triples = shuffled(
     Array.from({ length: config.tiles / 3 }, (_, i) => foods[i % foods.length]),
@@ -73,8 +70,8 @@ function layerSizes(tiles: number, layers: number): number[] {
   return sizes
 }
 
-// `size` spots on this layer's grid, mirrored left to right, clustered around a centre that
-// drifts a little up or down, with ragged edges.
+// `size` spots on this layer's grid, mirrored left to right, scattered over a cluster up to
+// about twice that size around a centre that drifts a little up or down.
 function layer(rng: Rng, z: number, [ox, oy]: Offset, size: number): Spot[] {
   const cols = (STACK_WIDTH - ox) >> 1
   const rows = (STACK_HEIGHT - oy) >> 1
@@ -95,10 +92,15 @@ function layer(rng: Rng, z: number, [ox, oy]: Offset, size: number): Spot[] {
     }
   }
   units.sort((a, b) => a.score - b.score)
+  const spread = size * (1.3 + rng() * 0.9)
+  let reach = 0
+  let area = 0
+  while (reach < units.length && area < spread) area += units[reach++].cols.length
+  const order = [...shuffled(units.slice(0, reach), rng), ...units.slice(reach)]
 
   const chosen = new Set<(typeof units)[number]>()
   let count = 0
-  for (const unit of units) {
+  for (const unit of order) {
     if (count + unit.cols.length > size) continue
     chosen.add(unit)
     count += unit.cols.length
@@ -106,29 +108,25 @@ function layer(rng: Rng, z: number, [ox, oy]: Offset, size: number): Spot[] {
   }
   const at = (col: number, row: number): Spot => ({ x: ox + 2 * col, y: oy + 2 * row, z })
   const spots = [...chosen].flatMap((unit) => unit.cols.map((col) => at(col, unit.row)))
-  // Pairs alone cannot make an odd size once the middle column runs out: add one side of the best pair left.
+  // Pairs alone cannot make an odd size once the middle column runs out: add one side of the next pair.
   if (spots.length < size) {
-    const spare = units.find((unit) => !chosen.has(unit))!
+    const spare = order.find((unit) => !chosen.has(unit))!
     spots.push(at(spare.cols[0], spare.row))
   }
   return spots
 }
 
-// Removes the whole stack one free tile at a time. With probability `dig` the next tile is
-// one the last removal uncovered, when there is one; otherwise any free tile.
-function removalOrder(spots: readonly Spot[], rng: Rng, dig: number): number[] {
+// Removes the whole stack one free tile at a time, each picked at random from the free tiles.
+function removalOrder(spots: readonly Spot[], rng: Rng): number[] {
   const under = spots.map((spot) => spots.flatMap((other, j) => (other.z < spot.z && overlaps(spot, other) ? [j] : [])))
   const blockers = spots.map((spot) => spots.filter((other) => other.z > spot.z && overlaps(spot, other)).length)
   let free = spots.flatMap((_, i) => (blockers[i] === 0 ? [i] : []))
-  let uncovered: number[] = []
   const order: number[] = []
   while (free.length > 0) {
-    const next = uncovered.length > 0 && rng() < dig ? pick(uncovered, rng) : pick(free, rng)
+    const next = pick(free, rng)
     order.push(next)
     free = free.filter((i) => i !== next)
-    uncovered = []
-    for (const j of under[next]) if (--blockers[j] === 0) uncovered.push(j)
-    free.push(...uncovered)
+    for (const j of under[next]) if (--blockers[j] === 0) free.push(j)
   }
   return order
 }
