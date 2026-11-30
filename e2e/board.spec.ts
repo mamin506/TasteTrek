@@ -1,0 +1,36 @@
+import { test, expect } from './fixtures.ts'
+
+test('board shows 7×9 cells and the starting items', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.locator('[data-cell]')).toHaveCount(63)
+  await expect(page.locator('[data-cell][data-chain]')).toHaveCount(14)
+  await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveAttribute('aria-label', '稻穗')
+  await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveText('🌾')
+})
+
+test('board fits the viewport with square cells and no page scroll', async ({ page }) => {
+  await page.goto('/')
+
+  const fit = await page.evaluate(() => {
+    const root = document.documentElement
+    const board = document.querySelector('.board')!.getBoundingClientRect()
+    const cell = document.querySelector('[data-cell]')!.getBoundingClientRect()
+    return {
+      overflowX: root.scrollWidth - root.clientWidth,
+      overflowY: root.scrollHeight - root.clientHeight,
+      viewport: { width: innerWidth, height: innerHeight },
+      board: { left: board.left, right: board.right, top: board.top, bottom: board.bottom, height: board.height },
+      cell: { width: cell.width, height: cell.height },
+    }
+  })
+
+  expect(fit.overflowX).toBeLessThanOrEqual(0)
+  expect(fit.overflowY).toBeLessThanOrEqual(0)
+  expect(fit.board.left).toBeGreaterThanOrEqual(0)
+  expect(fit.board.right).toBeLessThanOrEqual(fit.viewport.width)
+  expect(fit.board.top).toBeGreaterThanOrEqual(0)
+  expect(fit.board.bottom).toBeLessThanOrEqual(fit.viewport.height)
+  expect(fit.board.height).toBeLessThanOrEqual(fit.viewport.height * 0.7 + 1)
+  expect(fit.cell.width).toBeCloseTo(fit.cell.height, 0)
+})

@@ -19,38 +19,91 @@ body {
   min-height: 100dvh;
   background: linear-gradient(170deg, #fff4e4 0%, #fbe3c8 55%, #f6cfb4 100%);
   background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.title-page {
-  min-height: 100vh;
-  min-height: 100dvh;
+.game {
+  /* The page gutter is 1rem a side and the board frame pads 0.5rem a side, so 3rem in all.
+     The board stays within 70% of the viewport height, leaving room for later bars. */
+  --cell: min(calc((100vw - 3rem) / 7), calc(70vh / 9), 6rem);
+  --cell: min(calc((100vw - 3rem) / 7), calc(70dvh / 9), 6rem);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  text-align: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-.dishes {
-  margin: 0;
-  font-size: clamp(1.75rem, 7vw, 3rem);
-  letter-spacing: 0.1em;
+.masthead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(3rem, 15vw, 7.5rem);
+  font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  line-height: 1.15;
 }
 
 .subtitle {
   margin: 0;
-  font-size: clamp(1.125rem, 4.5vw, 1.75rem);
+  font-size: 0.875rem;
   color: var(--ink-soft);
-  letter-spacing: 0.2em;
+  letter-spacing: 0.15em;
+}
+
+.play-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-frame {
+  padding: 0.5rem;
+  border-radius: 1.25rem;
+  background: rgb(255 250 242 / 0.55);
+  box-shadow: 0 6px 24px rgb(150 90 50 / 0.12);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(7, var(--cell));
+  grid-auto-rows: var(--cell);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border-radius: 24%;
+  background: rgb(255 255 255 / 0.35);
+}
+
+.tile {
+  position: relative;
+  width: 88%;
+  height: 88%;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #fffdf8 0%, #fff1dc 100%);
+  box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.15);
+  font-size: calc(var(--cell) * 0.58);
+  line-height: 1;
 }
