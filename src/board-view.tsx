@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { flyCoins } from './coins.tsx'
-import { NUDGE, play } from './motion.ts'
+import { NUDGE, play, sparkle } from './motion.ts'
 import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
@@ -15,12 +15,13 @@ type Press = { pointerId: number; from: Cell; startX: number; startY: number; ti
 
 // How tiles reach their places once the board re-renders.
 // A settling or flying tile starts at its old on-screen offset from its new cell.
-// A sold item starts where its tile was dropped, at the tile's size.
+// A sold item starts where its tile was dropped, at the tile's size. A spawn above level 1
+// lands with a burst of sparkles.
 type Offset = { dx: number; dy: number }
 type Landing =
   | { kind: 'pop'; at: Cell }
   | { kind: 'settle'; tiles: readonly ({ at: Cell; scale: string } & Offset)[] }
-  | ({ kind: 'fly'; at: Cell } & Offset)
+  | ({ kind: 'fly'; at: Cell; bonus: boolean } & Offset)
   | { kind: 'sold'; from: DOMRect }
 
 export function BoardView({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
@@ -138,7 +139,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
       return
     }
     play(tile, SQUISH, { duration: 220, easing: 'ease-out' })
-    landing.current = { kind: 'fly', at: outcome.at, ...offset(tile, cellAt(boardRef.current!, outcome.at)) }
+    landing.current = { kind: 'fly', at: outcome.at, bonus: outcome.item.level > 1, ...offset(tile, cellAt(boardRef.current!, outcome.at)) }
     onChange(outcome.game)
   }
 
@@ -151,7 +152,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
       if (outcome.result === 'full') hintFull()
       return
     }
-    landing.current = { kind: 'fly', at: outcome.at, ...offset(heldOf(zone), cellAt(boardRef.current!, outcome.at)) }
+    landing.current = { kind: 'fly', at: outcome.at, bonus: false, ...offset(heldOf(zone), cellAt(boardRef.current!, outcome.at)) }
     onChange(outcome.game)
   }
 
@@ -181,11 +182,15 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
                 data-chain={piece?.kind === 'item' ? piece.chain : undefined}
                 data-level={piece?.kind === 'item' ? piece.level : undefined}
                 data-generator={piece?.kind === 'generator' ? piece.id : undefined}
+                data-gen-level={piece?.kind === 'generator' ? game.levels[piece.id] : undefined}
                 role={look ? 'img' : undefined}
                 aria-label={look?.name}
               >
                 {piece && look && (
-                  <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>{look.emoji}</span>
+                  <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>
+                    {look.emoji}
+                    {piece.kind === 'generator' && <span class={`gen-level gen-level-${game.levels[piece.id]}`}>Lv{game.levels[piece.id]}</span>}
+                  </span>
                 )}
               </div>
             )
@@ -258,6 +263,7 @@ function land(el: HTMLElement, zone: HTMLElement, landing: Landing) {
         ],
         { duration: 330 },
       )
+      if (landing.bonus) sparkle(cellAt(el, landing.at), 6, 250)
       return
     case 'sold': {
       // The item shrinks from where it was dropped into the zone's slot.

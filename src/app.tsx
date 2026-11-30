@@ -3,6 +3,7 @@ import { BoardView } from './board-view.tsx'
 import { CoinCounter } from './coins.tsx'
 import { startingGame, type Game } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
+import { KitchenView } from './kitchen-view.tsx'
 import { LEVELS, type LevelId } from './minigame/deal.ts'
 import { MinigameView } from './minigame-view.tsx'
 import { OrderBar } from './order-bar.tsx'
@@ -17,6 +18,7 @@ export function App() {
   useLayoutEffect(() => saveGame(game), [game])
   const [minigame, setMinigame] = useState<Minigame>({ step: 'closed' })
   const close = () => setMinigame({ step: 'closed' })
+  const [kitchen, setKitchen] = useState(false)
   return (
     <main class="game">
       <header class="masthead">
@@ -25,9 +27,15 @@ export function App() {
           <h1>味觉环游</h1>
           <p class="subtitle">环球美食合成游戏</p>
         </div>
-        <button type="button" class="minigame-open" onClick={() => setMinigame({ step: 'choosing' })}>
-          小游戏 🎮
-        </button>
+        {/* On a phone the labels are read aloud but not shown, so the four fit in one row. */}
+        <div class="masthead-actions">
+          <button type="button" class="head-button" onClick={() => setMinigame({ step: 'choosing' })}>
+            <span class="head-label">小游戏</span> 🎮
+          </button>
+          <button type="button" class="head-button" data-kitchen-open="" onClick={() => setKitchen(true)}>
+            <span class="head-label">厨房</span> 🧑‍🍳
+          </button>
+        </div>
       </header>
       <div class="play-area">
         <div class="table">
@@ -53,6 +61,7 @@ export function App() {
           </div>
         </div>
       )}
+      {kitchen && <KitchenView game={game} onChange={setGame} onClose={() => setKitchen(false)} />}
       {minigame.step === 'playing' && <MinigameView level={minigame.level} onFinish={() => {}} onClose={close} />}
     </main>
   )

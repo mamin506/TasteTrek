@@ -116,12 +116,17 @@ export type UpgradeOutcome =
 export function upgrade(game: Game, id: GeneratorId): UpgradeOutcome {
   const level = game.levels[id]
   const price = generatorLevels[level].upgrade
-  if (price === null) return { result: 'maxLevel', game }
+  const next = nextLevel(level)
+  if (price === null || next === null) return { result: 'maxLevel', game }
   if (game.coins < price) return { result: 'notEnoughCoins', game, short: price - game.coins }
-  // Only a level below the top has an upgrade price, so the next level is in the table.
   const levels = { ...game.levels }
-  levels[id] = (level + 1) as GeneratorLevel
+  levels[id] = next
   return { result: 'upgraded', price, game: { ...game, coins: game.coins - price, levels } }
+}
+
+// The level after `level`, or null at the top, where generatorLevels has no upgrade price.
+export function nextLevel(level: GeneratorLevel): GeneratorLevel | null {
+  return generatorLevels[level].upgrade === null ? null : ((level + 1) as GeneratorLevel)
 }
 
 export function valueOf(item: Item): number {

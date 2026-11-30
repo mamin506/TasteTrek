@@ -35,6 +35,9 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - After a reload the coins and orders are not the same.
 - Dragging an item onto 出售 does not take it off the board, pay half its value rounded up, and show it in the zone, or tapping the zone does not buy it back into the first empty cell for exactly what it sold for.
 - Dropping a generator on 出售 does not leave it on the board with the coins unchanged.
+- Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 🪙500 on a disabled 升级 button.
+- With enough coins, 升级 does not take exactly its price, show the new level and odds on the card and as a Lv badge on the board's generator, and keep them after a reload, or the top level does not show 已满级 ✨.
+- The coins, the title, 小游戏, and 厨房 do not fit in one header row.
 - Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
 - Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
 - Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.
@@ -50,7 +53,7 @@ To check a live deploy, set `BASE_URL`. The check then skips the local build and
 BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
-Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a save surviving a reload, and opening the 小游戏. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
+Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a save surviving a reload, opening the 小游戏, and opening 厨房. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
 

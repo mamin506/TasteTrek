@@ -38,7 +38,7 @@ body {
     max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-/* The coins sit at the left, the title stays centred, and the 小游戏 button sits at the right. */
+/* The coins sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at the right. */
 .masthead {
   width: 100%;
   display: grid;
@@ -54,8 +54,13 @@ body {
   gap: 0.6em;
 }
 
-.minigame-open {
+.masthead-actions {
   justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.head-button {
   height: 2.25rem;
   padding: 0 0.8rem;
   border: none;
@@ -69,12 +74,28 @@ body {
   white-space: nowrap;
 }
 
-/* On a phone the subtitle goes under the title so the coins and 小游戏 fit beside it. */
+/* On a phone the subtitle goes under the title, and the header buttons show only their
+   emoji, so the coins and both buttons fit beside it. The labels are still read aloud. */
 @media (max-width: 30rem) {
   .title {
     flex-direction: column;
     align-items: center;
     gap: 0;
+  }
+
+  .head-button {
+    width: 2.25rem;
+    padding: 0;
+    font-size: 1.1rem;
+  }
+
+  .head-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -201,6 +222,39 @@ h1 {
   top: -6%;
   right: -6%;
   font-size: calc(var(--cell) * 0.24);
+}
+
+/* A generator's level, on a small pill at the foot of its tile. Upgraded ones wear gold. */
+.gen-level {
+  position: absolute;
+  bottom: -8%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.05em 0.4em;
+  border-radius: 1em;
+  background: #e9f6eb;
+  box-shadow: 0 1px 0 rgb(126 184 140 / 0.6);
+  color: #4f7f5c;
+  font-size: max(0.55rem, calc(var(--cell) * 0.17));
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.gen-level-2,
+.gen-level-3 {
+  background: linear-gradient(180deg, #ffe7a6, #ffcf6e);
+  box-shadow: 0 1px 0 rgb(206 150 60 / 0.7);
+  color: #8a5a14;
+}
+
+.sparkle {
+  position: fixed;
+  z-index: 50;
+  font-size: 1.2rem;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .tile.lifted {
@@ -476,4 +530,257 @@ h1 {
   background: #f6e6d4;
   color: var(--ink);
   font: inherit;
+}
+
+/* 厨房: a full-screen sheet over the merge board, which stays mounted underneath. */
+.kitchen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(170deg, #fff6ea 0%, #fde6cc 55%, #f8d6bc 100%);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: kitchen-in 220ms ease-out;
+}
+
+@keyframes kitchen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.kitchen-head {
+  width: 100%;
+  height: 2.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.kitchen-head .coins {
+  justify-self: end;
+}
+
+.kitchen-back {
+  justify-self: start;
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 1.25rem;
+  background: rgb(255 250 242 / 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+
+.kitchen-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* The cards scroll if a small phone can't fit them, and centre when it can. */
+.kitchen-cards {
+  flex: 1;
+  min-height: 0;
+  /* Reaches into the sheet's side padding so the cards' shadows aren't clipped by the scroll. */
+  width: min(34rem, calc(100% + 2rem));
+  margin: 0 -1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.kitchen-cards > :first-child {
+  margin-top: auto;
+}
+
+.kitchen-cards > :last-child {
+  margin-bottom: auto;
+}
+
+.kitchen-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 1.5rem;
+  background: #fffaf2;
+  box-shadow: 0 6px 24px rgb(150 90 50 / 0.14);
+}
+
+.kitchen-top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.kitchen-gen {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+  box-shadow: 0 2px 0 rgb(126 184 140 / 0.6), 0 3px 8px rgb(70 130 90 / 0.18);
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.kitchen-name h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.kitchen-level {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.kitchen-lv {
+  margin-right: 0.3rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #ffe7a6, #ffcf6e);
+  color: #8a5a14;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.star {
+  color: #ecd9c4;
+  font-size: 1.05rem;
+}
+
+.star.on {
+  color: #f5b335;
+}
+
+.kitchen-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 1rem;
+  background: rgb(255 241 220 / 0.7);
+}
+
+.kitchen-row.next {
+  background: none;
+  border: 1.5px dashed rgb(214 172 92 / 0.5);
+  color: var(--ink-soft);
+}
+
+.kitchen-label {
+  flex: none;
+  min-width: 2.4rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.odds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: odds-in 360ms ease-out;
+}
+
+@keyframes odds-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+.odd {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.odd-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.kitchen-upgrade {
+  min-height: 3rem;
+  border: none;
+  border-radius: 1.5rem;
+  background: linear-gradient(180deg, #ffd9ae, #ffc58d);
+  box-shadow: 0 2px 0 rgb(214 150 90 / 0.5);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.kitchen-upgrade:disabled {
+  background: #f6e6d4;
+  box-shadow: none;
+  color: var(--ink-soft);
+}
+
+.kitchen-upgrade.maxed:disabled {
+  background: linear-gradient(180deg, #fff1c4, #ffe39a);
+  color: #8a5a14;
+}
+
+.kitchen-price {
+  margin-top: -0.3rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+/* On a phone the cards tighten up so both fit without scrolling. */
+@media (max-width: 30rem) {
+  .kitchen-cards {
+    gap: 0.75rem;
+  }
+
+  .kitchen-card {
+    gap: 0.45rem;
+    padding: 0.85rem 1rem 0.9rem;
+  }
+
+  .kitchen-gen {
+    width: 3.75rem;
+    height: 3.75rem;
+    font-size: 2.3rem;
+  }
+
+  .kitchen-upgrade {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitchen,
+  .odds {
+    animation: none;
+  }
 }
