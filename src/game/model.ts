@@ -1,5 +1,5 @@
-import { nextSeed, pick, seeded, type Rng } from '../random.ts'
-import { chains, generators, type ChainId, type GeneratorId, type Look } from './content.ts'
+import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
+import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel, type Look } from './content.ts'
 
 export const COLS = 7
 export const ROWS = 9
@@ -30,6 +30,10 @@ export type Game = {
   readonly orders: readonly Order[]
   // The seed the next order is drawn from, a whole number in [0, 2^32).
   readonly orderSeed: number
+  // Each generator's level, which sets the odds in generatorLevels for what a tap makes.
+  readonly levels: Readonly<Record<GeneratorId, GeneratorLevel>>
+  // The random state the next tap on a generator rolls from, a whole number in [0, 2^32).
+  readonly spawnSeed: number
 }
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
@@ -75,19 +79,49 @@ export function drop(board: Board, from: Cell, to: Cell): { board: Board; result
   return { board: put(board, [from, target], [to, moving]), result: 'swapped' }
 }
 
-export type SpawnOutcome = { result: 'spawned'; board: Board; at: Cell } | { result: 'full'; board: Board }
+export type SpawnOutcome = { result: 'spawned'; game: Game; at: Cell; item: Item } | { result: 'full'; game: Game }
 
-// Puts a level-1 item of the generator's chain into the empty cell nearest the generator,
-// by steps along rows and columns. Ties go to the cell that comes first in reading order.
-export function spawn(board: Board, from: Cell): SpawnOutcome {
-  const source = board[from]
+// Puts an item of the generator's chain into the empty cell nearest the generator, by steps
+// along rows and columns. Ties go to the cell that comes first in reading order. The item's
+// level is rolled from spawnSeed with the odds of the generator's level. A full board rolls nothing.
+export function spawn(game: Game, from: Cell): SpawnOutcome {
+  const source = game.board[from]
   if (source?.kind !== 'generator') throw new Error(`no generator at cell ${from}`)
   let nearest: Cell | null = null
-  for (let at = 0 as Cell; at < board.length; at++) {
-    if (board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
+  for (let at = 0 as Cell; at < game.board.length; at++) {
+    if (game.board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
   }
-  if (nearest === null) return { result: 'full', board }
-  return { result: 'spawned', board: put(board, [nearest, item(generators[source.id].makes, 1)]), at: nearest }
+  if (nearest === null) return { result: 'full', game }
+  const { value, next } = step(game.spawnSeed)
+  const made = item(generators[source.id].makes, levelFor(generatorLevels[game.levels[source.id]].odds, value))
+  return { result: 'spawned', at: nearest, item: made, game: { ...game, board: put(game.board, [nearest, made]), spawnSeed: next } }
+}
+
+// The item level that `roll`, in [0, 1), lands on along the cumulative odds.
+function levelFor(odds: readonly number[], roll: number): number {
+  let below = 0
+  for (const [i, percent] of odds.entries()) {
+    below += percent
+    if (roll * 100 < below) return i + 1
+  }
+  return odds.length
+}
+
+export type UpgradeOutcome =
+  | { result: 'upgraded'; game: Game; price: number }
+  | { result: 'notEnoughCoins'; game: Game; short: number }
+  | { result: 'maxLevel'; game: Game }
+
+// Raises a generator one level for the price in generatorLevels. `short` is how many more coins it needs.
+export function upgrade(game: Game, id: GeneratorId): UpgradeOutcome {
+  const level = game.levels[id]
+  const price = generatorLevels[level].upgrade
+  if (price === null) return { result: 'maxLevel', game }
+  if (game.coins < price) return { result: 'notEnoughCoins', game, short: price - game.coins }
+  // Only a level below the top has an upgrade price, so the next level is in the table.
+  const levels = { ...game.levels }
+  levels[id] = (level + 1) as GeneratorLevel
+  return { result: 'upgraded', price, game: { ...game, coins: game.coins - price, levels } }
 }
 
 export function valueOf(item: Item): number {
@@ -235,4 +269,6 @@ export const startingGame: Game = {
   coins: 0,
   orders: [orderOf([item('rice', 3)]), orderOf([item('fish', 2)]), orderOf([item('rice', 2), item('rice', 2)])],
   orderSeed: 1,
+  levels: { riceBasket: 1, fishingRod: 1 },
+  spawnSeed: 1,
 }

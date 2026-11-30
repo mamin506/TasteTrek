@@ -131,7 +131,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
   }
 
   function tap(generator: Cell, tile: HTMLElement) {
-    const outcome = spawn(board, generator)
+    const outcome = spawn(game, generator)
     if (outcome.result === 'full') {
       play(tile, SHAKE, { duration: 380, easing: 'ease-in-out' })
       hintFull()
@@ -139,7 +139,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
     }
     play(tile, SQUISH, { duration: 220, easing: 'ease-out' })
     landing.current = { kind: 'fly', at: outcome.at, ...offset(tile, cellAt(boardRef.current!, outcome.at)) }
-    onChange({ ...game, board: outcome.board })
+    onChange(outcome.game)
   }
 
   function buyBackSold() {

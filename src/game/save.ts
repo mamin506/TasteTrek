@@ -97,6 +97,8 @@ export function parse(text: unknown): Game | null {
     sold: itemOf(save.sold),
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
     ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed),
+    levels: startingGame.levels,
+    spawnSeed: startingGame.spawnSeed,
   }
 }
 

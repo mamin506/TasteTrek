@@ -18,6 +18,8 @@ const game: Game = {
   coins: 137,
   orders: [orderOf([item('fish', 3)]), orderOf([item('rice', 2), item('rice', 4)]), orderOf([item('rice', 2), item('rice', 2)])],
   orderSeed: 2024,
+  levels: startingGame.levels,
+  spawnSeed: startingGame.spawnSeed,
 }
 
 // The stored JSON of `game`, as a plain object to break on purpose.

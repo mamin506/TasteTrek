@@ -31,3 +31,17 @@ export const generators = {
 } as const satisfies Record<string, Look & { readonly makes: ChainId }>
 
 export type GeneratorId = keyof typeof generators
+
+// What each generator level makes and what the next level costs. `odds[i]` is the chance, in
+// whole percent, that a tap makes the level-(i + 1) item of the chain; the odds add up to 100.
+// `upgrade` is the coins to reach the next level, and null at the top.
+//
+// Prices assume about 35 coins a minute of calm order play, a guess from the order rewards and
+// not a measurement: 500 is about 15 minutes of orders, and 1500 about 45 more.
+export const generatorLevels = {
+  1: { odds: [100], upgrade: 500 },
+  2: { odds: [75, 25], upgrade: 1500 },
+  3: { odds: [40, 50, 10], upgrade: null },
+} as const satisfies Record<number, { readonly odds: readonly number[]; readonly upgrade: number | null }>
+
+export type GeneratorLevel = keyof typeof generatorLevels

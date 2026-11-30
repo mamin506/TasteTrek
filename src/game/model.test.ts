@@ -20,10 +20,12 @@ import {
   spawn,
   startingBoard,
   startingGame,
+  upgrade,
   type Board,
   type Game,
   type Piece,
 } from './model.ts'
+import { chains, generatorLevels, generators, type GeneratorLevel } from './content.ts'
 
 const a = cell(0, 0)
 const b = cell(3, 4)
@@ -164,15 +166,18 @@ describe('drop', () => {
   })
 })
 
+// A game on `board` with the starting orders, `coins`, and nothing sold.
+const gameOn = (board: Board, coins = 0): Game => ({ ...startingGame, board, coins })
+
 describe('spawn', () => {
-  test('a generator makes a level-1 item of its chain in an empty neighbouring cell', () => {
+  test('a level-1 generator makes a level-1 item of its chain in an empty neighbouring cell', () => {
     const board = boardFrom([[3, 4, generator('fishingRod')]])
 
-    const outcome = spawn(board, b)
+    const outcome = spawn(gameOn(board), b)
 
-    expect(outcome).toMatchObject({ result: 'spawned', at: cell(3, 3) })
-    expect(outcome.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
-    expect(outcome.board[b]).toEqual({ kind: 'generator', id: 'fishingRod' })
+    expect(outcome).toMatchObject({ result: 'spawned', at: cell(3, 3), item: item('fish', 1) })
+    expect(outcome.game.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
+    expect(outcome.game.board[b]).toEqual({ kind: 'generator', id: 'fishingRod' })
   })
 
   test('ties between equally near cells go to the one first in reading order', () => {
@@ -184,7 +189,7 @@ describe('spawn', () => {
       [2, 4, item('fish', 1)],
     ])
 
-    expect(spawn(board, b)).toMatchObject({ result: 'spawned', at: cell(4, 4) })
+    expect(spawn(gameOn(board), b)).toMatchObject({ result: 'spawned', at: cell(4, 4) })
   })
 
   test('a cell one step along a row or column beats a diagonal one', () => {
@@ -196,7 +201,7 @@ describe('spawn', () => {
       [4, 4, item('fish', 1)],
     ])
 
-    expect(spawn(board, b)).toMatchObject({ result: 'spawned', at: cell(3, 5) })
+    expect(spawn(gameOn(board), b)).toMatchObject({ result: 'spawned', at: cell(3, 5) })
   })
 
   test('when the neighbours are full it reaches further out', () => {
@@ -208,30 +213,128 @@ describe('spawn', () => {
       [0, 1, item('fish', 1)],
     ])
 
-    expect(spawn(board, a)).toMatchObject({ result: 'spawned', at: cell(2, 0) })
+    expect(spawn(gameOn(board), a)).toMatchObject({ result: 'spawned', at: cell(2, 0) })
   })
 
-  test('a full board reports full and changes nothing', () => {
-    const board = fullBoard({ col: 3, row: 4 }, generator('riceBasket'))
+  test('a full board reports full and changes nothing, not even the random state', () => {
+    const game = gameOn(fullBoard({ col: 3, row: 4 }, generator('riceBasket')))
 
-    const outcome = spawn(board, b)
+    const outcome = spawn(game, b)
 
     expect(outcome.result).toBe('full')
-    expect(outcome.board).toEqual(board)
+    expect(outcome.game).toEqual(game)
   })
 
-  test('spawning leaves the input board as it was', () => {
+  test('spawning leaves the input game as it was', () => {
+    const game = gameOn(boardFrom([[3, 4, generator('riceBasket')]]))
+    const before = structuredClone(game)
+
+    spawn(game, b)
+
+    expect(game).toEqual(before)
+  })
+
+  // Taps the generator at `b` `count` times on an otherwise empty board, clearing each item
+  // away so the board never fills, and returns the share of each item level made.
+  function rates(level: GeneratorLevel, count: number, spawnSeed = 12345) {
     const board = boardFrom([[3, 4, generator('riceBasket')]])
-    const before = structuredClone(board)
+    let game: Game = { ...gameOn(board), levels: { riceBasket: level, fishingRod: 1 }, spawnSeed }
+    const made = [0, 0, 0]
+    for (let i = 0; i < count; i++) {
+      const outcome = spawn(game, b)
+      if (outcome.result !== 'spawned') throw new Error('the board filled up')
+      expect(outcome.game.board[outcome.at]).toEqual(outcome.item)
+      made[outcome.item.level - 1]++
+      game = { ...outcome.game, board }
+    }
+    return made.map((n) => n / count)
+  }
 
-    spawn(board, b)
+  test.each([1, 2, 3] as const)('over 10,000 taps a level-%i generator makes each item level at the odds in its table', (level) => {
+    const expected = [0, 1, 2].map((i) => (generatorLevels[level].odds[i] ?? 0) / 100)
 
-    expect(board).toEqual(before)
+    const observed = rates(level, 10_000)
+
+    // One standard deviation is at most 0.5%, so 2% is four of them.
+    for (const [i, rate] of observed.entries()) expect(Math.abs(rate - expected[i])).toBeLessThan(0.02)
+  })
+
+  test('a level-1 generator never makes anything above level 1', () => {
+    expect(rates(1, 10_000, 777)).toEqual([1, 0, 0])
+  })
+
+  test('the same random state makes the same item, and each tap moves the state on', () => {
+    const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), levels: { riceBasket: 3, fishingRod: 1 }, spawnSeed: 99 }
+
+    const first = spawn(game, b)
+    const again = spawn(game, b)
+
+    expect(again).toEqual(first)
+    expect(first.game.spawnSeed).not.toBe(game.spawnSeed)
+  })
+
+  test("a tap rolls with the tapped generator's level, not another's", () => {
+    const board = boardFrom([[3, 4, generator('fishingRod')]])
+    let game: Game = { ...gameOn(board), levels: { riceBasket: 3, fishingRod: 1 } }
+
+    for (let i = 0; i < 200; i++) {
+      const outcome = spawn(game, b)
+      expect(outcome).toMatchObject({ result: 'spawned', item: item('fish', 1) })
+      game = { ...outcome.game, board }
+    }
   })
 })
 
-// A game on `board` with the starting orders, `coins`, and nothing sold.
-const gameOn = (board: Board, coins = 0): Game => ({ ...startingGame, board, coins })
+describe('generator levels', () => {
+  test.each(Object.entries(generatorLevels))('level %s odds add up to 100 and stay inside every chain a generator makes', (_, { odds }) => {
+    expect(odds.reduce((sum, percent) => sum + percent, 0)).toBe(100)
+    for (const { makes } of Object.values(generators)) expect(odds.length).toBeLessThanOrEqual(chains[makes].length)
+  })
+})
+
+describe('upgrade', () => {
+  const at = (coins: number, riceBasket: GeneratorLevel): Game => ({ ...startingGame, coins, levels: { riceBasket, fishingRod: 1 } })
+
+  test.each([
+    [1, 500],
+    [2, 1500],
+  ] as const)('a level-%i generator goes up one level for exactly %i coins', (level, price) => {
+    const outcome = upgrade(at(price + 37, level), 'riceBasket')
+
+    expect(outcome).toMatchObject({ result: 'upgraded', price })
+    expect(outcome.game.coins).toBe(37)
+    expect(outcome.game.levels).toEqual({ riceBasket: level + 1, fishingRod: 1 })
+    expect(outcome.game.board).toBe(startingGame.board)
+  })
+
+  test('spending every last coin is allowed', () => {
+    expect(upgrade(at(500, 1), 'riceBasket')).toMatchObject({ result: 'upgraded', game: { coins: 0 } })
+  })
+
+  test('one coin short refuses, says how many more it needs, and changes nothing', () => {
+    const game = at(499, 1)
+
+    const outcome = upgrade(game, 'riceBasket')
+
+    expect(outcome).toEqual({ result: 'notEnoughCoins', short: 1, game })
+  })
+
+  test('a level-2 generator with enough for level 2 but not level 3 is refused', () => {
+    expect(upgrade(at(1000, 2), 'riceBasket')).toMatchObject({ result: 'notEnoughCoins', short: 500 })
+  })
+
+  test('a generator at the top level is refused however many coins there are', () => {
+    const game = at(1_000_000, 3)
+
+    expect(upgrade(game, 'riceBasket')).toEqual({ result: 'maxLevel', game })
+  })
+
+  test('upgrading one generator leaves the other as it was', () => {
+    const outcome = upgrade({ ...startingGame, coins: 500 }, 'fishingRod')
+
+    expect(outcome.game.levels).toEqual({ riceBasket: 1, fishingRod: 2 })
+  })
+})
 
 describe('sell', () => {
   test('takes an item off the board, pays its sell price, and keeps it for buying back', () => {
@@ -338,7 +441,7 @@ describe('deliver', () => {
     [4, 3, item('rice', 2)],
     [1, 1, item('fish', 3)],
   ])
-  const game: Game = { board, sold: null, coins: 5, orders: [other, ready, third], orderSeed: 99 }
+  const game: Game = { ...startingGame, board, coins: 5, orders: [other, ready, third], orderSeed: 99 }
 
   test('takes the first wanted items in reading order and pays the reward', () => {
     const outcome = deliver(game, 1)
