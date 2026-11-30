@@ -42,6 +42,16 @@ export function BoardView() {
 
   useEffect(() => () => clearTimeout(hintTimer.current), [])
 
+  // iOS Safari still zooms on a fast double tap inside a `touch-action: none` board.
+  // Cancelling touchend stops that; the drag runs on pointer events, which this leaves alone.
+  useEffect(() => {
+    const el = boardRef.current
+    if (!el) return
+    const cancel = (e: TouchEvent) => e.preventDefault()
+    el.addEventListener('touchend', cancel, { passive: false })
+    return () => el.removeEventListener('touchend', cancel)
+  }, [])
+
   function hintFull() {
     clearTimeout(hintTimer.current)
     setHinting(true)

@@ -7,6 +7,11 @@
   text-size-adjust: 100%;
 }
 
+/* Pinch zoom stays; double-tap zoom goes, because a quick second tap on a generator is play. */
+html {
+  touch-action: manipulation;
+}
+
 *,
 *::before,
 *::after {
