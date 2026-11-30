@@ -109,6 +109,20 @@ h1 {
   transition: scale 140ms ease-out, box-shadow 140ms ease-out;
 }
 
+/* Generators wear a soft mint tile and a sparkle so they read as something to tap. */
+.tile.generator {
+  background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+  box-shadow: 0 2px 0 rgb(126 184 140 / 0.6), 0 3px 8px rgb(70 130 90 / 0.18);
+}
+
+.tile.generator::after {
+  content: '✨';
+  position: absolute;
+  top: -6%;
+  right: -6%;
+  font-size: calc(var(--cell) * 0.24);
+}
+
 .tile.lifted {
   z-index: 2;
   scale: 1.12;

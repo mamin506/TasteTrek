@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { COLS, ROWS, canMerge, cell, drop, levelOf, startingBoard, type Board, type Cell } from './game/model.ts'
+import { COLS, ROWS, cell, drop, lookOf, merged, startingBoard, type Board, type Cell } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -74,7 +74,7 @@ export function BoardView() {
   }
 
   const mergeTarget =
-    lifted !== null && hover !== null && hover !== lifted && canMerge(board[lifted], board[hover]) ? hover : null
+    lifted !== null && hover !== null && hover !== lifted && merged(board[lifted], board[hover]) ? hover : null
 
   return (
     <div class="board-frame">
@@ -87,19 +87,22 @@ export function BoardView() {
         onPointerCancel={(e) => finish(e, false)}
         onLostPointerCapture={(e) => finish(e, false)}
       >
-        {board.map((item, index) => {
-          const level = item && levelOf(item)
+        {board.map((piece, index) => {
+          const look = piece && lookOf(piece)
           return (
             <div
               key={index}
               class={index === mergeTarget ? 'cell merge-target' : 'cell'}
               data-cell={index}
-              data-chain={item?.chain}
-              data-level={item?.level}
-              role={level ? 'img' : undefined}
-              aria-label={level?.name}
+              data-chain={piece?.kind === 'item' ? piece.chain : undefined}
+              data-level={piece?.kind === 'item' ? piece.level : undefined}
+              data-generator={piece?.kind === 'generator' ? piece.id : undefined}
+              role={look ? 'img' : undefined}
+              aria-label={look?.name}
             >
-              {level && <span class={index === lifted ? 'tile lifted' : 'tile'}>{level.emoji}</span>}
+              {piece && look && (
+                <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>{look.emoji}</span>
+              )}
             </div>
           )
         })}

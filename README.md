@@ -25,6 +25,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - The page scrolls horizontally or vertically, or the 7×9 board does not fit the viewport.
 - Dragging a 🌾 onto another 🌾 does not merge them into 🍚.
 - Dragging an item onto an empty cell does not move it, or dropping it off the board does not leave it in place.
+- Dragging the 🧺 generator onto an empty cell does not move it.
 
 To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
 

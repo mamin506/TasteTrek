@@ -1,15 +1,17 @@
-import { chains, type ChainId, type Level } from './content.ts'
+import { chains, generators, type ChainId, type GeneratorId, type Look } from './content.ts'
 
 export const COLS = 7
 export const ROWS = 9
 
 // Levels count from 1, the first entry of the item's chain.
-export type Item = { readonly chain: ChainId; readonly level: number }
+export type Item = { readonly kind: 'item'; readonly chain: ChainId; readonly level: number }
+export type Generator = { readonly kind: 'generator'; readonly id: GeneratorId }
+export type Piece = Item | Generator
 
 // A cell is its index in row-major order: row * COLS + col.
 export type Cell = number & { readonly __brand: 'Cell' }
 
-export type Board = readonly (Item | null)[]
+export type Board = readonly (Piece | null)[]
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
 
@@ -20,60 +22,64 @@ export function cell(col: number, row: number): Cell {
   return (row * COLS + col) as Cell
 }
 
-export function levelOf(item: Item): Level {
-  return chains[item.chain][item.level - 1]
+export function item(chain: ChainId, level: number): Item {
+  return { kind: 'item', chain, level }
 }
 
-export function canMerge(a: Item | null, b: Item | null): boolean {
-  return a !== null && b !== null && a.chain === b.chain && a.level === b.level && a.level < chains[a.chain].length
+export function generator(id: GeneratorId): Generator {
+  return { kind: 'generator', id }
 }
 
-// Drops the item at `from` onto `to`. The rules, in order:
-//   same cell or nothing to drop    -> none
-//   `to` is empty                   -> moved
-//   identical items below max level -> merged into one item a level up at `to`
-//   anything else                   -> swapped
+export function lookOf(piece: Piece): Look {
+  return piece.kind === 'item' ? chains[piece.chain][piece.level - 1] : generators[piece.id]
+}
+
+// What `a` and `b` merge into: only two identical items below the top of their chain merge.
+export function merged(a: Piece | null, b: Piece | null): Item | null {
+  if (a?.kind !== 'item' || b?.kind !== 'item') return null
+  if (a.chain !== b.chain || a.level !== b.level || a.level >= chains[a.chain].length) return null
+  return item(a.chain, a.level + 1)
+}
+
+// Drops the piece at `from` onto `to`. The rules, in order:
+//   same cell or nothing to drop -> none
+//   `to` is empty                -> moved
+//   the two pieces merge         -> merged into one item a level up at `to`
+//   anything else                -> swapped
 export function drop(board: Board, from: Cell, to: Cell): { board: Board; result: DropResult } {
   const moving = board[from]
   const target = board[to]
   if (from === to || moving === null) return { board, result: 'none' }
-  if (target === null) return { board: place(board, from, null, to, moving), result: 'moved' }
-  if (canMerge(moving, target)) {
-    return { board: place(board, from, null, to, { chain: moving.chain, level: moving.level + 1 }), result: 'merged' }
-  }
-  return { board: place(board, from, target, to, moving), result: 'swapped' }
+  if (target === null) return { board: put(board, [from, null], [to, moving]), result: 'moved' }
+  const merge = merged(moving, target)
+  if (merge) return { board: put(board, [from, null], [to, merge]), result: 'merged' }
+  return { board: put(board, [from, target], [to, moving]), result: 'swapped' }
 }
 
-function place(board: Board, from: Cell, atFrom: Item | null, to: Cell, atTo: Item | null): Board {
+function put(board: Board, ...changes: readonly (readonly [Cell, Piece | null])[]): Board {
   const next = board.slice()
-  next[from] = atFrom
-  next[to] = atTo
+  for (const [at, piece] of changes) next[at] = piece
   return next
 }
 
-export type Placement = readonly [col: number, row: number, chain: ChainId, level: number]
+export type Placement = readonly [col: number, row: number, piece: Piece]
 
 export function boardFrom(placements: readonly Placement[]): Board {
-  const board: (Item | null)[] = Array.from({ length: COLS * ROWS }, () => null)
-  for (const [col, row, chain, level] of placements) board[cell(col, row)] = { chain, level }
-  return board
+  return put(
+    Array.from({ length: COLS * ROWS }, () => null),
+    ...placements.map(([col, row, piece]) => [cell(col, row), piece] as const),
+  )
 }
 
-// Fourteen items that cascade: four of each level-1 item merge into two, which join
-// the two level-2 items already on the board, and so on up the chain.
+// Both generators with room around them, and a few items to merge right away:
+// each chain has a level-1 pair, and the item that pair makes has a partner waiting.
 export const startingBoard: Board = boardFrom([
-  [1, 1, 'rice', 1],
-  [5, 3, 'rice', 1],
-  [2, 6, 'rice', 1],
-  [4, 7, 'rice', 1],
-  [3, 2, 'rice', 2],
-  [0, 5, 'rice', 2],
-  [6, 6, 'rice', 3],
-  [5, 1, 'fish', 1],
-  [0, 3, 'fish', 1],
-  [3, 4, 'fish', 1],
-  [1, 7, 'fish', 1],
-  [2, 3, 'fish', 2],
-  [4, 5, 'fish', 2],
-  [6, 4, 'fish', 3],
+  [1, 4, generator('riceBasket')],
+  [5, 4, generator('fishingRod')],
+  [2, 1, item('rice', 1)],
+  [4, 7, item('rice', 1)],
+  [0, 7, item('rice', 2)],
+  [4, 1, item('fish', 1)],
+  [2, 7, item('fish', 1)],
+  [6, 1, item('fish', 2)],
 ])

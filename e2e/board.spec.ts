@@ -1,11 +1,14 @@
 import type { Locator, Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
 
-test('board shows 7×9 cells and the starting items', async ({ page }) => {
+test('board shows 7×9 cells, both generators, and the starting items', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.locator('[data-cell]')).toHaveCount(63)
-  await expect(page.locator('[data-cell][data-chain]')).toHaveCount(14)
+  await expect(page.locator('[data-generator="riceBasket"]')).toHaveText('🧺')
+  await expect(page.locator('[data-generator="riceBasket"]')).toHaveAttribute('aria-label', '米篮')
+  await expect(page.locator('[data-generator="fishingRod"]')).toHaveText('🎣')
+  await expect(page.locator('[data-cell][data-chain]')).toHaveCount(6)
   await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveAttribute('aria-label', '稻穗')
   await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveText('🌾')
 })
@@ -72,7 +75,7 @@ test('dragging a level-1 rice onto another merges them into 米饭', async ({ pa
 test('dragging an item onto an empty cell moves it there', async ({ page }) => {
   await page.goto('/')
   const source = await cellOf(page, '[data-chain="rice"][data-level="1"]')
-  const target = await cellOf(page, '[data-cell]:not([data-chain])')
+  const target = await cellOf(page, '[data-cell]:not([data-chain]):not([data-generator])')
 
   await dragTo(page, source, await centre(target))
 
@@ -91,5 +94,18 @@ test('dropping an item outside the board leaves it where it was', async ({ page 
 
   await expect(source).toHaveAttribute('data-chain', 'fish')
   await expect(source).toHaveAttribute('data-level', '1')
-  await expect(page.locator('[data-cell][data-chain]')).toHaveCount(14)
+  await expect(page.locator('[data-cell][data-chain]')).toHaveCount(6)
+})
+
+test('dragging a generator onto an empty cell moves it there', async ({ page }) => {
+  await page.goto('/')
+  const source = await cellOf(page, '[data-generator="riceBasket"]')
+  const target = await cellOf(page, '[data-cell]:not([data-chain]):not([data-generator])')
+
+  await dragTo(page, source, await centre(target))
+
+  await expect(target).toHaveAttribute('data-generator', 'riceBasket')
+  await expect(target).toHaveText('🧺')
+  await expect(source).not.toHaveAttribute('data-generator')
+  await expect(page.locator('[data-generator]')).toHaveCount(2)
 })
