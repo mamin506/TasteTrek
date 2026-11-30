@@ -297,7 +297,7 @@ h1 {
 
 .level-choice {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   min-height: 3.25rem;
   padding: 0 1.25rem;
