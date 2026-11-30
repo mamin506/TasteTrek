@@ -249,6 +249,13 @@
   letter-spacing: 0.08em;
 }
 
+.mini-reward {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  animation: mini-cheer 500ms ease-out 700ms both;
+}
+
 .mini-actions {
   display: flex;
   justify-content: center;
@@ -296,7 +303,8 @@
 @media (prefers-reduced-motion: reduce) {
   .mini,
   .mini-panel,
-  .mini-cheer {
+  .mini-cheer,
+  .mini-reward {
     animation: none;
   }
 

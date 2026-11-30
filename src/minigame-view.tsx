@@ -7,6 +7,9 @@ import './minigame.css'
 
 const FLY_MS = 200
 const POP_MS = 220
+// A tile answers on pointerdown, so the click of a tap that ends the game lands on the panel
+// that just opened under the finger. A new panel ignores input for this long.
+const PANEL_SETTLE_MS = 400
 
 const TOOL_LOOKS: Record<Tool, { icon: string; label: string }> = {
   undo: { icon: '↩️', label: '撤回' },
@@ -40,6 +43,14 @@ export function MinigameView({ level, onFinish, onClose }: Props) {
   useEffect(() => {
     if (game.status === 'won' || game.status === 'lost') onFinish(game.status)
   }, [game.status])
+
+  // The status whose panel has been open long enough to take input.
+  const [settled, setSettled] = useState(game.status)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(game.status), PANEL_SETTLE_MS)
+    return () => clearTimeout(timer)
+  }, [game.status])
+  const inert = settled !== game.status
 
   // As on the merge board: iOS Safari can still zoom on a fast double tap, and taps here are
   // pointer events, so cancelling touchend costs nothing. Buttons sit outside these areas.
@@ -175,7 +186,7 @@ export function MinigameView({ level, onFinish, onClose }: Props) {
         </div>
       </div>
       {game.status === 'stuck' && (
-        <div class="mini-panel" data-result="stuck">
+        <div class="mini-panel" data-result="stuck" inert={inert}>
           <div class="mini-card">
             <p class="mini-emoji">🫣</p>
             <h3>托盘满啦！</h3>
@@ -199,7 +210,7 @@ export function MinigameView({ level, onFinish, onClose }: Props) {
         </div>
       )}
       {game.status === 'lost' && (
-        <div class="mini-panel" data-result="lost">
+        <div class="mini-panel" data-result="lost" inert={inert}>
           <div class="mini-card">
             <p class="mini-emoji">🍵</p>
             <h3>差一点点！</h3>
@@ -216,11 +227,13 @@ export function MinigameView({ level, onFinish, onClose }: Props) {
         </div>
       )}
       {game.status === 'won' && (
-        <div class="mini-panel" data-result="won">
+        <div class="mini-panel" data-result="won" inert={inert}>
           <div class="mini-card">
             <p class="mini-emoji mini-cheer">🎉</p>
             <h3>全部消除啦！</h3>
-            <p class="mini-note">奖励即将开放</p>
+            <p class="mini-note mini-reward" data-reward={LEVELS[level].reward}>
+              获得 ⚡+{LEVELS[level].reward}
+            </p>
             <div class="mini-actions">
               <button type="button" class="mini-button primary" onClick={onClose}>
                 返回

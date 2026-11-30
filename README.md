@@ -44,6 +44,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
 - Tapping a free tile does not move it into the tray, or a tool (撤回, 移出, 洗牌) does not work exactly once.
 - Greedy play on a fixed deal does not end in 再来一局, or playing a deal's hidden order does not reach the win screen.
+- A win does not show 获得 ⚡+10 (普通) or ⚡+30 (困难) and add that much 体力, past 100 too, or a loss pays anything. Out of 体力, 玩小游戏赚体力 and a 普通 win do not make the generator work again.
 - 返回 does not bring back the merge board exactly as it was.
 - After a merge and a sale, a reload does not bring back the same board, coins, and 出售 zone.
 - `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
@@ -76,7 +77,7 @@ To start over, open the game with `?reset=1`. It clears the save, starts from th
 
 美食叠叠消 deals every game so that it can be won. `deal()` in `src/minigame/deal.ts` removes the stack one free tile at a time, then gives the tiles their kinds in consecutive triples along that order. Playing that hidden order never puts more than 3 tiles in the tray.
 
-`LEVELS` in the same file sets each level's tile count, number of kinds, and number of layers: 普通 deals 90 tiles and 困难 deals 120. To see how hard the 普通 deal is, run:
+`LEVELS` in the same file sets each level's tile count, number of kinds, number of layers, and the 体力 a win pays: 普通 deals 90 tiles and pays 10, and 困难 deals 120 and pays 30. To see how hard the 普通 deal is, run:
 
 ```sh
 npm run difficulty

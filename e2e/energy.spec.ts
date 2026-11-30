@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
+import { winByHiddenOrder } from './helpers.ts'
 
 const energy = (page: Page) => page.locator('.masthead [data-energy]')
 const basket = (page: Page) => page.locator('[data-generator="riceBasket"]')
@@ -7,8 +8,8 @@ const items = (page: Page) => page.locator('.board [data-chain]')
 const emptyCard = (page: Page) => page.locator('[data-energy-empty]')
 
 // Loads the game, then sets its stored 体力 as of the page's clock and reloads.
-async function withEnergy(page: Page, points: number) {
-  await page.goto('/')
+async function withEnergy(page: Page, points: number, url = '/') {
+  await page.goto(url)
   await page.evaluate((points) => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
     localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, energy: points, energyAt: Date.now() }))
@@ -93,4 +94,39 @@ test('with no 体力, a tap on a full board still shows the full-board hint and 
 
   await expect(page.getByText('棋盘满啦，把不用的拖去出售吧')).toBeVisible()
   await expect(emptyCard(page)).toHaveCount(0)
+})
+
+test('out of 体力, winning a 普通 小游戏 pays ⚡+10, and the generator works again after a reload', async ({ page }) => {
+  // This seed's deal marks its hidden order on the tiles.
+  await withEnergy(page, 0, '/?seed=7')
+  await basket(page).tap()
+  await emptyCard(page).getByRole('button', { name: '玩小游戏赚体力' }).tap()
+  await page.locator('[data-pick-level="normal"]').tap()
+
+  await winByHiddenOrder(page)
+
+  await expect(page.locator('[data-result="won"] [data-reward]')).toHaveAttribute('data-reward', '10')
+  await expect(page.locator('[data-result="won"]')).toContainText('获得 ⚡+10')
+  await page.locator('[data-result="won"]').getByRole('button', { name: '返回' }).tap()
+  await expect(energy(page)).toHaveAttribute('data-energy', '10')
+
+  await page.reload()
+  await expect(energy(page)).toHaveAttribute('data-energy', '10')
+  const before = await items(page).count()
+  await basket(page).tap()
+  await expect(items(page)).toHaveCount(before + 1)
+  await expect(energy(page)).toHaveAttribute('data-energy', '9')
+})
+
+test('winning 困难 pays ⚡+30, past 100, and nothing counts down above the max', async ({ page }) => {
+  await page.goto('/?seed=7')
+  await page.getByRole('button', { name: '小游戏 🎮' }).tap()
+  await page.locator('[data-pick-level="hard"]').tap()
+
+  await winByHiddenOrder(page)
+
+  await expect(page.locator('[data-result="won"]')).toContainText('获得 ⚡+30')
+  await page.locator('[data-result="won"]').getByRole('button', { name: '返回' }).tap()
+  await expect(energy(page)).toHaveAttribute('data-energy', '130')
+  await expect(energy(page).locator('.energy-timer')).toHaveCount(0)
 })

@@ -15,10 +15,11 @@ export type DealConfig = {
 }
 
 // 困难 keeps about as many tiles per layer as 普通, so the stack grows taller, not wider.
+// `reward` is the 体力 a win pays.
 export const LEVELS = {
-  normal: { name: '普通', config: { tiles: 90, kinds: 9, layers: 12 } },
-  hard: { name: '困难', config: { tiles: 120, kinds: 9, layers: 16 } },
-} as const satisfies Record<string, { readonly name: string; readonly config: DealConfig }>
+  normal: { name: '普通', config: { tiles: 90, kinds: 9, layers: 12 }, reward: 10 },
+  hard: { name: '困难', config: { tiles: 120, kinds: 9, layers: 16 }, reward: 30 },
+} as const satisfies Record<string, { readonly name: string; readonly config: DealConfig; readonly reward: number }>
 
 export type LevelId = keyof typeof LEVELS
 

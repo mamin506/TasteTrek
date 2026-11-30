@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'preact/hooks'
 import { BoardView } from './board-view.tsx'
 import { CoinCounter } from './coins.tsx'
 import { EnergyCounter, EnergyEmpty } from './energy.tsx'
+import { gain } from './game/energy.ts'
 import { startingGame, type Game } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
 import { KitchenView } from './kitchen-view.tsx'
@@ -48,7 +49,6 @@ export function App() {
           <BoardView game={game} onChange={setGame} onNoEnergy={() => setNoEnergy(true)} />
         </div>
       </div>
-      {/* Rewards for a finished 小游戏 will hook into onFinish. */}
       {minigame.step === 'choosing' && (
         <div class="level-sheet" role="dialog" aria-modal="true" aria-label="选择难度" onClick={(e) => e.target === e.currentTarget && close()}>
           <div class="level-card">
@@ -77,7 +77,17 @@ export function App() {
         />
       )}
       {kitchen && <KitchenView game={game} onChange={setGame} onClose={() => setKitchen(false)} />}
-      {minigame.step === 'playing' && <MinigameView level={minigame.level} onFinish={() => {}} onClose={close} />}
+      {minigame.step === 'playing' && (
+        <MinigameView
+          level={minigame.level}
+          onFinish={(result) => {
+            // A win pays its level's 体力; a loss pays nothing.
+            const { reward } = LEVELS[minigame.level]
+            if (result === 'won') setGame((game) => ({ ...game, energy: gain(game.energy, reward, Date.now()) }))
+          }}
+          onClose={close}
+        />
+      )}
     </main>
   )
 }

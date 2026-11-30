@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
-import { cellOf, centre, dragTo } from './helpers.ts'
+import { cellOf, centre, dragTo, winByHiddenOrder } from './helpers.ts'
 
 // Greedy play with ties to the first free tile loses this deal; the hidden order wins this one.
 const LOSING_SEED = 2
@@ -139,6 +139,8 @@ test('a full tray asks to rescue with a tool, giving up ends the run, and 再来
   }
   await expect(minigame).toHaveAttribute('data-status', 'lost')
   await expect(page.locator(trayTiles)).toHaveCount(5)
+  await expect(minigame.locator('[data-reward]')).toHaveCount(0)
+  await expect(page.locator('.masthead [data-energy]')).toHaveAttribute('data-energy', '100')
   await expect(page.getByRole('button', { name: '再来一局' })).toBeVisible()
   expect(await overflow(page)).toEqual({ x: 0, y: 0 })
 
@@ -151,16 +153,11 @@ test('a full tray asks to rescue with a tool, giving up ends the run, and 再来
 
 test('playing the hidden order clears every tile and shows the win screen', async ({ page }) => {
   const minigame = await open(page, WINNING_SEED)
-  const tiles = await page.locator('[data-tile]').count()
 
-  for (let step = 0; step < tiles; step++) {
-    const tile = page.locator(`[data-tile][data-order="${step}"]`)
-    await tile.tap()
-    await expect(tile).toHaveCount(0)
-  }
+  await winByHiddenOrder(page)
 
-  await expect(minigame).toHaveAttribute('data-status', 'won')
-  await expect(page.getByText('奖励即将开放')).toBeVisible()
+  await expect(page.locator('[data-tile]')).toHaveCount(0)
+  await expect(page.locator('[data-result="won"] [data-reward]')).toHaveText('获得 ⚡+10')
   await page.locator('[data-result="won"]').getByRole('button', { name: '返回' }).tap()
   await expect(minigame).toHaveCount(0)
   await expect(page.locator('[data-cell]')).toHaveCount(63)

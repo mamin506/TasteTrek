@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export async function dragTo(page: Page, from: Locator, to: { x: number; y: number }) {
   const box = (await from.boundingBox())!
@@ -17,4 +17,15 @@ export async function centre(cell: Locator) {
 export async function cellOf(page: Page, selector: string, nth = 0) {
   const index = await page.locator('.board').locator(selector).nth(nth).getAttribute('data-cell')
   return page.locator(`[data-cell="${index}"]`)
+}
+
+// Plays an open 小游戏 along its hidden order, which a `?seed=` in the URL marks on each tile, to the win screen.
+export async function winByHiddenOrder(page: Page) {
+  const tiles = await page.locator('[data-tile]').count()
+  for (let step = 0; step < tiles; step++) {
+    const tile = page.locator(`[data-tile][data-order="${step}"]`)
+    await tile.tap()
+    await expect(tile).toHaveCount(0)
+  }
+  await expect(page.locator('[data-minigame]')).toHaveAttribute('data-status', 'won')
 }
