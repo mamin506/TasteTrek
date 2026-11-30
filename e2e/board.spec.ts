@@ -13,19 +13,23 @@ test('board shows 7×9 cells, both generators, and the starting items', async ({
   await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveText('🌾')
 })
 
-test('board fits the viewport with square cells and no page scroll', async ({ page }) => {
+test('board and recycle zone fit the viewport with square cells and no page scroll', async ({ page }) => {
   await page.goto('/')
 
   const fit = await page.evaluate(() => {
     const root = document.documentElement
     const board = document.querySelector('.board')!.getBoundingClientRect()
     const cell = document.querySelector('[data-cell]')!.getBoundingClientRect()
+    const frame = document.querySelector('.board-frame')!.getBoundingClientRect()
+    const zone = document.querySelector('[data-recycle]')!.getBoundingClientRect()
     return {
       overflowX: root.scrollWidth - root.clientWidth,
       overflowY: root.scrollHeight - root.clientHeight,
       viewport: { width: innerWidth, height: innerHeight },
       board: { left: board.left, right: board.right, top: board.top, bottom: board.bottom },
       cell: { width: cell.width, height: cell.height },
+      frame: { width: frame.width },
+      zone: { top: zone.top, bottom: zone.bottom, width: zone.width, height: zone.height },
     }
   })
 
@@ -36,6 +40,10 @@ test('board fits the viewport with square cells and no page scroll', async ({ pa
   expect(fit.board.top).toBeGreaterThanOrEqual(0)
   expect(fit.board.bottom).toBeLessThanOrEqual(fit.viewport.height)
   expect(fit.cell.width).toBeCloseTo(fit.cell.height, 0)
+  expect(fit.zone.top).toBeGreaterThan(fit.board.bottom)
+  expect(fit.zone.bottom).toBeLessThanOrEqual(fit.viewport.height)
+  expect(fit.zone.width).toBeCloseTo(fit.frame.width, 0)
+  expect(fit.zone.height).toBeGreaterThanOrEqual(56)
 })
 
 test('dragging a level-1 rice onto another merges them into 米饭', async ({ page }) => {

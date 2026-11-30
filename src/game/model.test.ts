@@ -1,8 +1,19 @@
 import { describe, expect, test } from 'vitest'
-import { COLS, ROWS, boardFrom, cell, drop, generator, item, lookOf, spawn, startingBoard, type Board, type Placement } from './model.ts'
+import { COLS, ROWS, boardFrom, cell, drop, generator, item, lookOf, recycle, restore, spawn, startingBoard, type Board, type Piece } from './model.ts'
 
 const a = cell(0, 0)
 const b = cell(3, 4)
+
+// Every cell taken: `at` holds the given piece and the rest hold 🐟.
+function fullBoard(at: { col: number; row: number }, piece: Piece): Board {
+  return boardFrom(
+    Array.from({ length: COLS * ROWS }, (_, i) => {
+      const col = i % COLS
+      const row = Math.floor(i / COLS)
+      return [col, row, col === at.col && row === at.row ? piece : item('fish', 1)] as const
+    }),
+  )
+}
 
 describe('drop', () => {
   test('two identical items merge into one item a level up at the target', () => {
@@ -177,11 +188,7 @@ describe('spawn', () => {
   })
 
   test('a full board reports full and changes nothing', () => {
-    const placements: Placement[] = []
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) placements.push([col, row, col === 3 && row === 4 ? generator('riceBasket') : item('fish', 1)])
-    }
-    const board = boardFrom(placements)
+    const board = fullBoard({ col: 3, row: 4 }, generator('riceBasket'))
 
     const outcome = spawn(board, b)
 
@@ -194,6 +201,93 @@ describe('spawn', () => {
     const before = structuredClone(board)
 
     spawn(board, b)
+
+    expect(board).toEqual(before)
+  })
+})
+
+describe('recycle', () => {
+  test('takes an item off the board and hands it back', () => {
+    const board = boardFrom([
+      [3, 4, item('rice', 2)],
+      [0, 0, item('fish', 1)],
+    ])
+
+    const outcome = recycle(board, b)
+
+    expect(outcome).toMatchObject({ result: 'recycled', item: { kind: 'item', chain: 'rice', level: 2 } })
+    expect(outcome.board[b]).toBeNull()
+    expect(outcome.board[a]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
+  })
+
+  test('refuses a generator and leaves it on the board', () => {
+    const board = boardFrom([[3, 4, generator('fishingRod')]])
+
+    const outcome = recycle(board, b)
+
+    expect(outcome.result).toBe('refused')
+    expect(outcome.board).toEqual(board)
+  })
+
+  test('refuses an empty cell', () => {
+    const board = boardFrom([[0, 0, item('rice', 1)]])
+
+    const outcome = recycle(board, b)
+
+    expect(outcome.result).toBe('refused')
+    expect(outcome.board).toEqual(board)
+  })
+
+  test('leaves the input board as it was', () => {
+    const board = boardFrom([[3, 4, item('rice', 1)]])
+    const before = structuredClone(board)
+
+    recycle(board, b)
+
+    expect(board).toEqual(before)
+  })
+})
+
+describe('restore', () => {
+  test('puts the item into the first empty cell in reading order', () => {
+    // The top row's first two cells are taken, so the first empty cell is (2,0).
+    const board = boardFrom([
+      [0, 0, generator('riceBasket')],
+      [1, 0, item('fish', 1)],
+      [3, 4, item('rice', 1)],
+    ])
+
+    const outcome = restore(board, item('rice', 3))
+
+    expect(outcome).toMatchObject({ result: 'restored', at: cell(2, 0) })
+    expect(outcome.board[cell(2, 0)]).toEqual({ kind: 'item', chain: 'rice', level: 3 })
+    expect(outcome.board.filter((piece) => piece !== null)).toHaveLength(4)
+  })
+
+  test('a recycled item comes back after a round trip', () => {
+    const board = boardFrom([[3, 4, item('fish', 2)]])
+
+    const recycled = recycle(board, b)
+    if (recycled.result !== 'recycled') throw new Error('expected the item to be recycled')
+    const restored = restore(recycled.board, recycled.item)
+
+    expect(restored.board.filter((piece) => piece !== null)).toEqual([{ kind: 'item', chain: 'fish', level: 2 }])
+  })
+
+  test('reports full on a full board and changes nothing', () => {
+    const board = fullBoard({ col: 0, row: 0 }, generator('riceBasket'))
+
+    const outcome = restore(board, item('rice', 1))
+
+    expect(outcome.result).toBe('full')
+    expect(outcome.board).toEqual(board)
+  })
+
+  test('leaves the input board as it was', () => {
+    const board = boardFrom([[0, 0, item('fish', 1)]])
+    const before = structuredClone(board)
+
+    restore(board, item('rice', 1))
 
     expect(board).toEqual(before)
   })

@@ -64,10 +64,12 @@ h1 {
 }
 
 /* The board, and the rows under it, as large as the play area allows.
-   The board frame pads 0.5rem a side, and --below is the height of the rows under it. */
+   The board frame pads 0.5rem a side. --around is the rest of the height: the gap
+   above the board, the hint line, and the recycle zone. */
 .table {
-  --below: 2rem;
-  --cell: min(calc((100cqw - 1rem) / 7), calc((100cqh - 1rem - var(--below)) / 9), 6rem);
+  --around: calc(0.5rem + 2rem + 4.25rem);
+  --cell: min(calc((100cqw - 1rem) / 7), calc((100cqh - 1rem - var(--around)) / 9), 6rem);
+  padding-top: 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -165,8 +167,65 @@ h1 {
   visibility: visible;
 }
 
+/* The recycle zone: as wide as the board frame, soft and calm, easy to hit with a thumb. */
+.recycle {
+  width: calc(var(--cell) * 7 + 1rem);
+  height: 4.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  border: 2px dashed rgb(132 178 146 / 0.55);
+  border-radius: 1.25rem;
+  background: rgb(238 248 238 / 0.6);
+  color: var(--ink-soft);
+  font: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, scale 160ms ease-out;
+}
+
+.recycle.bin-target {
+  border-style: solid;
+  border-color: rgb(118 180 136 / 0.9);
+  background: rgb(214 240 220 / 0.95);
+  box-shadow: 0 0 16px rgb(140 200 156 / 0.6);
+  scale: 1.02;
+}
+
+.recycle-label {
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+}
+
+.recycle-held {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.held-tile {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #fffdf8 0%, #fff1dc 100%);
+  box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.15);
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.held-hint {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tile {
+  .tile,
+  .recycle {
     transition: none;
   }
 }

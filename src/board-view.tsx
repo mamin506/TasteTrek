@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { COLS, ROWS, cell, drop, lookOf, merged, spawn, startingBoard, type Board, type Cell } from './game/model.ts'
+import { COLS, ROWS, cell, drop, lookOf, merged, recycle, restore, spawn, startingBoard, type Board, type Cell, type Item } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -11,26 +11,32 @@ const HINT_MS = 2000
 // press, which a release turns into a tap, until the pointer travels TAP_SLOP away.
 type Press = { pointerId: number; from: Cell; startX: number; startY: number; tile: HTMLElement; dragging: boolean }
 
-// How tiles reach their cells once the board re-renders.
+// How tiles reach their places once the board re-renders.
 // A settling or flying tile starts at its old on-screen offset from its new cell.
+// A recycled item starts where its tile was dropped, at the tile's size.
 type Offset = { dx: number; dy: number }
 type Landing =
   | { kind: 'pop'; at: Cell }
   | { kind: 'settle'; tiles: readonly ({ at: Cell; scale: string } & Offset)[] }
   | ({ kind: 'fly'; at: Cell } & Offset)
+  | { kind: 'recycled'; from: DOMRect }
 
 export function BoardView() {
   const [board, setBoard] = useState<Board>(startingBoard)
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
   const [hinting, setHinting] = useState(false)
+  // The last item dropped in the recycle zone, which one tap puts back.
+  const [recycled, setRecycled] = useState<Item | null>(null)
+  const [overZone, setOverZone] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
+  const zoneRef = useRef<HTMLButtonElement>(null)
   const press = useRef<Press | null>(null)
   const landing = useRef<Landing | null>(null)
   const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useLayoutEffect(() => {
-    if (landing.current && boardRef.current) land(boardRef.current, landing.current)
+    if (landing.current && boardRef.current && zoneRef.current) land(boardRef.current, zoneRef.current, landing.current)
     landing.current = null
   }, [board])
 
@@ -69,6 +75,7 @@ export function BoardView() {
     }
     p.tile.style.translate = `${dx}px ${dy}px`
     setHover(cellAtPoint(boardRef.current!, e.clientX, e.clientY))
+    setOverZone(contains(zoneRef.current!, e.clientX, e.clientY))
   }
 
   function finish(e: PointerEvent, dropped: boolean) {
@@ -77,8 +84,18 @@ export function BoardView() {
     press.current = null
     setLifted(null)
     setHover(null)
+    setOverZone(false)
     if (!p.dragging) {
       if (dropped) tap(p.from, p.tile)
+      return
+    }
+
+    const binned = dropped && contains(zoneRef.current!, e.clientX, e.clientY) ? recycle(board, p.from) : null
+    if (binned?.result === 'recycled') {
+      landing.current = { kind: 'recycled', from: p.tile.getBoundingClientRect() }
+      p.tile.style.translate = ''
+      setRecycled(binned.item)
+      setBoard(binned.board)
       return
     }
 
@@ -114,8 +131,23 @@ export function BoardView() {
     setBoard(outcome.board)
   }
 
+  function putBack() {
+    const zone = zoneRef.current!
+    if (!recycled) return
+    const outcome = restore(board, recycled)
+    if (outcome.result === 'full') {
+      play(zone, NUDGE, { duration: 380, easing: 'ease-in-out' })
+      hintFull()
+      return
+    }
+    landing.current = { kind: 'fly', at: outcome.at, ...offset(heldOf(zone), cellAt(boardRef.current!, outcome.at)) }
+    setRecycled(null)
+    setBoard(outcome.board)
+  }
+
   const mergeTarget =
     lifted !== null && hover !== null && hover !== lifted && merged(board[lifted], board[hover]) ? hover : null
+  const binTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
     <div class="table">
@@ -153,6 +185,25 @@ export function BoardView() {
       <p class={hinting ? 'hint shown' : 'hint'} role="status">
         棋盘满啦，把不用的拖到回收篮吧
       </p>
+      <button
+        type="button"
+        class={binTarget ? 'recycle bin-target' : 'recycle'}
+        ref={zoneRef}
+        data-recycle=""
+        data-chain={recycled?.chain}
+        data-level={recycled?.level}
+        onClick={putBack}
+      >
+        <span class="recycle-label">♻️ 回收篮</span>
+        {recycled && (
+          <span class="recycle-held">
+            <span class="held-tile" aria-label={lookOf(recycled).name}>
+              {lookOf(recycled).emoji}
+            </span>
+            <span class="held-hint">点我放回</span>
+          </span>
+        )}
+      </button>
     </div>
   )
 }
@@ -164,6 +215,14 @@ const SQUISH: Keyframe[] = [
   { transform: 'scale(1)' },
 ]
 
+const NUDGE: Keyframe[] = [
+  { transform: 'translateX(0)' },
+  { transform: 'translateX(-4px)', offset: 0.25 },
+  { transform: 'translateX(4px)', offset: 0.5 },
+  { transform: 'translateX(-2px)', offset: 0.75 },
+  { transform: 'translateX(0)' },
+]
+
 const SHAKE: Keyframe[] = [
   { transform: 'translateX(0)' },
   { transform: 'translateX(-3px) rotate(-3deg)', offset: 0.25 },
@@ -172,7 +231,7 @@ const SHAKE: Keyframe[] = [
   { transform: 'translateX(0)' },
 ]
 
-function land(el: HTMLElement, landing: Landing) {
+function land(el: HTMLElement, zone: HTMLElement, landing: Landing) {
   switch (landing.kind) {
     case 'pop':
       play(
@@ -198,6 +257,22 @@ function land(el: HTMLElement, landing: Landing) {
         { duration: 330 },
       )
       return
+    case 'recycled': {
+      // The item shrinks from where it was dropped into the zone's slot.
+      const held = heldOf(zone)
+      const to = held.getBoundingClientRect()
+      const { dx, dy } = offset(landing.from, to)
+      play(
+        held,
+        [
+          { translate: `${dx}px ${dy}px`, scale: `${landing.from.height / to.height}` },
+          { translate: '0px 0px', scale: '0.85', offset: 0.8 },
+          { translate: '0px 0px', scale: '1' },
+        ],
+        { duration: 300, easing: 'ease-out' },
+      )
+      return
+    }
   }
 }
 
@@ -221,9 +296,18 @@ function tileAt(el: HTMLElement, at: Cell): HTMLElement | null {
   return cellAt(el, at).querySelector<HTMLElement>('.tile')
 }
 
+function contains(el: HTMLElement, x: number, y: number): boolean {
+  const rect = el.getBoundingClientRect()
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
+}
+
+function heldOf(zone: HTMLElement): HTMLElement {
+  return zone.querySelector<HTMLElement>('.held-tile')!
+}
+
 // How far the centre of `from` sits from the centre of `to`, on screen.
-function offset(from: Element, to: Element): { dx: number; dy: number } {
-  const a = from.getBoundingClientRect()
-  const b = to.getBoundingClientRect()
+function offset(from: Element | DOMRect, to: Element | DOMRect): Offset {
+  const a = from instanceof Element ? from.getBoundingClientRect() : from
+  const b = to instanceof Element ? to.getBoundingClientRect() : to
   return { dx: a.left + a.width / 2 - (b.left + b.width / 2), dy: a.top + a.height / 2 - (b.top + b.height / 2) }
 }

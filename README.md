@@ -22,12 +22,14 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 
 - The title 味觉环游 or the subtitle 环球美食合成游戏 is not visible.
 - The page logs a console error or throws an uncaught error.
-- The page scrolls horizontally or vertically, or the 7×9 board does not fit the viewport.
+- The page scrolls horizontally or vertically, or the 7×9 board and the recycle zone under it do not fit the viewport.
 - Dragging a 🌾 onto another 🌾 does not merge them into 🍚.
 - Dragging an item onto an empty cell does not move it, or dropping it off the board does not leave it in place.
 - Dragging the 🧺 generator onto an empty cell does not move it.
 - Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
 - Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖到回收篮吧, or the hint does not fade after about two seconds.
+- Dragging an item onto 回收篮 does not take it off the board and show it in the zone, or tapping the zone does not put it back in the first empty cell.
+- Dropping a generator on 回收篮 does not leave it on the board.
 
 To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
 

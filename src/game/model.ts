@@ -71,6 +71,24 @@ export function spawn(board: Board, from: Cell): SpawnOutcome {
   return { result: 'spawned', board: put(board, [nearest, item(generators[source.id].makes, 1)]), at: nearest }
 }
 
+export type RecycleOutcome = { result: 'recycled'; board: Board; item: Item } | { result: 'refused'; board: Board }
+
+// Takes an item off the board. Generators and empty cells stay as they are.
+export function recycle(board: Board, at: Cell): RecycleOutcome {
+  const piece = board[at]
+  if (piece?.kind !== 'item') return { result: 'refused', board }
+  return { result: 'recycled', board: put(board, [at, null]), item: piece }
+}
+
+export type RestoreOutcome = { result: 'restored'; board: Board; at: Cell } | { result: 'full'; board: Board }
+
+// Puts a recycled item back into the first empty cell in reading order.
+export function restore(board: Board, recycled: Item): RestoreOutcome {
+  const at = board.indexOf(null)
+  if (at === -1) return { result: 'full', board }
+  return { result: 'restored', board: put(board, [at as Cell, recycled]), at: at as Cell }
+}
+
 function steps(a: Cell, b: Cell): number {
   return Math.abs((a % COLS) - (b % COLS)) + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS))
 }
