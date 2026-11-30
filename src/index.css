@@ -38,7 +38,7 @@ body {
     max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-/* The title stays centred; the 小游戏 button sits at the right. */
+/* The coins sit at the left, the title stays centred, and the 小游戏 button sits at the right. */
 .masthead {
   width: 100%;
   display: grid;
@@ -69,6 +69,45 @@ body {
   white-space: nowrap;
 }
 
+/* On a phone the subtitle goes under the title so the coins and 小游戏 fit beside it. */
+@media (max-width: 30rem) {
+  .title {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+}
+
+.coins {
+  justify-self: start;
+  height: 2.25rem;
+  min-width: 4.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.8rem 0 0.6rem;
+  border-radius: 1.125rem;
+  background: rgb(255 246 214 / 0.85);
+  box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.coin-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.flying-coin {
+  position: fixed;
+  z-index: 30;
+  font-size: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
 h1 {
   margin: 0;
   font-size: 1.5rem;
@@ -93,11 +132,11 @@ h1 {
   justify-content: center;
 }
 
-/* The board, and the rows under it, as large as the play area allows.
-   The board frame pads 0.5rem a side. --around is the rest of the height: the gap
-   above the board, the hint line, and the recycle zone. */
+/* The order cards, the board, and the rows under it, as large as the play area allows.
+   The board frame pads 0.5rem a side. --around is the rest of the height: the gap above
+   the cards, the cards and the gap under them, the hint line, and the recycle zone. */
 .table {
-  --around: calc(0.5rem + 2rem + 4.25rem);
+  --around: calc(0.5rem + 4.5rem + 0.5rem + 2rem + 4.25rem);
   --cell: min(calc((100cqw - 1rem) / 7), calc((100cqh - 1rem - var(--around)) / 9), 6rem);
   padding-top: 0.5rem;
   display: flex;
@@ -253,10 +292,117 @@ h1 {
   letter-spacing: 0.08em;
 }
 
+/* Three order cards in a row, as wide as the board frame. */
+.orders {
+  width: calc(var(--cell) * 7 + 1rem);
+  height: 4.5rem;
+  margin-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.order {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 2px solid transparent;
+  border-radius: 1.1rem;
+  background: rgb(255 250 242 / 0.8);
+  box-shadow: 0 3px 12px rgb(150 90 50 / 0.12);
+  color: var(--ink);
+  font: inherit;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: order-in 320ms ease-out;
+  transition: background 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+@keyframes order-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.order.ready {
+  border-color: rgb(118 180 136 / 0.85);
+  background: rgb(232 248 234 / 0.95);
+  box-shadow: 0 0 14px rgb(140 200 156 / 0.55);
+}
+
+.order-wants {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.want {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #fffdf8 0%, #fff1dc 100%);
+  box-shadow: 0 2px 0 rgb(214 168 128 / 0.45);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+/* An item the board already holds wears the generator mint. */
+.want.held {
+  background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+  box-shadow: 0 2px 0 rgb(126 184 140 / 0.6);
+}
+
+.order-reward {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-check {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #6fbf86;
+  box-shadow: 0 2px 6px rgb(70 130 90 / 0.35);
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 700;
+  animation: check-in 260ms ease-out;
+}
+
+@keyframes check-in {
+  from {
+    scale: 0.3;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile,
-  .recycle {
+  .recycle,
+  .order {
     transition: none;
+  }
+
+  .order,
+  .order-check {
+    animation: none;
   }
 }
 

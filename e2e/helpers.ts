@@ -13,7 +13,8 @@ export async function centre(cell: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
+// The board cell matching `selector`. Order cards also carry data-chain, so look only on the board.
 export async function cellOf(page: Page, selector: string, nth = 0) {
-  const index = await page.locator(selector).nth(nth).getAttribute('data-cell')
+  const index = await page.locator('.board').locator(selector).nth(nth).getAttribute('data-cell')
   return page.locator(`[data-cell="${index}"]`)
 }

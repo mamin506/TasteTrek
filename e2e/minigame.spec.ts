@@ -60,7 +60,7 @@ test('小游戏 opens a full-screen overlay with a stack of tiles that fits with
   await expect(page.locator('[data-tool="undo"]')).toBeDisabled()
   await expect(page.locator('[data-tool="remove"]')).toBeDisabled()
   await expect(page.locator('[data-tool="shuffle"]')).toBeEnabled()
-  await expect(page.locator('[data-order]')).toHaveCount(0)
+  await expect(page.locator('[data-tile][data-order]')).toHaveCount(0)
 
   const fit = await page.evaluate(() => {
     const box = (el: Element) => el.getBoundingClientRect()
@@ -154,7 +154,7 @@ test('playing the hidden order clears every tile and shows the win screen', asyn
   const tiles = await page.locator('[data-tile]').count()
 
   for (let step = 0; step < tiles; step++) {
-    const tile = page.locator(`[data-order="${step}"]`)
+    const tile = page.locator(`[data-tile][data-order="${step}"]`)
     await tile.tap()
     await expect(tile).toHaveCount(0)
   }
@@ -169,7 +169,7 @@ test('playing the hidden order clears every tile and shows the win screen', asyn
 test('返回 goes back to the merge board exactly as it was', async ({ page }) => {
   await page.goto('/')
   await dragTo(page, await cellOf(page, '[data-chain="rice"][data-level="1"]', 0), await centre(await cellOf(page, '[data-chain="rice"][data-level="1"]', 1)))
-  await expect(page.locator('[data-chain="rice"][data-level="2"]')).toHaveCount(2)
+  await expect(page.locator('[data-cell][data-chain="rice"][data-level="2"]')).toHaveCount(2)
   const board = () =>
     page.locator('[data-cell]').evaluateAll((cells) => cells.map((cell) => [cell.getAttribute('data-chain'), cell.getAttribute('data-level'), cell.getAttribute('data-generator')]))
   const before = await board()

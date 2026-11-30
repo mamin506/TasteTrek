@@ -1,9 +1,11 @@
 import { useLayoutEffect, useState } from 'preact/hooks'
 import { BoardView } from './board-view.tsx'
+import { CoinCounter } from './coins.tsx'
 import { startingGame, type Game } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
 import { LEVELS, type LevelId } from './minigame/deal.ts'
 import { MinigameView } from './minigame-view.tsx'
+import { OrderBar } from './order-bar.tsx'
 
 // The 小游戏 button first asks for a level, then opens that game.
 type Minigame = { readonly step: 'closed' } | { readonly step: 'choosing' } | { readonly step: 'playing'; readonly level: LevelId }
@@ -18,6 +20,7 @@ export function App() {
   return (
     <main class="game">
       <header class="masthead">
+        <CoinCounter coins={game.coins} />
         <div class="title">
           <h1>味觉环游</h1>
           <p class="subtitle">环球美食合成游戏</p>
@@ -27,7 +30,10 @@ export function App() {
         </button>
       </header>
       <div class="play-area">
-        <BoardView game={game} onChange={setGame} />
+        <div class="table">
+          <OrderBar game={game} onChange={setGame} />
+          <BoardView game={game} onChange={setGame} />
+        </div>
       </div>
       {/* Rewards for a finished 小游戏 will hook into onFinish. */}
       {minigame.step === 'choosing' && (

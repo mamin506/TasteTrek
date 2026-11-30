@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { NUDGE, play } from './motion.ts'
 import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
@@ -157,7 +158,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
   const binTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
-    <div class="table">
+    <>
       <div class="board-frame">
         <div
           class="board"
@@ -211,7 +212,7 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
           </span>
         )}
       </button>
-    </div>
+    </>
   )
 }
 
@@ -220,14 +221,6 @@ const SQUISH: Keyframe[] = [
   { transform: 'scale(1.12, 0.86)', offset: 0.4 },
   { transform: 'scale(0.96, 1.05)', offset: 0.75 },
   { transform: 'scale(1)' },
-]
-
-const NUDGE: Keyframe[] = [
-  { transform: 'translateX(0)' },
-  { transform: 'translateX(-4px)', offset: 0.25 },
-  { transform: 'translateX(4px)', offset: 0.5 },
-  { transform: 'translateX(-2px)', offset: 0.75 },
-  { transform: 'translateX(0)' },
 ]
 
 const SHAKE: Keyframe[] = [
@@ -281,11 +274,6 @@ function land(el: HTMLElement, zone: HTMLElement, landing: Landing) {
       return
     }
   }
-}
-
-function play(target: Element | null, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
-  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  target.animate(keyframes, options)
 }
 
 function cellAtPoint(el: HTMLElement, x: number, y: number): Cell | null {

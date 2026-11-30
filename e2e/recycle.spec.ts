@@ -54,7 +54,7 @@ test('recycling another item replaces the one in the zone', async ({ page }) => 
   await expect(page.locator(items)).toHaveCount(4)
   await zone.tap()
   await expect(page.locator(items)).toHaveCount(5)
-  await expect(page.locator('[data-chain="rice"][data-level="2"]')).toHaveCount(0)
+  await expect(page.locator('[data-cell][data-chain="rice"][data-level="2"]')).toHaveCount(0)
 })
 
 test('a generator dropped on the zone slides back to its cell', async ({ page }) => {

@@ -29,6 +29,10 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Dragging the 🧺 generator onto an empty cell does not move it.
 - Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
 - Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖到回收篮吧, or the hint does not fade after about two seconds.
+- A fresh game does not show three order cards and 🪙 0, or the cards, board, and zone do not fit the screen.
+- Merging up the items an order wants does not mark its card ✓, or tapping it does not take those items, raise the coins by its reward, and bring a new order.
+- An order for two of an item is ready with only one, or tapping a card that is not ready changes anything.
+- After a reload the coins and orders are not the same.
 - Dragging an item onto 回收篮 does not take it off the board and show it in the zone, or tapping the zone does not put it back in the first empty cell.
 - Dropping a generator on 回收篮 does not leave it on the board.
 - Tapping 小游戏 🎮 does not open 美食叠叠消 full screen with a stack of tiles, or the overlay scrolls.
@@ -38,7 +42,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - After a merge and a recycle, a reload does not bring back the same board and recycle zone.
 - `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
 
-With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order`). The checks use this.
+With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order` on the tile; the order cards use `data-order` too, so tile selectors include `[data-tile]`). The checks use this.
 
 To check a live deploy, set `BASE_URL`. The check then skips the local build and server:
 

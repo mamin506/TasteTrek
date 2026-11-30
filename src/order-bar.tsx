@@ -1,0 +1,58 @@
+import { flyCoins } from './coins.tsx'
+import { collect, deliver, lookOf, rewardOf, type Game, type Order } from './game/model.ts'
+import { NUDGE, play } from './motion.ts'
+
+// The order cards above the board. A card whose items are all on the board shows ✓, and a
+// tap hands them over for its coins. A tap on any other card gives a small nudge.
+export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
+  function hand(index: number, card: HTMLElement) {
+    const outcome = deliver(game, index)
+    if (outcome.result === 'notReady') {
+      play(card, NUDGE, { duration: 380, easing: 'ease-in-out' })
+      return
+    }
+    flyCoins(card, outcome.earned)
+    onChange(outcome.game)
+  }
+
+  return (
+    <div class="orders">
+      {game.orders.map((order, index) => {
+        const { held } = collect(game.board, order.wants)
+        const ready = held.every(Boolean)
+        const reward = rewardOf(order)
+        return (
+          <button
+            type="button"
+            // A new order is a new card, so it animates in.
+            key={`${index}:${keyOf(order)}`}
+            class={ready ? 'order ready' : 'order'}
+            data-order={index}
+            data-ready={String(ready)}
+            data-reward={reward}
+            aria-label={`订单：${order.wants.map((want) => lookOf(want).name).join('和')}，${reward} 金币${ready ? '，可以交付' : ''}`}
+            onClick={(e) => hand(index, e.currentTarget)}
+          >
+            <span class="order-wants">
+              {order.wants.map((want, i) => (
+                <span key={i} class={held[i] ? 'want held' : 'want'} data-chain={want.chain} data-level={want.level}>
+                  {lookOf(want).emoji}
+                </span>
+              ))}
+            </span>
+            <span class="order-reward">🪙 {reward}</span>
+            {ready && (
+              <span class="order-check" aria-hidden="true">
+                ✓
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function keyOf(order: Order): string {
+  return order.wants.map((want) => `${want.chain}${want.level}`).join('+')
+}
