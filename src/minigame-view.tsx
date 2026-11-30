@@ -38,7 +38,7 @@ export function MinigameView({ onFinish, onClose }: Props) {
   }, [game])
 
   useEffect(() => {
-    if (game.status !== 'playing') onFinish(game.status)
+    if (game.status === 'won' || game.status === 'lost') onFinish(game.status)
   }, [game.status])
 
   // As on the merge board: iOS Safari can still zoom on a fast double tap, and taps here are
@@ -174,6 +174,30 @@ export function MinigameView({ onFinish, onClose }: Props) {
           </div>
         </div>
       </div>
+      {game.status === 'stuck' && (
+        <div class="mini-panel" data-result="stuck">
+          <div class="mini-card">
+            <p class="mini-emoji">🫣</p>
+            <h3>托盘满啦！</h3>
+            <p class="mini-note">要用道具救一下吗？</p>
+            <div class="mini-actions">
+              {canUse(game, 'undo') && (
+                <button type="button" class="mini-button primary" data-rescue="undo" onClick={() => act({ type: 'undo' })}>
+                  撤回
+                </button>
+              )}
+              {canUse(game, 'remove') && (
+                <button type="button" class="mini-button primary" data-rescue="remove" onClick={() => act({ type: 'remove' })}>
+                  移出
+                </button>
+              )}
+              <button type="button" class="mini-button" onClick={() => act({ type: 'giveUp' })}>
+                认输
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {game.status === 'lost' && (
         <div class="mini-panel" data-result="lost">
           <div class="mini-card">

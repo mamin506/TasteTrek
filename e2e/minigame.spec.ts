@@ -116,12 +116,26 @@ test('each tool works once: 撤回, 移出 to the holding row, and 洗牌', asyn
   expect(await kinds()).toEqual(before)
 })
 
-test('greedy play until the tray fills ends the run, and 再来一局 deals a new one', async ({ page }) => {
+test('a full tray asks to rescue with a tool, giving up ends the run, and 再来一局 deals a new one', async ({ page }) => {
   const minigame = await open(page, LOSING_SEED)
   const tiles = await page.locator('[data-tile]').count()
 
   while ((await minigame.getAttribute('data-status')) === 'playing') await takeGreedily(page)
 
+  // A full tray with tools left asks first. 移出 rescues it, so play on until it fills again.
+  await expect(minigame).toHaveAttribute('data-status', 'stuck')
+  await expect(page.getByText('要用道具救一下吗？')).toBeVisible()
+  await expect(page.locator('[data-rescue="undo"]')).toBeVisible()
+  await page.locator('[data-rescue="remove"]').tap()
+  await expect(minigame).toHaveAttribute('data-status', 'playing')
+  await expect(page.locator(trayTiles)).toHaveCount(2)
+
+  while ((await minigame.getAttribute('data-status')) === 'playing') await takeGreedily(page)
+
+  if ((await minigame.getAttribute('data-status')) === 'stuck') {
+    await expect(page.locator('[data-rescue="remove"]')).toHaveCount(0)
+    await page.getByRole('button', { name: '认输' }).tap()
+  }
   await expect(minigame).toHaveAttribute('data-status', 'lost')
   await expect(page.locator(trayTiles)).toHaveCount(5)
   await expect(page.getByRole('button', { name: '再来一局' })).toBeVisible()

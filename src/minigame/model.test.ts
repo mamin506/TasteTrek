@@ -99,15 +99,56 @@ describe('the tray', () => {
   // Pairs only, one short of a full tray, so the next tile decides.
   const almostFull = (['rice', 'rice', 'fish', 'fish', 'sushi', 'sushi'] as const).slice(0, TRAY_SLOTS - 1)
 
-  test('filling the last slot with no triple loses the game', () => {
-    const six = row([...almostFull], 10, 4)
+  const fillLastSlot = (used: Partial<Game['used']> = {}) => {
     const ramen = tile(1, 'ramen', 0, 0)
-    const g = game([ramen, tile(2, 'ramen', 2, 0)], six)
+    const g = game([ramen, tile(2, 'ramen', 2, 0), tile(3, 'corn', 4, 0)], row([...almostFull], 10, 4))
+    return tap({ ...g, used: { ...g.used, ...used } }, ramen)
+  }
 
-    const next = tap(g, ramen)
+  test('filling the last slot with 撤回 and 移出 both used loses the game', () => {
+    const next = fillLastSlot({ undo: true, remove: true })
 
     expect(next.tray).toHaveLength(TRAY_SLOTS)
     expect(next.status).toBe('lost')
+  })
+
+  test('filling the last slot with a rescue tool left asks instead of losing', () => {
+    expect(fillLastSlot().status).toBe('stuck')
+    expect(fillLastSlot({ undo: true }).status).toBe('stuck')
+    expect(fillLastSlot({ remove: true }).status).toBe('stuck')
+    expect(fillLastSlot({ undo: true, remove: true, shuffle: false }).status).toBe('lost')
+  })
+
+  test('a stuck game offers only the unused rescue tools, and no taps', () => {
+    const stuck = fillLastSlot({ remove: true })
+
+    expect(canUse(stuck, 'undo')).toBe(true)
+    expect(canUse(stuck, 'remove')).toBe(false)
+    expect(canUse(stuck, 'shuffle')).toBe(false)
+    expect(play(stuck, { type: 'tap', tile: tileId(3) })).toBe(stuck)
+  })
+
+  test('撤回 rescues a stuck game back to the tray before the last tap', () => {
+    const next = play(fillLastSlot(), { type: 'undo' })
+
+    expect(next.status).toBe('playing')
+    expect(next.tray).toHaveLength(TRAY_SLOTS - 1)
+  })
+
+  test('移出 rescues a stuck game by moving tiles to the holding row', () => {
+    const next = play(fillLastSlot(), { type: 'remove' })
+
+    expect(next.status).toBe('playing')
+    expect(next.tray).toHaveLength(TRAY_SLOTS - 3)
+    expect(next.held).toHaveLength(3)
+  })
+
+  test('giving up a stuck game loses it, and does nothing in a game still playing', () => {
+    const stuck = fillLastSlot()
+    expect(play(stuck, { type: 'giveUp' }).status).toBe('lost')
+
+    const playing = game(row(['rice']))
+    expect(play(playing, { type: 'giveUp' })).toBe(playing)
   })
 
   test('a last-slot tile that makes a triple clears instead of losing', () => {
@@ -133,10 +174,10 @@ describe('the tray', () => {
   test('a finished game ignores every action', () => {
     const rice = tile(1, 'rice', 0, 0)
     const won = tap(game([rice], row(['rice', 'rice'], 10, 4)), rice)
-    const lost = tap(game([tile(2, 'ramen', 0, 0), tile(3, 'corn', 2, 0)], row(['rice', 'rice', 'fish', 'fish', 'sushi', 'sushi'], 10, 4)), tile(2, 'ramen', 0, 0))
+    const lost = play(fillLastSlot(), { type: 'giveUp' })
 
     for (const finished of [won, lost]) {
-      for (const action of [{ type: 'undo' }, { type: 'remove' }, { type: 'shuffle' }, { type: 'tap', tile: tileId(3) }] as const) {
+      for (const action of [{ type: 'undo' }, { type: 'remove' }, { type: 'shuffle' }, { type: 'giveUp' }, { type: 'tap', tile: tileId(3) }] as const) {
         expect(play(finished, action)).toBe(finished)
       }
     }

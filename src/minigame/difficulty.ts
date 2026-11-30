@@ -49,9 +49,11 @@ export function greedy(start: Game, rng: Rng): GreedyRun {
     if (next === game) throw new Error('greedy tapped a tile it could not take')
     taps++
     slotsNeeded = Math.max(slotsNeeded, next.tray.length)
-    if (next.status === 'lost' && !ended) ended = { result: 'lost', taps, blindTaps, left: next.board.length, meanFree: offered / taps }
+    // This player never uses tools, so a stuck tray is a loss.
+    const full = next.status === 'lost' || next.status === 'stuck'
+    if (full && !ended) ended = { result: 'lost', taps, blindTaps, left: next.board.length, meanFree: offered / taps }
     // Play on past a full tray, to learn how many slots this deal would have needed.
-    game = next.status === 'lost' ? { ...next, status: 'playing' } : next
+    game = full ? { ...next, status: 'playing' } : next
   }
   return { ...(ended ?? { result: 'won', taps, blindTaps, left: 0, meanFree: offered / taps }), slotsNeeded }
 }

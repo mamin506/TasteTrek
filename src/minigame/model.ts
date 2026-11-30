@@ -18,11 +18,14 @@ export function tileId(n: number): TileId {
 // and a layer can sit half a tile off the one below. A higher z lies nearer the player.
 export type Tile = { readonly id: TileId; readonly kind: KindId; readonly x: number; readonly y: number; readonly z: number }
 
-export type Status = 'playing' | 'won' | 'lost'
-export type Result = Exclude<Status, 'playing'>
+// `stuck`: the tray is full but 撤回 or 移出 is still unused, so the player chooses to rescue or give up.
+export type Status = 'playing' | 'stuck' | 'won' | 'lost'
+export type Result = 'won' | 'lost'
 
 export type Tool = 'undo' | 'remove' | 'shuffle'
 export const TOOLS = ['undo', 'remove', 'shuffle'] as const satisfies readonly Tool[]
+// The tools that empty slots in a full tray. 洗牌 only touches the board, so it can't rescue.
+export const RESCUES = ['undo', 'remove'] as const satisfies readonly Tool[]
 
 // Where every tile is. Held tiles were moved out of the tray by 移出 and can be tapped back in.
 export type Layout = { readonly board: readonly Tile[]; readonly held: readonly Tile[]; readonly tray: readonly Tile[] }
@@ -41,6 +44,7 @@ export type Action =
   | { readonly type: 'undo' }
   | { readonly type: 'remove' }
   | { readonly type: 'shuffle' }
+  | { readonly type: 'giveUp' }
 
 export function startGame(board: readonly Tile[], shuffleSeed: number): Game {
   return {
@@ -69,7 +73,8 @@ export function freeTiles(game: Game): Tile[] {
 }
 
 export function canUse(game: Game, tool: Tool): boolean {
-  if (game.status !== 'playing' || game.used[tool]) return false
+  if (game.used[tool]) return false
+  if (game.status !== 'playing' && !(game.status === 'stuck' && (RESCUES as readonly Tool[]).includes(tool))) return false
   switch (tool) {
     case 'undo':
       return game.beforeTap !== null
@@ -89,17 +94,19 @@ export function placeInTray(tray: readonly Tile[], tile: Tile): Tile[] {
 
 // Returns the next game, or `game` itself when the action does nothing:
 // a covered or unknown tile, a tool already used or with nothing to act on, or a finished game.
+// A stuck game takes only a rescue tool or giving up.
 export function play(game: Game, action: Action): Game {
-  if (game.status !== 'playing') return game
-  if (action.type === 'tap') return tap(game, action.tile)
+  if (action.type === 'giveUp') return game.status === 'stuck' ? { ...game, status: 'lost' } : game
+  if (action.type === 'tap') return game.status === 'playing' ? tap(game, action.tile) : game
   if (!canUse(game, action.type)) return game
   const used = { ...game.used, [action.type]: true }
   switch (action.type) {
     case 'undo':
-      return { ...game, ...game.beforeTap, used, beforeTap: null }
+      return { ...game, ...game.beforeTap, status: 'playing', used, beforeTap: null }
     case 'remove':
       return {
         ...game,
+        status: 'playing',
         tray: game.tray.slice(REMOVE_COUNT),
         held: [...game.held, ...game.tray.slice(0, REMOVE_COUNT)],
         used,
@@ -122,6 +129,8 @@ function tap(game: Game, id: TileId): Game {
   const tray = placed.filter((other) => other.kind === tile.kind).length === 3 ? placed.filter((other) => other.kind !== tile.kind) : placed
   const board = game.board.filter((other) => other !== tile)
   const held = game.held.filter((other) => other !== tile)
-  const status: Status = tray.length >= TRAY_SLOTS ? 'lost' : board.length + held.length + tray.length === 0 ? 'won' : 'playing'
+  const rescuable = !game.used.undo || !game.used.remove
+  const status: Status =
+    tray.length >= TRAY_SLOTS ? (rescuable ? 'stuck' : 'lost') : board.length + held.length + tray.length === 0 ? 'won' : 'playing'
   return { ...game, board, held, tray, status, beforeTap: { board: game.board, held: game.held, tray: game.tray } }
 }
