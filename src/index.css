@@ -137,9 +137,19 @@ body {
   white-space: nowrap;
 }
 
+/* The drawn coin, as tall as the text it sits in. */
+.coin {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  margin-right: 0.12em;
+  vertical-align: -0.15em;
+  overflow: visible;
+}
+
 .coin-icon {
   font-size: 1.15rem;
-  line-height: 1;
 }
 
 .masthead-stats {
@@ -220,6 +230,10 @@ body {
   font-size: 1.5rem;
   line-height: 1;
   pointer-events: none;
+}
+
+.flying-coin .coin {
+  display: block;
 }
 
 h1 {

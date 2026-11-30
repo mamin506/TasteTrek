@@ -1,3 +1,4 @@
+import { Coin } from './coin.tsx'
 import { CoinCounter } from './coins.tsx'
 import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel } from './game/content.ts'
 import { nextLevel, upgrade, type Game } from './game/model.ts'
@@ -66,9 +67,21 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
                 disabled={price === null || short > 0}
                 onClick={(e) => buy(id, e.currentTarget.closest<HTMLElement>('.kitchen-card')!)}
               >
-                {price === null ? '已满级 ✨' : short > 0 ? `还差 🪙${short}` : `升级 🪙${price}`}
+                {price === null ? (
+                  '已满级 ✨'
+                ) : (
+                  <>
+                    {short > 0 ? '还差' : '升级'} <Coin />
+                    {short > 0 ? short : price}
+                  </>
+                )}
               </button>
-              {short > 0 && <span class="kitchen-price">升级要 🪙{price}</span>}
+              {short > 0 && (
+                <span class="kitchen-price">
+                  升级要 <Coin />
+                  {price}
+                </span>
+              )}
             </section>
           )
         })}

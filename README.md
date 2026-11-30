@@ -29,13 +29,13 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Dragging the 🧺 generator onto an empty cell does not move it.
 - Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
 - Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖去出售吧, or the hint does not fade after about two seconds.
-- A fresh game does not show three order cards and 🪙 0, or the cards, board, and zone do not fit the screen.
+- A fresh game does not show three order cards and 0 coins, or the cards, board, and zone do not fit the screen.
 - Merging up the items an order wants does not mark its card ✓, or tapping it does not take those items, raise the coins by its reward, and bring a new order.
 - An order for two of an item is ready with only one, or tapping a card that is not ready changes anything.
 - After a reload the coins and orders are not the same.
 - Dragging an item onto 出售 does not take it off the board, pay half its value rounded up, and show it in the zone, or tapping the zone does not buy it back into the first empty cell for exactly what it sold for.
 - Dropping a generator on 出售 does not leave it on the board with the coins unchanged.
-- Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 🪙500 on a disabled 升级 button.
+- Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 500 on a disabled 升级 button.
 - With enough coins, 升级 does not take exactly its price, show the new level and odds on the card and as a Lv badge on the board's generator, and keep them after a reload, or the top level does not show 已满级 ✨.
 - The coins, 体力 with its countdown, the title, 小游戏, and 厨房 do not fit in one header row.
 - A fresh game does not show ⚡100, a generator tap that makes an item does not spend one 体力, or the spent 体力 does not survive a reload.
@@ -47,6 +47,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - A win does not show 获得 ⚡+10 (普通) or ⚡+30 (困难) and add that much 体力, past 100 too, or a loss pays anything. Out of 体力, 玩小游戏赚体力 and a 普通 win do not make the generator work again.
 - 返回 does not bring back the merge board exactly as it was.
 - After a merge and a sale, a reload does not bring back the same board, coins, and 出售 zone.
+- The page shows a 🪙 emoji anywhere (Apple draws it grey) instead of the drawn gold coin: in the header, the order cards, 出售 and its buy-back price, 厨房, and the coins that fly to the counter.
 - `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
 
 With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order` on the tile; the order cards use `data-order` too, so tile selectors include `[data-tile]`). The checks use this.

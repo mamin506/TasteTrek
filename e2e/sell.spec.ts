@@ -27,7 +27,7 @@ test('dragging an item onto 出售 sells it: it leaves the board, the coins go u
   await expect(zone).toHaveAttribute('data-chain', 'rice')
   await expect(zone).toHaveAttribute('data-level', '2')
   await expect(zone).toContainText('🍚')
-  await expect(zone).toContainText('点我买回 🪙2')
+  await expect(zone).toContainText('点我买回 2')
 })
 
 test('tapping the zone buys the item back into the first empty cell for what it sold for', async ({ page }) => {

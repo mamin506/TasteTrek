@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
 import { NUDGE, play, sparkle } from './motion.ts'
 import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
@@ -211,13 +212,18 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         data-level={sold?.level}
         onClick={buyBackSold}
       >
-        <span class="sell-label">🪙 出售</span>
+        <span class="sell-label">
+          <Coin /> 出售
+        </span>
         {sold && (
           <span class="sell-held">
             <span class="held-tile" aria-label={lookOf(sold).name}>
               {lookOf(sold).emoji}
             </span>
-            <span class="held-hint">点我买回 🪙{sellPrice(sold)}</span>
+            <span class="held-hint">
+              点我买回 <Coin />
+              {sellPrice(sold)}
+            </span>
           </span>
         )}
       </button>

@@ -1,3 +1,4 @@
+import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
 import { collect, deliver, lookOf, rewardOf, type Game, type Order } from './game/model.ts'
 import { NUDGE, play } from './motion.ts'
@@ -40,7 +41,9 @@ export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game
                 </span>
               ))}
             </span>
-            <span class="order-reward">🪙 {reward}</span>
+            <span class="order-reward">
+              <Coin /> {reward}
+            </span>
             {ready && (
               <span class="order-check" aria-hidden="true">
                 ✓

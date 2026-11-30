@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { Coin } from './coin.tsx'
 import { play, reducedMotion } from './motion.ts'
 
 // Coins fly to the counter in FLIGHT_MS, then the counter counts up over TICK_MS.
@@ -36,13 +37,14 @@ export function CoinCounter({ coins }: { coins: number }) {
 
   return (
     <div class="coins" ref={el} data-coins={coins} role="status" aria-label={`金币 ${coins}`}>
-      <span class="coin-icon">🪙</span>
+      <Coin class="coin-icon" />
       <span class="coin-count">{shown}</span>
     </div>
   )
 }
 
-// Sends a few 🪙 from `from` to the coin counter, more for a bigger reward.
+// Sends a few coins from `from` to the coin counter, more for a bigger reward. Each is a copy
+// of the counter's own coin.
 export function flyCoins(from: Element, amount: number) {
   const target = document.querySelector('.coin-icon')
   if (!target || reducedMotion()) return
@@ -52,7 +54,10 @@ export function flyCoins(from: Element, amount: number) {
   for (let i = 0; i < count; i++) {
     const coin = document.createElement('span')
     coin.className = 'flying-coin'
-    coin.textContent = '🪙'
+    const face = target.cloneNode(true) as Element
+    face.setAttribute('class', 'coin')
+    coin.setAttribute('aria-hidden', 'true')
+    coin.append(face)
     // Fan the coins out a little at the start so a handful reads as a handful.
     const spread = (i - (count - 1) / 2) * 14
     coin.style.left = `${a.left + a.width / 2 + spread}px`

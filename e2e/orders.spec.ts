@@ -26,7 +26,7 @@ test('a fresh game shows three orders and no coins', async ({ page }) => {
 
   await expect(page.locator('[data-order]')).toHaveCount(3)
   await expect(coins(page)).toHaveAttribute('data-coins', '0')
-  await expect(coins(page)).toContainText('🪙')
+  await expect(coins(page).locator('svg.coin')).toBeVisible()
   await expect(coins(page)).toContainText('0')
   expect(await wants(page)).toEqual([['rice:3'], ['fish:2'], ['rice:2', 'rice:2']])
   await expect(card(page, 0)).toHaveAttribute('data-reward', '10')
