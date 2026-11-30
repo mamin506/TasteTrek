@@ -65,7 +65,7 @@ test('the order cards, board, and zone fit the screen without scrolling', async 
   }
 })
 
-test('merging up a 🍙 makes its order ready, and delivering it pays the reward and brings a new order', async ({ page }) => {
+test('merging up a 🍙 makes its order ready, and delivering it pays the reward and brings a new order', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
   const rice = await mergeRice(page)
   const onigiri = await cellOf(page, '[data-chain="rice"][data-level="2"]', 0)

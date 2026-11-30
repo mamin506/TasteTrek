@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures.ts'
 
-test('title page shows the game name without horizontal scroll', async ({ page }) => {
+test('title page shows the game name without horizontal scroll', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('heading', { name: '味觉环游' })).toBeVisible()

@@ -22,7 +22,7 @@ async function play(page: Page) {
   await expect(zone).toHaveAttribute('data-chain', 'fish')
 }
 
-test('a merge and a sold item survive a reload', async ({ page }) => {
+test('a merge and a sold item survive a reload', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
   const start = await snapshot(page)
   await play(page)

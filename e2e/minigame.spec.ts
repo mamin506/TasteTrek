@@ -45,7 +45,7 @@ async function overflow(page: Page) {
   }))
 }
 
-test('小游戏 opens a full-screen overlay with a stack of tiles that fits without scrolling', async ({ page }) => {
+test('小游戏 opens a full-screen overlay with a stack of tiles that fits without scrolling', { tag: '@live' }, async ({ page }) => {
   const minigame = await open(page)
 
   await expect(minigame).toHaveAttribute('data-status', 'playing')

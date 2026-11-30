@@ -50,6 +50,8 @@ To check a live deploy, set `BASE_URL`. The check then skips the local build and
 BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
+Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a save surviving a reload, and opening the 小游戏. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
+
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
 
 ## Saving

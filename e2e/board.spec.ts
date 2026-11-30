@@ -46,7 +46,7 @@ test('board and sell zone fit the viewport with square cells and no page scroll'
   expect(fit.zone.height).toBeGreaterThanOrEqual(56)
 })
 
-test('dragging a level-1 rice onto another merges them into 米饭', async ({ page }) => {
+test('dragging a level-1 rice onto another merges them into 米饭', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
   const source = await cellOf(page, '[data-chain="rice"][data-level="1"]', 0)
   const target = await cellOf(page, '[data-chain="rice"][data-level="1"]', 1)
