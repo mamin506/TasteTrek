@@ -1,4 +1,4 @@
-import { pick, type Rng } from '../random.ts'
+import { nextSeed, pick, seeded, type Rng } from '../random.ts'
 import { chains, generators, type ChainId, type GeneratorId, type Look } from './content.ts'
 
 export const COLS = 7
@@ -14,11 +14,23 @@ export type Cell = number & { readonly __brand: 'Cell' }
 
 export type Board = readonly (Piece | null)[]
 
-// Everything the merge game keeps between visits: the board and the item in the recycle zone.
-export type Game = { readonly board: Board; readonly recycled: Item | null }
-
 // An order asks for one or two items, listed by chain then level, and pays rewardOf(order).
 export type Order = { readonly wants: readonly [Item] | readonly [Item, Item] }
+
+export const ORDER_COUNT = 3
+
+// Everything the merge game keeps between visits.
+export type Game = {
+  readonly board: Board
+  // The last item sold, which buyBack returns for the price it sold for.
+  readonly sold: Item | null
+  // A whole number, never below 0.
+  readonly coins: number
+  // ORDER_COUNT orders, no two the same.
+  readonly orders: readonly Order[]
+  // The seed the next order is drawn from, a whole number in [0, 2^32).
+  readonly orderSeed: number
+}
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
 
@@ -78,24 +90,6 @@ export function spawn(board: Board, from: Cell): SpawnOutcome {
   return { result: 'spawned', board: put(board, [nearest, item(generators[source.id].makes, 1)]), at: nearest }
 }
 
-export type RecycleOutcome = { result: 'recycled'; board: Board; item: Item } | { result: 'refused'; board: Board }
-
-// Takes an item off the board. Generators and empty cells stay as they are.
-export function recycle(board: Board, at: Cell): RecycleOutcome {
-  const piece = board[at]
-  if (piece?.kind !== 'item') return { result: 'refused', board }
-  return { result: 'recycled', board: put(board, [at, null]), item: piece }
-}
-
-export type RestoreOutcome = { result: 'restored'; board: Board; at: Cell } | { result: 'full'; board: Board }
-
-// Puts a recycled item back into the first empty cell in reading order.
-export function restore(board: Board, recycled: Item): RestoreOutcome {
-  const at = board.indexOf(null)
-  if (at === -1) return { result: 'full', board }
-  return { result: 'restored', board: put(board, [at as Cell, recycled]), at: at as Cell }
-}
-
 export function valueOf(item: Item): number {
   return chains[item.chain][item.level - 1].value
 }
@@ -149,8 +143,56 @@ export function orderOf(wants: readonly [Item] | readonly [Item, Item]): Order {
   return { wants: wants.length === 2 && key(wants[1]) < key(wants[0]) ? [wants[1], wants[0]] : wants }
 }
 
-function sameOrder(a: Order, b: Order): boolean {
+export function sameOrder(a: Order, b: Order): boolean {
   return a.wants.length === b.wants.length && a.wants.every((want, i) => want.chain === b.wants[i].chain && want.level === b.wants[i].level)
+}
+
+// Fills each empty slot with an order drawn from `seed`, unlike every other order on the
+// list and in `avoid`. With no empty slot the seed is left as it is.
+export function withOrders(slots: readonly (Order | null)[], seed: number, avoid: readonly Order[] = []): { orders: readonly Order[]; orderSeed: number } {
+  const kept = slots.filter((slot) => slot !== null)
+  if (kept.length === slots.length) return { orders: kept, orderSeed: seed }
+  const rng = seeded(seed)
+  const orders: Order[] = []
+  for (const slot of slots) orders.push(slot ?? drawOrder(rng, [...avoid, ...kept, ...orders]))
+  return { orders, orderSeed: nextSeed(rng) }
+}
+
+export type DeliverOutcome = { result: 'delivered'; game: Game; earned: number } | { result: 'notReady'; game: Game }
+
+// Hands over a ready order: its items leave the board, its reward joins the coins, and a new
+// order unlike the other cards, and unlike the one just delivered, takes its place.
+export function deliver(game: Game, index: number): DeliverOutcome {
+  const order = game.orders[index]
+  const { board, held } = collect(game.board, order.wants)
+  if (!held.every(Boolean)) return { result: 'notReady', game }
+  const earned = rewardOf(order)
+  const next = withOrders(game.orders.map((other, i) => (i === index ? null : other)), game.orderSeed, [order])
+  return { result: 'delivered', earned, game: { ...game, board, coins: game.coins + earned, ...next } }
+}
+
+export type SellOutcome = { result: 'sold'; game: Game; price: number } | { result: 'refused'; game: Game }
+
+// Sells an item off the board for sellPrice and keeps it as the one buyBack can return.
+// Generators and empty cells can't be sold.
+export function sell(game: Game, at: Cell): SellOutcome {
+  const piece = game.board[at]
+  if (piece?.kind !== 'item') return { result: 'refused', game }
+  const price = sellPrice(piece)
+  return { result: 'sold', price, game: { ...game, board: put(game.board, [at, null]), sold: piece, coins: game.coins + price } }
+}
+
+export type BuyBackOutcome = { result: 'boughtBack'; game: Game; at: Cell } | { result: 'nothingSold' | 'short' | 'full'; game: Game }
+
+// Buys the last sold item back for what it sold for, into the first empty cell in reading order.
+export function buyBack(game: Game): BuyBackOutcome {
+  const { sold } = game
+  if (!sold) return { result: 'nothingSold', game }
+  const price = sellPrice(sold)
+  if (game.coins < price) return { result: 'short', game }
+  const at = game.board.indexOf(null)
+  if (at === -1) return { result: 'full', game }
+  return { result: 'boughtBack', at: at as Cell, game: { ...game, board: put(game.board, [at as Cell, sold]), sold: null, coins: game.coins - price } }
 }
 
 function steps(a: Cell, b: Cell): number {
@@ -185,4 +227,12 @@ export const startingBoard: Board = boardFrom([
   [6, 1, item('fish', 2)],
 ])
 
-export const startingGame: Game = { board: startingBoard, recycled: null }
+// The first orders teach the loop: 🍥 is ready at once, and the starting board holds just
+// what 🍙 and 🍚🍚 need, so the first coins come from a merge or two.
+export const startingGame: Game = {
+  board: startingBoard,
+  sold: null,
+  coins: 0,
+  orders: [orderOf([item('rice', 3)]), orderOf([item('fish', 2)]), orderOf([item('rice', 2), item('rice', 2)])],
+  orderSeed: 1,
+}

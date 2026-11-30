@@ -4,7 +4,9 @@ import {
   COLS,
   ROWS,
   boardFrom,
+  buyBack,
   cell,
+  deliver,
   drawOrder,
   drop,
   generator,
@@ -12,13 +14,14 @@ import {
   item,
   lookOf,
   orderOf,
-  recycle,
-  restore,
   rewardOf,
+  sell,
   sellPrice,
   spawn,
   startingBoard,
+  startingGame,
   type Board,
+  type Game,
   type Piece,
 } from './model.ts'
 
@@ -227,90 +230,161 @@ describe('spawn', () => {
   })
 })
 
-describe('recycle', () => {
-  test('takes an item off the board and hands it back', () => {
+// A game on `board` with the starting orders, `coins`, and nothing sold.
+const gameOn = (board: Board, coins = 0): Game => ({ ...startingGame, board, coins })
+
+describe('sell', () => {
+  test('takes an item off the board, pays its sell price, and keeps it for buying back', () => {
     const board = boardFrom([
-      [3, 4, item('rice', 2)],
+      [3, 4, item('rice', 3)],
       [0, 0, item('fish', 1)],
     ])
 
-    const outcome = recycle(board, b)
+    const outcome = sell(gameOn(board, 5), b)
 
-    expect(outcome).toMatchObject({ result: 'recycled', item: { kind: 'item', chain: 'rice', level: 2 } })
-    expect(outcome.board[b]).toBeNull()
-    expect(outcome.board[a]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
+    expect(outcome).toMatchObject({ result: 'sold', price: 4 })
+    expect(outcome.game.coins).toBe(9)
+    expect(outcome.game.sold).toEqual(item('rice', 3))
+    expect(outcome.game.board[b]).toBeNull()
+    expect(outcome.game.board[a]).toEqual(item('fish', 1))
   })
 
-  test('refuses a generator and leaves it on the board', () => {
-    const board = boardFrom([[3, 4, generator('fishingRod')]])
+  test('a 🌾 sells for 1', () => {
+    expect(sell(gameOn(boardFrom([[3, 4, item('rice', 1)]])), b)).toMatchObject({ result: 'sold', price: 1, game: { coins: 1 } })
+  })
 
-    const outcome = recycle(board, b)
+  test('selling another item replaces the one kept for buying back', () => {
+    const board = boardFrom([
+      [3, 4, item('rice', 2)],
+      [0, 0, item('fish', 2)],
+    ])
+    const first = sell(gameOn(board), b)
+
+    const second = sell(first.game, a)
+
+    expect(second.game.sold).toEqual(item('fish', 2))
+    expect(second.game.coins).toBe(4)
+  })
+
+  test.each([
+    ['a generator', generator('fishingRod')],
+    ['an empty cell', null],
+  ] as const)('refuses %s and changes nothing', (_, piece) => {
+    const game = gameOn(boardFrom(piece ? [[3, 4, piece]] : []), 3)
+
+    const outcome = sell(game, b)
 
     expect(outcome.result).toBe('refused')
-    expect(outcome.board).toEqual(board)
+    expect(outcome.game).toEqual(game)
   })
 
-  test('refuses an empty cell', () => {
-    const board = boardFrom([[0, 0, item('rice', 1)]])
+  test('leaves the input game as it was', () => {
+    const game = gameOn(boardFrom([[3, 4, item('rice', 1)]]))
+    const before = structuredClone(game)
 
-    const outcome = recycle(board, b)
+    sell(game, b)
 
-    expect(outcome.result).toBe('refused')
-    expect(outcome.board).toEqual(board)
-  })
-
-  test('leaves the input board as it was', () => {
-    const board = boardFrom([[3, 4, item('rice', 1)]])
-    const before = structuredClone(board)
-
-    recycle(board, b)
-
-    expect(board).toEqual(before)
+    expect(game).toEqual(before)
   })
 })
 
-describe('restore', () => {
-  test('puts the item into the first empty cell in reading order', () => {
+describe('buyBack', () => {
+  test('selling then buying back leaves the coins as they were and the item in the first empty cell', () => {
     // The top row's first two cells are taken, so the first empty cell is (2,0).
     const board = boardFrom([
       [0, 0, generator('riceBasket')],
       [1, 0, item('fish', 1)],
-      [3, 4, item('rice', 1)],
+      [3, 4, item('rice', 4)],
     ])
+    const sold = sell(gameOn(board, 7), b)
 
-    const outcome = restore(board, item('rice', 3))
+    const outcome = buyBack(sold.game)
 
-    expect(outcome).toMatchObject({ result: 'restored', at: cell(2, 0) })
-    expect(outcome.board[cell(2, 0)]).toEqual({ kind: 'item', chain: 'rice', level: 3 })
-    expect(outcome.board.filter((piece) => piece !== null)).toHaveLength(4)
+    expect(outcome).toMatchObject({ result: 'boughtBack', at: cell(2, 0) })
+    expect(outcome.game.coins).toBe(7)
+    expect(outcome.game.sold).toBeNull()
+    expect(outcome.game.board[cell(2, 0)]).toEqual(item('rice', 4))
+    expect(outcome.game.board.filter((piece) => piece !== null)).toHaveLength(3)
   })
 
-  test('a recycled item comes back after a round trip', () => {
-    const board = boardFrom([[3, 4, item('fish', 2)]])
+  test('with nothing sold, changes nothing', () => {
+    const game = gameOn(startingBoard, 3)
 
-    const recycled = recycle(board, b)
-    if (recycled.result !== 'recycled') throw new Error('expected the item to be recycled')
-    const restored = restore(recycled.board, recycled.item)
-
-    expect(restored.board.filter((piece) => piece !== null)).toEqual([{ kind: 'item', chain: 'fish', level: 2 }])
+    expect(buyBack(game)).toEqual({ result: 'nothingSold', game })
   })
 
-  test('reports full on a full board and changes nothing', () => {
-    const board = fullBoard({ col: 0, row: 0 }, generator('riceBasket'))
+  test('on a full board reports full and keeps the item and the coins', () => {
+    const game = { ...gameOn(fullBoard({ col: 0, row: 0 }, generator('riceBasket')), 10), sold: item('rice', 3) }
 
-    const outcome = restore(board, item('rice', 1))
-
-    expect(outcome.result).toBe('full')
-    expect(outcome.board).toEqual(board)
+    expect(buyBack(game)).toEqual({ result: 'full', game })
   })
 
-  test('leaves the input board as it was', () => {
-    const board = boardFrom([[0, 0, item('fish', 1)]])
-    const before = structuredClone(board)
+  test('never leaves the coins below 0', () => {
+    // 🍣 sold for 10; with only 9 coins left it can't be bought back.
+    const game = { ...gameOn(boardFrom([]), 9), sold: item('rice', 4) }
 
-    restore(board, item('rice', 1))
+    expect(buyBack(game)).toEqual({ result: 'short', game })
+  })
+})
 
-    expect(board).toEqual(before)
+describe('deliver', () => {
+  const ready = orderOf([item('rice', 2), item('rice', 2)])
+  const other = orderOf([item('fish', 3)])
+  const third = orderOf([item('rice', 4)])
+  const board = boardFrom([
+    [6, 8, item('rice', 2)],
+    [0, 0, generator('riceBasket')],
+    [2, 3, item('rice', 2)],
+    [4, 3, item('rice', 2)],
+    [1, 1, item('fish', 3)],
+  ])
+  const game: Game = { board, sold: null, coins: 5, orders: [other, ready, third], orderSeed: 99 }
+
+  test('takes the first wanted items in reading order and pays the reward', () => {
+    const outcome = deliver(game, 1)
+
+    expect(outcome).toMatchObject({ result: 'delivered', earned: rewardOf(ready) })
+    expect(rewardOf(ready)).toBe(7)
+    expect(outcome.game.coins).toBe(12)
+    // The two 🍚 on row 3 go, the one on the last row stays, and nothing else moves.
+    expect(outcome.game.board).toEqual(
+      boardFrom([
+        [6, 8, item('rice', 2)],
+        [0, 0, generator('riceBasket')],
+        [1, 1, item('fish', 3)],
+      ]),
+    )
+  })
+
+  test('a new order takes the delivered one\'s place, unlike every order before it', () => {
+    const { game: next } = deliver(game, 1)
+
+    expect(next.orders).toHaveLength(3)
+    expect(next.orders[0]).toEqual(other)
+    expect(next.orders[2]).toEqual(third)
+    expect([other, ready, third]).not.toContainEqual(next.orders[1])
+    expect(next.orderSeed).not.toBe(game.orderSeed)
+  })
+
+  test('delivering is reproducible from the same game', () => {
+    expect(deliver(game, 1)).toEqual(deliver(game, 1))
+  })
+
+  test('an order the board cannot fill is not ready and changes nothing', () => {
+    expect(deliver(game, 2)).toEqual({ result: 'notReady', game })
+  })
+
+  test('an order wanting two of an item the board holds once is not ready', () => {
+    const one = { ...game, board: boardFrom([[0, 0, item('rice', 2)]]) }
+
+    expect(deliver(one, 1)).toEqual({ result: 'notReady', game: one })
+  })
+
+  test('generators are never handed over', () => {
+    const { game: next } = deliver(game, 0)
+
+    expect(next.board[cell(0, 0)]).toEqual(generator('riceBasket'))
+    expect(next.board[cell(1, 1)]).toBeNull()
   })
 })
 
@@ -412,5 +486,14 @@ describe('drawOrder', () => {
       expect(avoid).not.toContainEqual(order)
       expect(order).toEqual(orderOf(order.wants))
     }
+  })
+})
+
+describe('starting game', () => {
+  test('has no coins and three different orders, none wanting a level-1 item', () => {
+    expect(startingGame.coins).toBe(0)
+    expect(startingGame.orders).toHaveLength(3)
+    expect(new Set(startingGame.orders.map((order) => JSON.stringify(order))).size).toBe(3)
+    expect(startingGame.orders.flatMap((order) => order.wants).every((want) => want.level >= 2)).toBe(true)
   })
 })

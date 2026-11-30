@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { COLS, ROWS, cell, drop, lookOf, merged, recycle, restore, spawn, type Cell, type Game } from './game/model.ts'
+import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -22,8 +22,8 @@ type Landing =
   | { kind: 'recycled'; from: DOMRect }
 
 export function BoardView({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
-  // `recycled` is the last item dropped in the recycle zone, which one tap puts back.
-  const { board, recycled } = game
+  // `sold` is the last item dropped in the recycle zone, which one tap puts back.
+  const { board, sold } = game
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
   const [hinting, setHinting] = useState(false)
@@ -99,11 +99,11 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
       return
     }
 
-    const binned = dropped && contains(zoneRef.current!, e.clientX, e.clientY) ? recycle(board, p.from) : null
-    if (binned?.result === 'recycled') {
+    const binned = dropped && contains(zoneRef.current!, e.clientX, e.clientY) ? sell(game, p.from) : null
+    if (binned?.result === 'sold') {
       landing.current = { kind: 'recycled', from: p.tile.getBoundingClientRect() }
       p.tile.style.translate = ''
-      onChange({ ...game, board: binned.board, recycled: binned.item })
+      onChange(binned.game)
       return
     }
 
@@ -141,15 +141,15 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
 
   function putBack() {
     const zone = zoneRef.current!
-    if (!recycled) return
-    const outcome = restore(board, recycled)
-    if (outcome.result === 'full') {
+    const outcome = buyBack(game)
+    if (outcome.result === 'nothingSold') return
+    if (outcome.result !== 'boughtBack') {
       play(zone, NUDGE, { duration: 380, easing: 'ease-in-out' })
-      hintFull()
+      if (outcome.result === 'full') hintFull()
       return
     }
     landing.current = { kind: 'fly', at: outcome.at, ...offset(heldOf(zone), cellAt(boardRef.current!, outcome.at)) }
-    onChange({ ...game, board: outcome.board, recycled: null })
+    onChange(outcome.game)
   }
 
   const mergeTarget =
@@ -197,15 +197,15 @@ export function BoardView({ game, onChange }: { game: Game; onChange: (game: Gam
         class={binTarget ? 'recycle bin-target' : 'recycle'}
         ref={zoneRef}
         data-recycle=""
-        data-chain={recycled?.chain}
-        data-level={recycled?.level}
+        data-chain={sold?.chain}
+        data-level={sold?.level}
         onClick={putBack}
       >
         <span class="recycle-label">♻️ 回收篮</span>
-        {recycled && (
+        {sold && (
           <span class="recycle-held">
-            <span class="held-tile" aria-label={lookOf(recycled).name}>
-              {lookOf(recycled).emoji}
+            <span class="held-tile" aria-label={lookOf(sold).name}>
+              {lookOf(sold).emoji}
             </span>
             <span class="held-hint">点我放回</span>
           </span>

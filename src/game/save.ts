@@ -1,23 +1,50 @@
 import { chains, generators, type ChainId, type GeneratorId } from './content.ts'
-import { COLS, ROWS, generator, item, startingBoard, type Board, type Game, type Piece } from './model.ts'
+import {
+  COLS,
+  ORDER_COUNT,
+  ROWS,
+  generator,
+  item,
+  orderOf,
+  sameOrder,
+  startingBoard,
+  startingGame,
+  withOrders,
+  type Board,
+  type Game,
+  type Item,
+  type Order,
+  type Piece,
+} from './model.ts'
 
 export const SAVE_KEY = 'tastetrek.save'
 // A save this build can't read is copied here before the game starts fresh, so a newer
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 1
+export const VERSION = 2
 
-// The stored shape, version 1. Pieces name their chain and generator by the stable ids in content.ts.
-type SavedPiece = { kind: 'item'; chain: ChainId; level: number } | { kind: 'generator'; id: GeneratorId }
-type SaveFile = { version: typeof VERSION; board: (SavedPiece | null)[]; recycled: SavedPiece | null }
+// The stored shape, version 2. Pieces name their chain and generator by the stable ids in content.ts.
+type SavedItem = { kind: 'item'; chain: ChainId; level: number }
+type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
+type SaveFile = {
+  version: typeof VERSION
+  board: (SavedPiece | null)[]
+  sold: SavedItem | null
+  coins: number
+  orders: { wants: SavedItem[] }[]
+  orderSeed: number
+}
 
 type Raw = { readonly [key: string]: unknown }
 type Migration = (save: Raw) => Raw
 
 // MIGRATIONS[n] turns a version-n save into a version-(n + 1) save. To change the format,
 // bump VERSION, add the step from the old version here, and make parse read the new shape.
-const MIGRATIONS: Readonly<Record<number, Migration>> = {}
+const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // Version 1 had no coins or orders, and called the sold item `recycled`. parse draws the orders.
+  1: ({ recycled, ...save }) => ({ ...save, sold: recycled, coins: 0, orders: [], orderSeed: startingGame.orderSeed }),
+}
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`
 // was written by a newer build, so neither can be read.
@@ -34,13 +61,21 @@ export function migrate(save: Raw, current: number = VERSION, steps: Readonly<Re
 }
 
 export function serialize(game: Game): string {
-  const save: SaveFile = { version: VERSION, board: game.board.map((piece) => piece && saved(piece)), recycled: game.recycled && saved(game.recycled) }
+  const save: SaveFile = {
+    version: VERSION,
+    board: game.board.map((piece) => piece && saved(piece)),
+    sold: game.sold && savedItem(game.sold),
+    coins: game.coins,
+    orders: game.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
+    orderSeed: game.orderSeed,
+  }
   return JSON.stringify(save)
 }
 
 // Reads a stored save. Text that isn't a save of a known version, or whose board isn't
-// COLS × ROWS cells, gives null. Inside a readable save, a cell or recycled item that
-// isn't a real piece becomes empty.
+// COLS × ROWS cells, gives null. Inside a readable save, a cell or sold item that isn't a
+// real piece becomes empty, coins that aren't a whole number from 0 up become 0, and an
+// order that isn't a real order, or repeats an earlier one, is drawn again.
 export function parse(text: unknown): Game | null {
   if (typeof text !== 'string') return null
   let data: unknown
@@ -51,8 +86,18 @@ export function parse(text: unknown): Game | null {
   }
   const save = isRaw(data) ? migrate(data) : null
   if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
-  const recycled = pieceOf(save.recycled)
-  return { board: withEachGenerator(save.board.map(pieceOf)), recycled: recycled?.kind === 'item' ? recycled : null }
+  const { coins, orderSeed } = save
+  const slots: (Order | null)[] = []
+  for (let i = 0; i < ORDER_COUNT; i++) {
+    const order = Array.isArray(save.orders) ? orderFrom(save.orders[i]) : null
+    slots.push(order && !slots.some((slot) => slot && sameOrder(slot, order)) ? order : null)
+  }
+  return {
+    board: withEachGenerator(save.board.map(pieceOf)),
+    sold: itemOf(save.sold),
+    coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
+    ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed),
+  }
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -91,7 +136,28 @@ export function clearSave(storage: () => Store = browserStorage): void {
 }
 
 function saved(piece: Piece): SavedPiece {
-  return piece.kind === 'item' ? { kind: 'item', chain: piece.chain, level: piece.level } : { kind: 'generator', id: piece.id }
+  return piece.kind === 'item' ? savedItem(piece) : { kind: 'generator', id: piece.id }
+}
+
+function savedItem(piece: Item): SavedItem {
+  return { kind: 'item', chain: piece.chain, level: piece.level }
+}
+
+function itemOf(value: unknown): Item | null {
+  const piece = pieceOf(value)
+  return piece?.kind === 'item' ? piece : null
+}
+
+// One or two items, each at level 2 or above.
+function orderFrom(value: unknown): Order | null {
+  if (!isRaw(value) || !Array.isArray(value.wants)) return null
+  const wants = value.wants.map(itemOf)
+  if (!wants.every((want) => want !== null && want.level >= 2)) return null
+  return wants.length === 1 || wants.length === 2 ? orderOf(wants as [Item] | [Item, Item]) : null
+}
+
+function isSeed(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 2 ** 32
 }
 
 function pieceOf(value: unknown): Piece | null {

@@ -50,9 +50,11 @@ To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fi
 
 ## Saving
 
-The merge board and the item in 回收篮 are saved in `localStorage` under `tastetrek.save` after every change and loaded at startup. A 小游戏 run is not saved. If storage is blocked or full, the game plays on without saving.
+The merge game is saved in `localStorage` under `tastetrek.save` after every change and loaded at startup: the board, the last item sold, the coins, the three orders, and the seed the next order is drawn from. A 小游戏 run is not saved. If storage is blocked or full, the game plays on without saving.
 
-`src/game/save.ts` owns the format, `{ version: 1, board, recycled }`, with pieces named by their ids in `src/game/content.ts`. `parse` starts a fresh game when a save is unreadable, from an unknown version, or has a board that is not 7×9. It empties any cell that does not hold a real piece and puts each generator on the board exactly once. A save it cannot read is first copied to `tastetrek.save.discarded`.
+`src/game/save.ts` owns the format, `{ version: 2, board, sold, coins, orders, orderSeed }`, with pieces named by their ids in `src/game/content.ts`. `parse` starts a fresh game when a save is unreadable, from an unknown version, or has a board that is not 7×9. It empties any cell that does not hold a real piece and puts each generator on the board exactly once. Coins that are not a whole number from 0 up become 0. An order that does not ask for one or two real items at level 2 or above, or that repeats an earlier order, is drawn again from the seed. A save it cannot read is first copied to `tastetrek.save.discarded`.
+
+A version 1 save, from before orders, keeps its board and its 回收篮 item, starts with 0 coins, and draws three orders from a fixed seed.
 
 To change the format, bump `VERSION`, add a step from the old version to `MIGRATIONS`, and make `parse` read the new shape. A save from an older version then runs through each step on load.
 
