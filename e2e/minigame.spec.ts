@@ -9,9 +9,10 @@ const WINNING_SEED = 7
 const freeTiles = '[data-tile][data-free="true"]'
 const trayTiles = '[data-tray][data-kind]'
 
-async function open(page: Page, seed?: number) {
+async function open(page: Page, seed?: number, level: 'normal' | 'hard' = 'normal') {
   await page.goto(seed === undefined ? '/' : `/?seed=${seed}`)
   await page.getByRole('button', { name: '小游戏 🎮' }).tap()
+  await page.locator(`[data-pick-level="${level}"]`).tap()
   const minigame = page.locator('[data-minigame]')
   await expect(minigame).toBeVisible()
   return minigame
@@ -174,10 +175,34 @@ test('返回 goes back to the merge board exactly as it was', async ({ page }) =
   const before = await board()
 
   await page.getByRole('button', { name: '小游戏 🎮' }).tap()
+  await page.locator('[data-pick-level="normal"]').tap()
   await take(page, (await page.locator(freeTiles).first().getAttribute('data-id'))!)
   await page.locator('.mini-head').getByRole('button', { name: '返回' }).tap()
 
   await expect(page.locator('[data-minigame]')).toHaveCount(0)
   expect(await board()).toEqual(before)
   expect(await overflow(page)).toEqual({ x: 0, y: 0 })
+})
+
+test('the level picker opens 困难 with 120 tiles that fit the screen, and 返回 closes it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '小游戏 🎮' }).tap()
+  await expect(page.getByText('选择难度')).toBeVisible()
+  await page.getByRole('button', { name: '返回' }).tap()
+  await expect(page.getByText('选择难度')).toHaveCount(0)
+  await expect(page.locator('[data-minigame]')).toHaveCount(0)
+
+  const minigame = await open(page, undefined, 'hard')
+  await expect(minigame).toHaveAttribute('data-status', 'playing')
+  await expect(page.locator('[data-tile]')).toHaveCount(120)
+  expect(await overflow(page)).toEqual({ x: 0, y: 0 })
+  const stack = await page.locator('[data-tile]').evaluateAll((els) => {
+    const rects = els.map((el) => el.getBoundingClientRect())
+    return { top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)), left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)) }
+  })
+  const view = page.viewportSize()!
+  expect(stack.top).toBeGreaterThanOrEqual(0)
+  expect(stack.left).toBeGreaterThanOrEqual(0)
+  expect(stack.right).toBeLessThanOrEqual(view.width)
+  expect(stack.bottom).toBeLessThanOrEqual(view.height)
 })

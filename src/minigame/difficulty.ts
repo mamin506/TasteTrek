@@ -1,4 +1,4 @@
-import { deal, STANDARD, type DealConfig } from './deal.ts'
+import { deal, LEVELS, type DealConfig } from './deal.ts'
 import { freeTiles, play, type Game, type Result, type Tile, type TileId } from './model.ts'
 import { pick, seeded, type Rng } from './random.ts'
 
@@ -71,7 +71,7 @@ export type Report = {
 
 // Deals `games` games from seeds firstSeed, firstSeed + 1, ... and plays each twice: once along
 // its hidden solution and once greedily. The greedy player breaks ties with seed + 1e9.
-export function measure(games: number, firstSeed = 1, config: DealConfig = STANDARD): Report {
+export function measure(games: number, firstSeed = 1, config: DealConfig = LEVELS.normal.config): Report {
   let solutionWins = 0
   let solutionFullestTray = 0
   const runs: GreedyRun[] = []

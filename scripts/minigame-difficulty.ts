@@ -1,12 +1,13 @@
 // How hard are 美食叠叠消 deals? Deals seeded games, plays each along its hidden solution and
 // with a greedy player, and reports the greedy win rate and what limits it.
 //
-//   npm run difficulty                       300 games from seed 1, the standard deal
+//   npm run difficulty                       300 games from seed 1, the 普通 deal
+//   npm run difficulty -- --level hard       the 困难 deal
 //   npm run difficulty -- --games 1000 --seed 5000
 //   npm run difficulty -- --tiles 84 --kinds 11 --layers 8   another deal, to retune
 //   npm run difficulty -- --sweep            the same, then each knob moved one at a time
 import { parseArgs } from 'node:util'
-import { STANDARD, type DealConfig } from '../src/minigame/deal.ts'
+import { LEVELS, type DealConfig, type LevelId } from '../src/minigame/deal.ts'
 import { interval, measure, winRateWith, type Report } from '../src/minigame/difficulty.ts'
 import { TRAY_SLOTS } from '../src/minigame/model.ts'
 
@@ -14,6 +15,7 @@ const { values } = parseArgs({
   options: {
     games: { type: 'string', default: '300' },
     seed: { type: 'string', default: '1' },
+    level: { type: 'string', default: 'normal' },
     tiles: { type: 'string' },
     kinds: { type: 'string' },
     layers: { type: 'string' },
@@ -22,10 +24,12 @@ const { values } = parseArgs({
 })
 const games = whole(values.games, '--games')
 const firstSeed = whole(values.seed, '--seed')
+if (!(values.level in LEVELS)) throw new Error(`--level must be one of ${Object.keys(LEVELS).join(', ')}`)
+const level = LEVELS[values.level as LevelId].config
 const base: DealConfig = {
-  tiles: values.tiles ? whole(values.tiles, '--tiles') : STANDARD.tiles,
-  kinds: values.kinds ? whole(values.kinds, '--kinds') : STANDARD.kinds,
-  layers: values.layers ? whole(values.layers, '--layers') : STANDARD.layers,
+  tiles: values.tiles ? whole(values.tiles, '--tiles') : level.tiles,
+  kinds: values.kinds ? whole(values.kinds, '--kinds') : level.kinds,
+  layers: values.layers ? whole(values.layers, '--layers') : level.layers,
 }
 
 const report = measure(games, firstSeed, base)
@@ -57,7 +61,7 @@ function details(r: Report, again: Report): string[] {
   const needed = histogram(r.runs.map((run) => run.slotsNeeded))
   const consistent = r.runs.every((run) => (run.result === 'won') === run.slotsNeeded < TRAY_SLOTS)
   return [
-    `Deal ${JSON.stringify(r.config)}${r.config === STANDARD ? ' (standard)' : ''}, ${r.games} games, seeds ${r.firstSeed} to ${r.firstSeed + r.games - 1}`,
+    `Deal ${JSON.stringify(r.config)}${r.config === level ? ` (${values.level})` : ''}, ${r.games} games, seeds ${r.firstSeed} to ${r.firstSeed + r.games - 1}`,
     `  solution player   wins ${r.solutionWins}/${r.games}, tray never above ${r.solutionFullestTray}`,
     `  greedy player     ${rate(r)}`,
     `  same, seeds ${again.firstSeed} to ${again.firstSeed + again.games - 1}: ${rate(again)}`,

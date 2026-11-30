@@ -14,7 +14,13 @@ export type DealConfig = {
   readonly layers: number
 }
 
-export const STANDARD: DealConfig = { tiles: 90, kinds: 9, layers: 12 }
+// 困难 keeps about as many tiles per layer as 普通, so the stack grows taller, not wider.
+export const LEVELS = {
+  normal: { name: '普通', config: { tiles: 90, kinds: 9, layers: 12 } },
+  hard: { name: '困难', config: { tiles: 120, kinds: 9, layers: 16 } },
+} as const satisfies Record<string, { readonly name: string; readonly config: DealConfig }>
+
+export type LevelId = keyof typeof LEVELS
 
 // `solution` taps every tile, each while it is free, and never holds more than 3 in the tray.
 export type Deal = { readonly game: Game; readonly solution: readonly TileId[] }
@@ -24,7 +30,7 @@ type Spot = { readonly x: number; readonly y: number; readonly z: number }
 // Builds the stack, then a removal order that only ever takes a free tile, then gives the
 // tiles their kinds in consecutive triples along that order. Playing the order fills the
 // tray with one kind at a time, three at a time, so every deal can be won.
-export function deal(rng: Rng, config: DealConfig = STANDARD): Deal {
+export function deal(rng: Rng, config: DealConfig): Deal {
   if (config.tiles % 3 !== 0) throw new RangeError(`${config.tiles} tiles is not a multiple of 3`)
   if (config.kinds > KIND_IDS.length) throw new RangeError(`only ${KIND_IDS.length} kinds of food exist`)
   const spots = stack(rng, config)

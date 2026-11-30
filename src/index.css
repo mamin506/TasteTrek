@@ -259,3 +259,75 @@ h1 {
     transition: none;
   }
 }
+
+.level-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(255 244 228 / 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  touch-action: manipulation;
+}
+
+.level-card {
+  display: grid;
+  gap: 0.75rem;
+  width: min(20rem, 100%);
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 1.5rem;
+  background: #fffaf2;
+  box-shadow: 0 10px 36px rgb(150 90 50 / 0.2);
+  text-align: center;
+}
+
+.level-card h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+}
+
+.level-card p {
+  margin: 0 0 0.25rem;
+  color: var(--ink-soft);
+}
+
+.level-choice {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border: none;
+  border-radius: 1.625rem;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.125rem;
+  letter-spacing: 0.1em;
+}
+
+.level-choice small {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+}
+
+.level-normal {
+  background: linear-gradient(180deg, #ffd9ae, #ffc58d);
+}
+
+.level-hard {
+  background: linear-gradient(180deg, #f9b9a2, #f39c84);
+}
+
+.level-cancel {
+  min-height: 2.75rem;
+  border: none;
+  border-radius: 1.375rem;
+  background: #f6e6d4;
+  color: var(--ink);
+  font: inherit;
+}

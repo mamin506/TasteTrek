@@ -50,10 +50,10 @@ To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fi
 
 美食叠叠消 deals every game so that it can be won. `deal()` in `src/minigame/deal.ts` removes the stack one free tile at a time, then gives the tiles their kinds in consecutive triples along that order. Playing that hidden order never puts more than 3 tiles in the tray.
 
-`STANDARD` in the same file sets the tile count, the number of kinds, and the number of layers. To see how hard a deal is, run:
+`LEVELS` in the same file sets each level's tile count, number of kinds, and number of layers: 普通 deals 90 tiles and 困难 deals 120. To see how hard the 普通 deal is, run:
 
 ```sh
 npm run difficulty
 ```
 
-The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. `npm test` fails if the greedy win rate on the standard deal leaves the 0.5% to 6% band.
+The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. To measure 困难, pass `--level hard`. `npm test` fails if the greedy win rate on 普通 leaves the 0.5% to 6% band. 困难 has no difficulty test on purpose.

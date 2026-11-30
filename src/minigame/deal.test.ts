@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { deal, STACK_HEIGHT, STACK_WIDTH, STANDARD } from './deal.ts'
+import { deal, LEVELS, STACK_HEIGHT, STACK_WIDTH } from './deal.ts'
+
+const STANDARD = LEVELS.normal.config
 import { overlaps, play } from './model.ts'
 import { seeded } from './random.ts'
 
@@ -7,7 +9,7 @@ const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1)
 
 describe('deal', () => {
   test.each(SEEDS.slice(0, 20))('seed %i: 75 to 105 tiles, and every kind a multiple of 3', (seed) => {
-    const { game } = deal(seeded(seed))
+    const { game } = deal(seeded(seed), STANDARD)
     const counts = new Map<string, number>()
     for (const tile of game.board) counts.set(tile.kind, (counts.get(tile.kind) ?? 0) + 1)
 
@@ -20,7 +22,7 @@ describe('deal', () => {
 
   test('playing the hidden order wins every deal and never holds more than 3 in the tray', () => {
     for (const seed of SEEDS) {
-      const dealt = deal(seeded(seed))
+      const dealt = deal(seeded(seed), STANDARD)
       let game = dealt.game
       let fullest = 0
 
@@ -37,14 +39,15 @@ describe('deal', () => {
   })
 
   test('the hidden order taps each tile once', () => {
-    const { game, solution } = deal(seeded(5))
+    const { game, solution } = deal(seeded(5), STANDARD)
 
     expect(solution.toSorted((a, b) => a - b)).toEqual(game.board.map((tile) => tile.id).toSorted((a, b) => a - b))
   })
 
-  test('every tile sits inside the stack, and no two on one layer overlap', () => {
-    for (const seed of SEEDS.slice(0, 20)) {
-      const { board } = deal(seeded(seed)).game
+  test('every tile sits inside the stack, and no two on one layer overlap, on every level', () => {
+    for (const { config } of Object.values(LEVELS)) for (const seed of SEEDS.slice(0, 20)) {
+      const { board } = deal(seeded(seed), config).game
+      expect(board).toHaveLength(config.tiles)
       for (const tile of board) {
         expect(tile.x).toBeGreaterThanOrEqual(0)
         expect(tile.y).toBeGreaterThanOrEqual(0)
@@ -57,8 +60,8 @@ describe('deal', () => {
   })
 
   test('the same seed deals the same game, and another seed a different one', () => {
-    expect(deal(seeded(42))).toEqual(deal(seeded(42)))
-    expect(deal(seeded(42)).game.board).not.toEqual(deal(seeded(43)).game.board)
+    expect(deal(seeded(42), STANDARD)).toEqual(deal(seeded(42), STANDARD))
+    expect(deal(seeded(42), STANDARD).game.board).not.toEqual(deal(seeded(43), STANDARD).game.board)
   })
 
   test('refuses a tile count that is not a multiple of 3', () => {

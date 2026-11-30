@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { deal, type Deal } from './minigame/deal.ts'
+import { deal, LEVELS, type Deal, type LevelId } from './minigame/deal.ts'
 import { kinds } from './minigame/kinds.ts'
 import { canUse, isFree, LOCKED_SLOTS, placeInTray, play, REMOVE_COUNT, TOOLS, TRAY_SLOTS, type Action, type Game, type Result, type Tile, type Tool } from './minigame/model.ts'
 import { seeded } from './minigame/random.ts'
@@ -14,17 +14,17 @@ const TOOL_LOOKS: Record<Tool, { icon: string; label: string }> = {
   shuffle: { icon: '🔀', label: '洗牌' },
 }
 
-type Props = { onFinish: (result: Result) => void; onClose: () => void }
+type Props = { level: LevelId; onFinish: (result: Result) => void; onClose: () => void }
 
 type Dealt = Deal & { readonly seed: number }
 
 // What the last action moved, measured before the re-render, so tiles can glide to their new places.
 type Change = { readonly action: Action; readonly before: Game; readonly rects: ReadonlyMap<string, DOMRect> }
 
-export function MinigameView({ onFinish, onClose }: Props) {
+export function MinigameView({ level, onFinish, onClose }: Props) {
   // With ?seed=<n> the deal is fixed and each tile shows its place in the hidden solution.
   const fixedSeed = useMemo(() => seedFrom(location.search), [])
-  const [dealt, setDealt] = useState<Dealt>(() => dealFrom(fixedSeed ?? randomSeed()))
+  const [dealt, setDealt] = useState<Dealt>(() => dealFrom(fixedSeed ?? randomSeed(), level))
   const [game, setGame] = useState<Game>(dealt.game)
   const rootRef = useRef<HTMLDivElement>(null)
   const tapAreas = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)]
@@ -69,7 +69,7 @@ export function MinigameView({ onFinish, onClose }: Props) {
   }
 
   function again() {
-    const next = dealFrom(fixedSeed === null ? randomSeed() : dealt.seed + 1)
+    const next = dealFrom(fixedSeed === null ? randomSeed() : dealt.seed + 1, level)
     change.current = null
     setDealt(next)
     setGame(next.game)
@@ -241,8 +241,8 @@ const NUDGE: Keyframe[] = [
   { transform: 'translateX(0)' },
 ]
 
-function dealFrom(seed: number): Dealt {
-  return { seed, ...deal(seeded(seed)) }
+function dealFrom(seed: number, level: LevelId): Dealt {
+  return { seed, ...deal(seeded(seed), LEVELS[level].config) }
 }
 
 function randomSeed(): number {
