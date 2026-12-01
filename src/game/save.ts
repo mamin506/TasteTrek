@@ -26,9 +26,9 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 5
+export const VERSION = 6
 
-// The stored shape, version 5. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 6. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
 type SaveFile = {
@@ -62,6 +62,22 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
   3: (save) => ({ ...save, energy: MAX_ENERGY }),
   // Version 4 had no player level. It starts at level 1 with no XP.
   4: (save) => ({ ...save, level: 1, xp: 0 }),
+  // Version 5 had 5 rice and 3 fish levels. Each item becomes the new item it looked like, even
+  // above its generator's cap, where it waits until the generator unlocks it. The generator
+  // levels 1 to 3 stay as they are, and parse draws four new orders.
+  5: ({ board, sold, ...save }) => ({ ...save, board: Array.isArray(board) ? board.map(fromV5) : board, sold: fromV5(sold), orders: [] }),
+}
+
+// The new level of each version-5 item, by chain then old level: 🌾🍚🍙🍣🍱 and 🐟🍥🍜.
+export const V5_LEVELS: Readonly<Record<string, readonly number[]>> = { rice: [1, 3, 4, 7, 10], fish: [1, 3, 9] }
+
+// A version-5 item at its new level. Anything else passes through for parse to judge, and an
+// old level that never existed becomes level 0, which parse empties.
+function fromV5(value: unknown): unknown {
+  if (!isRaw(value) || value.kind !== 'item' || typeof value.chain !== 'string' || !Object.hasOwn(V5_LEVELS, value.chain)) return value
+  const levels = V5_LEVELS[value.chain]
+  const old = value.level
+  return { ...value, level: typeof old === 'number' && Number.isInteger(old) && old >= 1 && old <= levels.length ? levels[old - 1] : 0 }
 }
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`
