@@ -1,16 +1,17 @@
 import { useState } from 'preact/hooks'
 import { Coin } from './coin.tsx'
-import { cities, generators, levelRow, makerOf, type CityId } from './game/content.ts'
+import { CITY_IDS, cities, generators, isOpen, levelRow, makerOf, type CityId } from './game/content.ts'
 import { codexOf, entriesOf, keyOf, lookOfEntry, type Entry } from './game/codex.ts'
 import { entryState, levelOf, valueOf, type Game } from './game/model.ts'
 import { Icon } from './icon.tsx'
 
-// 美食图鉴: a full-screen sheet over the board. Each city has a tab with its progress, and each
+// 美食图鉴: a full-screen sheet over the board. Each city has a tab with its progress, opening on
+// the city she is in; a city she hasn't reached shows 🔒 and every entry locked. Each
 // of its generators a card: its seven levels in a row, then its chain in rows of five. A found
 // entry shows its icon and name and opens a card about it; one still to find is a grey
 // silhouette with ???, and one out of reach for now a silhouette with 🔒.
 export function CodexView({ game, onClose }: { game: Game; onClose: () => void }) {
-  const [city, setCity] = useState<CityId>('tokyo')
+  const [city, setCity] = useState<CityId>(game.currentCity)
   const [open, setOpen] = useState<Entry | null>(null)
   const entries = entriesOf(city)
   const found = entries.filter((entry) => game.found.has(keyOf(entry))).length
@@ -24,8 +25,9 @@ export function CodexView({ game, onClose }: { game: Game; onClose: () => void }
         <h2 class="kitchen-title">美食图鉴 📖</h2>
       </header>
       <div class="codex-cities" role="tablist">
-        {(Object.keys(cities) as CityId[]).map((id) => (
-          <button type="button" key={id} role="tab" aria-selected={id === city} class="codex-city" onClick={() => setCity(id)}>
+        {CITY_IDS.map((id) => (
+          <button type="button" key={id} role="tab" aria-selected={id === city} class="codex-city" data-codex-city={id} onClick={() => setCity(id)}>
+            {!isOpen(id, game.player.level) && <span aria-hidden="true">🔒 </span>}
             {cities[id].name}
           </button>
         ))}

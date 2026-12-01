@@ -106,7 +106,7 @@ test('the level row fits under the header row and above the orders, even at a hi
       overflowY: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       width: innerWidth,
       badge: box(document.querySelector('[data-player-level]')!),
-      row: [document.querySelector('.masthead-stats')!, document.querySelector('.title')!, ...document.querySelectorAll('.masthead button')].map(box),
+      row: [document.querySelector('.masthead-stats')!, document.querySelector('.title')!, ...document.querySelectorAll('.masthead-actions button')].map(box),
       cards: [...document.querySelectorAll('[data-order]')].map(box),
     }
   })

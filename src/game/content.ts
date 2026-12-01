@@ -16,18 +16,25 @@ export type ChainItem = Look & { readonly coinValue: number }
 // this does to the pace.
 export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17_000, 39_000, 90_000, 200_000] as const
 
-// A city on the route: its name and the emoji on its stop and on the header chip.
+// A city on the route: its name, the emoji on its stop and on the header chip, and the line the
+// 环球食谱 tells when she can fly there.
 //   levels  how many player levels it lasts: the first city runs from level 1 until `levels`
 //           more are reached, and the next one opens there
 //   scale   how many times a 东京 item of the same level its items pay, in coins, XP, and 图鉴
 //           coins. Each player level takes more XP than the last, so a later city pays more per
 //           order to last about as long as the one before.
-export type City = { readonly name: string; readonly badge: string; readonly levels: number; readonly scale: number }
+export type City = { readonly name: string; readonly badge: string; readonly story: string; readonly levels: number; readonly scale: number }
 
 // Each city with content, in the order she travels them.
 export const cities = {
-  tokyo: { name: '东京', badge: '🗼', levels: 10, scale: 1 },
-  paris: { name: '巴黎', badge: '🥐', levels: 10, scale: 5 },
+  tokyo: { name: '东京', badge: '🗼', story: '环球食谱翻开了第一页，米饭和鲜鱼的香味从东京飘来。', levels: 10, scale: 1 },
+  paris: {
+    name: '巴黎',
+    badge: '🥐',
+    story: '环球食谱自己翻到了新的一页，可颂、奶酪和马卡龙的香味从纸上飘出来。巴黎的厨房在等你！',
+    levels: 10,
+    scale: 5,
+  },
 } as const satisfies Record<string, City>
 
 export type CityId = keyof typeof cities

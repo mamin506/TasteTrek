@@ -127,7 +127,7 @@ test('the header fits the coins, 体力 with its countdown, the title, 小游戏
       const { left, right, top, bottom } = el.getBoundingClientRect()
       return { left, right, top, bottom }
     }
-    const buttons = [...document.querySelectorAll('.masthead button')]
+    const buttons = [...document.querySelectorAll('.masthead-actions button')]
     return {
       overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       width: innerWidth,

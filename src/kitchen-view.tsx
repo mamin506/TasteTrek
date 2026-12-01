@@ -1,11 +1,11 @@
 import { Coin } from './coin.tsx'
 import { CoinCounter } from './coins.tsx'
-import { GENERATOR_LEVELS, chains, generators, generatorsOf, levelRow, nextLevel, type GeneratorId, type GeneratorLevel } from './game/content.ts'
+import { GENERATOR_LEVELS, chains, cities, generators, generatorsOf, levelRow, nextLevel, type GeneratorId, type GeneratorLevel } from './game/content.ts'
 import { here, levelOf, upgrade, type Game } from './game/model.ts'
 import { Icon } from './icon.tsx'
 import { POP, play, sparkle } from './motion.ts'
 
-// 厨房: one card per generator with its level and name, what a tap makes now and how far its
+// 厨房: one card per generator of the city she is in, with its level and name, what a tap makes now and how far its
 // chain merges, the same for the next level, and a 升级 button that shows the price, the coins
 // still missing, or the player level that unlocks it. A full-screen sheet over the board.
 export function KitchenView({ game, onChange, onClose }: { game: Game; onChange: (game: Game) => void; onClose: () => void }) {
@@ -18,12 +18,14 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
   }
 
   return (
-    <div class="kitchen" data-kitchen="" role="dialog" aria-modal="true" aria-label="厨房">
+    <div class="kitchen" data-kitchen={game.currentCity} role="dialog" aria-modal="true" aria-label="厨房">
       <header class="kitchen-head">
         <button type="button" class="kitchen-back" onClick={onClose}>
           ‹ 返回
         </button>
-        <h2 class="kitchen-title">厨房 🧑‍🍳</h2>
+        <h2 class="kitchen-title">
+          {cities[game.currentCity].name}厨房 🧑‍🍳
+        </h2>
         <CoinCounter coins={game.coins} />
       </header>
       <div class="kitchen-cards">
