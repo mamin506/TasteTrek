@@ -6,7 +6,7 @@
   <path d="M16 68 C16 46 30 32 50 32 C70 32 84 46 84 64 Q84 74 74 75 H26 Q16 75 16 68 Z" fill="#f0909a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
   <path d="M18 50 C24 38 36 32 50 32 C66 32 78 40 82 50 C74 46 62 44 50 44 C38 44 26 46 18 50 Z" fill="#c9773e" />
   <path d="M30 37 L34 41 M44 34 L47 39 M58 34 L60 39 M70 37 L72 42" stroke="#8a4520" stroke-width="1.8" stroke-linecap="round" />
-  <path d="M18 53 C28 48 38 47 50 47 C62 47 72 48 82 53" fill="none" stroke="#fff0d6" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M30 37 L26 42 M44 34 L41 39 M58 34 L56 39 M70 37 L68 42" stroke="#8a4520" stroke-width="1.8" stroke-linecap="round" />
   <g fill="#5a3a28"><ellipse cx="41" cy="59" rx="4.4" ry="5.2" /><ellipse cx="59" cy="59" rx="4.4" ry="5.2" /></g>
   <g fill="#fffaf2"><circle cx="42.4" cy="57.2" r="1.7" /><circle cx="60.4" cy="57.2" r="1.7" /></g>
   <path d="M44 65 H56 Q55.5 73.5 50 73.5 Q44.5 73.5 44 65 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />

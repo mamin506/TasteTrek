@@ -1,6 +1,6 @@
 # Art style: Q1 圆一点
 
-Every item and generator icon follows these rules. The game's icons live in one folder per city, `public/art/tokyo/` and `public/art/paris/`, and each city's content doc (`docs/content-tokyo.md`, `docs/content-paris.md`) names its icons. Copy the nearest icon of the same kind when you start a new one: a bowl from `fish-7.svg`, a boat from `rice-14.svg`, a rod from `fishingRod-2.svg`. The first samples are in `public/art/styles/q1/`.
+Every item and generator icon follows these rules. The game's icons live in one folder per city, `public/art/tokyo/` and `public/art/paris/`, and each city's content doc (`docs/content-tokyo.md`, `docs/content-paris.md`) names its icons. Copy the nearest icon of the same kind when you start a new one: a bowl from `tokyo/fish-7.svg`, a boat from `tokyo/rice-14.svg`, a rod from `tokyo/fishingRod-2.svg`, a plated pastry from `paris/bread-6.svg`, a cake stand from `paris/bread-12.svg`, a pot from `paris/dairy-11.svg`. The first samples are in `public/art/styles/q1/`.
 
 ## File
 
@@ -177,6 +177,12 @@ Keep the silhouette about the same size at every level, so higher levels do not 
 - Don't put small round bits, such as loose grains, beside a face body at its middle height. They read as hands. Lay them in front of it or on the ground.
 - Don't put two small round shapes above a round face body. They read as a bear's ears. 细卷 moved its side rolls down beside the board.
 - Do put a boat on a strip of waves. Without water a hull reads as a basket.
+- Don't ring a round face body with smaller rounds of the same food. Puffs around one big puff, or a drumstick and a bread slice on top of a roast chicken, read as a bear with ears and paws. 泡芙塔 sets its puffs on a cone of cream, and 法式大餐拼盘 lays its sides on the platter in front.
+- Don't stack a soft food in tiers that narrow to a tip. A cream swirl reads as a poop swirl, so 奶油 sits in a pot.
+- Don't make both ends of a food dark beside the face. Chocolate-dipped croissant tips read as arms, so 巧克力可颂 wears its chocolate on top.
+- Don't draw a point-down triangle with toppings on a plate. It reads as pizza, so 可丽饼 is a cone in a paper wrap.
+- Do tell look-alike foods apart by container and shape. 面粉 is a heap with a wheat ear, 牛奶 a bottle, 奶油 a pot. 黄油 is a pale block with a curl on its wrapper, 奶酪 a wedge with holes.
+- Do stand a generator's level 1 item in front of the body or above it. Tucked behind, only a sliver shows and it reads as a scrap.
 
 ## Not chosen
 
