@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The app icon: a smiling bowl of noodles. Full bleed, because iOS and Android round the corners
+       themselves; everything drawn sits inside the central 80% circle, so it also works as a maskable icon.
+       After changing it, run `npm run icons` to redraw the PNGs next to it. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#fde3c3" />
+      <stop offset="0.55" stop-color="#facfa6" />
+      <stop offset="1" stop-color="#f3ae86" />
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f27a5e" />
+      <stop offset="1" stop-color="#dc5442" />
+    </linearGradient>
+    <clipPath id="soup">
+      <ellipse cx="256" cy="262" rx="132" ry="26" />
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)" />
+
+  <!-- Steam -->
+  <g fill="none" stroke="#fffaf2" stroke-width="13" stroke-linecap="round" opacity="0.95">
+    <path d="M200 222 C180 196 222 182 202 152 C190 134 204 118 214 110" />
+    <path d="M256 214 C236 186 278 172 258 140 C246 122 260 106 270 98" />
+    <path d="M312 222 C292 196 334 182 314 152 C302 134 316 118 326 110" />
+  </g>
+
+  <!-- Chopsticks, behind the front of the bowl -->
+  <g stroke-linecap="round">
+    <line x1="300" y1="286" x2="398" y2="124" stroke="#b9773f" stroke-width="15" />
+    <line x1="322" y1="290" x2="414" y2="146" stroke="#a6662f" stroke-width="15" />
+  </g>
+
+  <!-- Soup with noodles, an egg, and a fish cake -->
+  <ellipse cx="256" cy="262" rx="138" ry="30" fill="#c9443a" />
+  <ellipse cx="256" cy="262" rx="132" ry="26" fill="#f6c46a" />
+  <g clip-path="url(#soup)">
+    <g fill="none" stroke="#fff0c2" stroke-width="9" stroke-linecap="round">
+      <path d="M128 258 q14 -12 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" />
+      <path d="M132 272 q14 -12 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" />
+      <path d="M150 284 q14 -12 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" />
+    </g>
+  </g>
+  <ellipse cx="206" cy="252" rx="30" ry="18" fill="#fffdf6" />
+  <ellipse cx="206" cy="252" rx="14" ry="9" fill="#ffb02e" />
+  <circle cx="290" cy="250" r="19" fill="#fffdf6" />
+  <path d="M290 250 m-4 0 a4 4 0 1 1 8 0 a8 8 0 1 1 -16 0 a12 12 0 1 1 24 0" fill="none" stroke="#ff8fa6" stroke-width="4" stroke-linecap="round" />
+  <g fill="#6cc46a">
+    <circle cx="248" cy="270" r="6" />
+    <circle cx="334" cy="268" r="5" />
+    <circle cx="170" cy="272" r="5" />
+  </g>
+
+  <!-- The bowl, with its foot and a face -->
+  <rect x="206" y="380" width="100" height="26" rx="13" fill="#c9443a" />
+  <path d="M116 262 Q116 398 256 398 Q396 398 396 262 Z" fill="url(#bowl)" />
+  <path d="M138 290 Q150 350 206 374" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.35" />
+  <g fill="#5a3a28">
+    <ellipse cx="218" cy="318" rx="10" ry="12" />
+    <ellipse cx="294" cy="318" rx="10" ry="12" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="221" cy="313" r="3.5" />
+    <circle cx="297" cy="313" r="3.5" />
+  </g>
+  <path d="M242 334 Q256 348 270 334" fill="none" stroke="#5a3a28" stroke-width="7" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.85">
+    <ellipse cx="188" cy="338" rx="16" ry="9" />
+    <ellipse cx="324" cy="338" rx="16" ry="9" />
+  </g>
+</svg>
