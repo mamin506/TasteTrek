@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 米篮: a woven basket heaped with rice and two ears of grain; the basket wears the face -->
+  <path d="M24 50 C24 14 76 14 76 50" fill="none" stroke="#c98a4a" stroke-width="6" stroke-linecap="round" />
+  <path d="M18 52 C15 41 26 35 34 38 C39 28 55 26 61 34 C70 29 85 36 82 46 C86 48 85 52 83 52 Z" fill="#fffdf6" />
+  <path d="M15 55 H85 L78 82 Q76.5 88 70.5 88 H29.5 Q23.5 88 22 82 Z" fill="#e8ad66" />
+  <path d="M22.5 79 H77.5" stroke="#d1914e" stroke-width="3" stroke-linecap="round" />
+  <rect x="11" y="46" width="78" height="11" rx="5.5" fill="#d48f4e" />
+  <path d="M18 51.5 H82" stroke="#e8ad66" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="42" cy="65" rx="3.4" ry="4" />
+    <ellipse cx="58" cy="65" rx="3.4" ry="4" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="43.2" cy="63.6" r="1.2" />
+    <circle cx="59.2" cy="63.6" r="1.2" />
+  </g>
+  <path d="M47 71 Q50 74.5 53 71" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.85">
+    <ellipse cx="33" cy="71" rx="4.5" ry="2.8" />
+    <ellipse cx="67" cy="71" rx="4.5" ry="2.8" />
+  </g>
+</svg>

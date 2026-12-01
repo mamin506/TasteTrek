@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 米饭 sticker: a heaped bowl of rice in a polka-dot bowl -->
+  <defs>
+    <g id="c-rice-2-art">
+      <rect x="36" y="80" width="28" height="9" rx="4.5" fill="#e8503c" />
+      <path d="M14 52 C10 38 22 30 31 34 C35 22 50 17 57 26 C66 18 81 25 78 36 C88 37 92 48 86 52 Z" fill="#ffffff" />
+      <path d="M12 50 Q12 86 50 86 Q88 86 88 50 Z" fill="#ff6f55" />
+    </g>
+  </defs>
+  <g transform="rotate(5 50 50) translate(50 50) scale(0.9) translate(-50 -50)" stroke-linejoin="round">
+    <use href="#c-rice-2-art" transform="translate(1 3)" stroke="#e0b994" stroke-width="13" />
+    <use href="#c-rice-2-art" stroke="#ffffff" stroke-width="13" />
+    <use href="#c-rice-2-art" stroke="#5a3a28" stroke-width="2.8" />
+    <g fill="none" stroke="#e8d8c0" stroke-width="2.2" stroke-linecap="round">
+      <path d="M27 42 l3 -4" />
+      <path d="M43 32 l2 4" />
+      <path d="M62 31 l-3 4" />
+      <path d="M72 43 l3 3" />
+      <path d="M50 44 l4 -2" />
+    </g>
+    <g fill="#ffffff">
+      <circle cx="30" cy="62" r="3.2" />
+      <circle cx="50" cy="66" r="3.2" />
+      <circle cx="70" cy="62" r="3.2" />
+      <circle cx="40" cy="76" r="2.6" />
+      <circle cx="60" cy="76" r="2.6" />
+    </g>
+  </g>
+</svg>

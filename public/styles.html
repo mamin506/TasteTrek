@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff4e4" />
+    <title>选一个画风</title>
+    <style>
+      :root {
+        --ink: #5a3a28;
+        --ink-soft: #8a6450;
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+        color: var(--ink);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(170deg, #fff4e4 0%, #fbe3c8 55%, #f6cfb4 100%);
+        background-attachment: fixed;
+      }
+
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 3rem
+          max(1rem, env(safe-area-inset-left));
+      }
+
+      h1 {
+        margin: 0.5rem 0 0.25rem;
+        font-size: 1.75rem;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+
+      .lead {
+        margin: 0 0 1.5rem;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      section {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1rem 1.25rem;
+        border-radius: 1.5rem;
+        background: rgb(255 250 242 / 0.6);
+        box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        letter-spacing: 0.08em;
+      }
+
+      h2 .letter {
+        display: inline-grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-right: 0.4rem;
+        border-radius: 50%;
+        background: #f27a5e;
+        color: #fffaf2;
+        font-size: 1rem;
+        vertical-align: 0.1em;
+      }
+
+      .about {
+        margin: 0.35rem 0 0.75rem;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .size {
+        margin: 0.75rem 0 0.25rem;
+        color: var(--ink-soft);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+      }
+
+      /* One row: the chain, then the basket that makes it. */
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.5rem 1rem;
+      }
+
+      .chain {
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .arrow {
+        width: 14px;
+        height: var(--cell);
+        display: grid;
+        place-items: center;
+        color: #d9a27e;
+        font-size: calc(var(--cell) * 0.3);
+        line-height: 1;
+      }
+
+      /* The same cell, tile and item sizes as the game board. */
+      .cell {
+        width: var(--cell);
+        display: grid;
+        justify-items: center;
+      }
+
+      .tile {
+        position: relative;
+        width: calc(var(--cell) * 0.88);
+        height: calc(var(--cell) * 0.88);
+        margin: calc(var(--cell) * 0.06);
+        display: grid;
+        place-items: center;
+        border-radius: 24%;
+        background: linear-gradient(170deg, #fffdf8 0%, #fff1dc 100%);
+        box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.15);
+      }
+
+      .tile img {
+        width: calc(var(--cell) * 0.72);
+        height: calc(var(--cell) * 0.72);
+      }
+
+      .tile.generator {
+        background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+        box-shadow: 0 2px 0 rgb(126 184 140 / 0.6), 0 3px 8px rgb(70 130 90 / 0.18);
+      }
+
+      .tile.generator::after {
+        content: '✨';
+        position: absolute;
+        top: -6%;
+        right: -6%;
+        font-size: calc(var(--cell) * 0.24);
+      }
+
+      .name {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+
+      /* Board size on an iPad, shrunk only when five of them can't fit across a phone. */
+      .big {
+        --cell: min(85px, calc((100vw - 4rem - 4rem) / 5));
+      }
+
+      .small {
+        --cell: 44px;
+      }
+
+      .small .arrow {
+        width: 0.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>选一个画风</h1>
+      <p class="lead">同一条米饭链，画成三种样子。<br />哪种最可爱、在小格子里也看得清，就选哪种。</p>
+      <div id="styles"></div>
+    </main>
+    <script>
+      const styles = [
+        { key: 'a', letter: 'A', name: '可爱脸', about: '圆圆胖胖，每样东西都有小脸蛋：豆豆眼、小嘴巴、红脸颊。' },
+        { key: 'b', letter: 'B', name: '柔和扁平', about: '没有脸，柔和的渐变和顶部高光，像金币一样干净安静。' },
+        { key: 'c', letter: 'C', name: '贴纸', about: '粗粗的白边、鲜亮的颜色、微微歪一点，像手账贴纸。' },
+      ]
+      const items = [
+        ['rice-1', '稻穗'],
+        ['rice-2', '米饭'],
+        ['rice-3', '饭团'],
+        ['rice-4', '寿司'],
+        ['rice-5', '便当'],
+      ]
+
+      const tile = (style, file, name, generator, named) =>
+        `<div class="cell"><div class="tile${generator ? ' generator' : ''}">` +
+        `<img src="art/styles/${style}/${file}.svg" alt="${name}" /></div>` +
+        (named ? `<span class="name">${name}</span>` : '') +
+        `</div>`
+
+      const row = (style, size, named) =>
+        `<div class="row ${size}">` +
+        `<div class="chain">${items.map(([file, name]) => tile(style, file, name, false, named)).join('<span class="arrow">›</span>')}</div>` +
+        tile(style, 'rice-basket', '米篮', true, named) +
+        `</div>`
+
+      document.getElementById('styles').innerHTML = styles
+        .map(
+          (s) =>
+            `<section><h2><span class="letter">${s.letter}</span>${s.name}</h2><p class="about">${s.about}</p>` +
+            `<p class="size">棋盘大小（iPad）</p>${row(s.key, 'big', true)}` +
+            `<p class="size">小格子（手机）</p>${row(s.key, 'small', false)}</section>`,
+        )
+        .join('')
+    </script>
+  </body>
+</html>

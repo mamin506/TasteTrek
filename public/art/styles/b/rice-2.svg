@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 米饭: a heaped bowl of rice -->
+  <defs>
+    <linearGradient id="b-rice-2-bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f88d70" />
+      <stop offset="1" stop-color="#d84e3e" />
+    </linearGradient>
+    <linearGradient id="b-rice-2-rice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#f1e5d3" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="91" rx="26" ry="3" fill="#b87a2a" opacity="0.15" />
+  <rect x="36" y="80" width="28" height="9" rx="4.5" fill="#c4473a" />
+  <path d="M14 52 C14 30 32 19 50 19 C68 19 86 30 86 52 Z" fill="url(#b-rice-2-rice)" stroke="#ecdcc6" stroke-width="1.5" />
+  <g fill="#e9dac4">
+    <ellipse cx="30" cy="40" rx="2" ry="3.4" transform="rotate(-40 30 40)" />
+    <ellipse cx="42" cy="30" rx="2" ry="3.4" transform="rotate(20 42 30)" />
+    <ellipse cx="58" cy="28" rx="2" ry="3.4" transform="rotate(-25 58 28)" />
+    <ellipse cx="70" cy="38" rx="2" ry="3.4" transform="rotate(40 70 38)" />
+    <ellipse cx="50" cy="42" rx="2" ry="3.4" transform="rotate(-70 50 42)" />
+    <ellipse cx="38" cy="46" rx="2" ry="3.4" transform="rotate(60 38 46)" />
+    <ellipse cx="64" cy="47" rx="2" ry="3.4" transform="rotate(-10 64 47)" />
+  </g>
+  <path d="M12 50 Q12 86 50 86 Q88 86 88 50 Z" fill="url(#b-rice-2-bowl)" />
+  <path d="M12.5 50.5 H87.5" stroke="#ffb7a2" stroke-width="3" stroke-linecap="round" />
+  <path d="M22 70 Q50 80 78 70" fill="none" stroke="#ffd6c8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 7" />
+  <ellipse cx="27" cy="62" rx="8" ry="3.6" fill="#ffffff" opacity="0.35" transform="rotate(35 27 62)" />
+</svg>

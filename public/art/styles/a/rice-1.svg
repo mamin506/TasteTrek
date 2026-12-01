@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 稻穗: a plump ear of rice bowing from its stem, with a leaf and a face -->
+  <path d="M40 86 C25 82 15 68 17 51 C27 61 34 69 43 78 Z" fill="#8fd07a" />
+  <path d="M41 92 C38 68 38 42 46 28 C49 23 52 21 55 22" fill="none" stroke="#79b862" stroke-width="5" stroke-linecap="round" />
+  <g transform="translate(59 37) rotate(-28)">
+    <g fill="#f5bd4a">
+      <circle cx="0" cy="-14" r="7" />
+      <circle cx="13" cy="-4" r="7" />
+      <circle cx="-13" cy="-4" r="7" />
+      <circle cx="12" cy="10" r="6.5" />
+      <circle cx="-12" cy="10" r="6.5" />
+      <circle cx="9" cy="22" r="5.5" />
+      <circle cx="-9" cy="22" r="5.5" />
+      <circle cx="5" cy="33" r="4.5" />
+      <circle cx="-5" cy="33" r="4.5" />
+    </g>
+    <path d="M0 -15 C10 -15 15 -6 14 4 C13 20 6 34 0 44 C-6 34 -13 20 -14 4 C-15 -6 -10 -15 0 -15 Z" fill="#ffd668" />
+    <ellipse cx="-6" cy="-6" rx="3.5" ry="5.5" fill="#fff4cc" />
+  </g>
+  <g fill="#5a3a28">
+    <ellipse cx="55" cy="40" rx="3.2" ry="3.8" />
+    <ellipse cx="66" cy="38" rx="3.2" ry="3.8" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="56.1" cy="38.7" r="1.1" />
+    <circle cx="67.1" cy="36.7" r="1.1" />
+  </g>
+  <path d="M58.5 45.5 Q61.5 48.5 64 44.8" fill="none" stroke="#5a3a28" stroke-width="2.4" stroke-linecap="round" />
+  <g fill="#ff9e8a" opacity="0.75">
+    <ellipse cx="51" cy="47" rx="3.8" ry="2.5" transform="rotate(-15 51 47)" />
+    <ellipse cx="71" cy="43" rx="3.8" ry="2.5" transform="rotate(-15 71 43)" />
+  </g>
+</svg>

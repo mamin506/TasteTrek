@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 寿司: salmon nigiri on a little wooden stand, with wasabi -->
+  <defs>
+    <linearGradient id="b-rice-4-salmon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb48c" />
+      <stop offset="1" stop-color="#f2774b" />
+    </linearGradient>
+    <linearGradient id="b-rice-4-rice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#efe2cf" />
+    </linearGradient>
+    <linearGradient id="b-rice-4-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1c48e" />
+      <stop offset="1" stop-color="#d39355" />
+    </linearGradient>
+  </defs>
+  <rect x="18" y="84" width="10" height="7" rx="2" fill="#b9773f" />
+  <rect x="72" y="84" width="10" height="7" rx="2" fill="#b9773f" />
+  <rect x="8" y="75" width="84" height="12" rx="5" fill="url(#b-rice-4-wood)" />
+  <rect x="18" y="42" width="64" height="38" rx="18" fill="url(#b-rice-4-rice)" stroke="#e6d2b6" stroke-width="1.5" />
+  <path d="M13 48 C11 34 30 25 50 25 C72 25 89 32 87 46 C86 54 77 55 69 52 C57 48 43 48 31 52 C22 55 14 54 13 48 Z" fill="url(#b-rice-4-salmon)" />
+  <g fill="none" stroke="#ffe3d2" stroke-width="3" stroke-linecap="round" opacity="0.9">
+    <path d="M27 32 Q33 40 29 49" />
+    <path d="M43 28 Q49 38 45 48" />
+    <path d="M59 28 Q65 38 61 48" />
+    <path d="M74 31 Q80 39 77 49" />
+  </g>
+  <ellipse cx="38" cy="31" rx="12" ry="3" fill="#ffffff" opacity="0.4" transform="rotate(-6 38 31)" />
+  <path d="M80 75 C80 69 86 67 89 71 C91 73 90 75 89 75 Z" fill="#9fd05e" />
+</svg>

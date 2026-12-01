@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 饭团: a rice ball with a nori wrap, resting on a bamboo leaf -->
+  <path d="M6 84 C28 72 72 72 94 82 C72 94 28 95 6 84 Z" fill="#8fd07a" />
+  <path d="M14 84 C38 80 64 80 86 82" fill="none" stroke="#6cb35c" stroke-width="2" stroke-linecap="round" />
+  <path d="M50 12 C57 12 62 18 68 28 L84 56 C90 67 87 84 70 85 L30 85 C13 84 10 67 16 56 L32 28 C38 18 43 12 50 12 Z" fill="#fffdf8" stroke="#ecdcc6" stroke-width="2.5" />
+  <rect x="34" y="62" width="32" height="25" rx="4" fill="#34493c" />
+  <path d="M39 67 V82" stroke="#53705f" stroke-width="2.5" stroke-linecap="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="42" cy="44" rx="3.4" ry="4" />
+    <ellipse cx="58" cy="44" rx="3.4" ry="4" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="43.2" cy="42.6" r="1.2" />
+    <circle cx="59.2" cy="42.6" r="1.2" />
+  </g>
+  <path d="M47 50 Q50 53.5 53 50" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.85">
+    <ellipse cx="35" cy="52" rx="4.5" ry="2.8" />
+    <ellipse cx="65" cy="52" rx="4.5" ry="2.8" />
+  </g>
+</svg>

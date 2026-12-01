@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 便当 sticker: a lacquer box of rice with a pickled plum, salmon, rolled egg and broccoli -->
+  <defs>
+    <g id="c-rice-5-art">
+      <rect x="8" y="22" width="84" height="68" rx="16" fill="#d63c30" />
+      <rect x="8" y="16" width="84" height="68" rx="16" fill="#ff5a45" />
+    </g>
+  </defs>
+  <g transform="rotate(-5 50 50) translate(50 50) scale(0.9) translate(-50 -50)" stroke-linejoin="round">
+    <use href="#c-rice-5-art" transform="translate(1 3)" stroke="#e0b994" stroke-width="13" />
+    <use href="#c-rice-5-art" stroke="#ffffff" stroke-width="13" />
+    <use href="#c-rice-5-art" stroke="#5a3a28" stroke-width="2.8" />
+    <g stroke="#5a3a28" stroke-width="2">
+      <rect x="14" y="22" width="72" height="56" rx="10" fill="#fff3dc" />
+      <path d="M52 22 V78 M52 50 H86" fill="none" stroke-width="3" />
+      <rect x="18" y="26" width="29" height="48" rx="8" fill="#ffffff" />
+      <circle cx="32.5" cy="50" r="7" fill="#ff3d5a" />
+      <path d="M58 30 Q72 25 82 31 Q85 41 78 45 Q66 47 58 43 Q55 36 58 30 Z" fill="#ff8048" />
+      <rect x="57" y="55" width="15" height="19" rx="3.5" fill="#ffd23a" />
+      <circle cx="80" cy="60" r="5" fill="#3fba5a" />
+      <circle cx="76" cy="66" r="4.5" fill="#3fba5a" />
+      <circle cx="84" cy="66" r="4" fill="#3fba5a" />
+    </g>
+    <path d="M66 29 Q69 36 66 44 M74 28 Q77 36 75 45" fill="none" stroke="#ffd2b8" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M58 64.5 H71" stroke="#e9a826" stroke-width="2" />
+    <circle cx="30.5" cy="47.5" r="2" fill="#ffffff" opacity="0.8" />
+  </g>
+</svg>

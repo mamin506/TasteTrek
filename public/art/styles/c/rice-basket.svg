@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 米篮 sticker: a woven basket heaped with rice -->
+  <defs>
+    <g id="c-rice-basket-art">
+      <path d="M21 52 C21 10 79 10 79 52 L72 52 C72 20 28 20 28 52 Z" fill="#c47a3c" />
+      <path d="M18 52 C15 41 26 35 34 38 C39 28 55 26 61 34 C70 29 85 36 82 46 C86 48 85 52 83 52 Z" fill="#ffffff" />
+      <path d="M15 55 H85 L78 82 Q76.5 88 70.5 88 H29.5 Q23.5 88 22 82 Z" fill="#f5b25e" />
+      <rect x="11" y="46" width="78" height="11" rx="5.5" fill="#d98b40" />
+    </g>
+  </defs>
+  <g transform="rotate(4 50 50) translate(50 50) scale(0.9) translate(-50 -50)" stroke-linejoin="round">
+    <use href="#c-rice-basket-art" transform="translate(1 3)" stroke="#e0b994" stroke-width="13" />
+    <use href="#c-rice-basket-art" stroke="#ffffff" stroke-width="13" />
+    <use href="#c-rice-basket-art" stroke="#5a3a28" stroke-width="2.8" />
+    <g fill="none" stroke="#d98b40" stroke-width="3" stroke-linecap="round">
+      <path d="M20 67 H80" />
+      <path d="M22.5 77.5 H77.5" />
+      <path d="M33 59 V64 M50 59 V64 M67 59 V64 M41 70 V75 M59 70 V75 M33 80 V85 M50 80 V85 M67 80 V85" />
+    </g>
+    <path d="M18 51.5 H82" stroke="#f5b25e" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" />
+  </g>
+</svg>

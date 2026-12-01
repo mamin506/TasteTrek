@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 饭团: a rice ball with a nori wrap and sesame, resting on a bamboo leaf -->
+  <defs>
+    <linearGradient id="b-rice-3-rice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="1" stop-color="#efe2cf" />
+    </linearGradient>
+    <linearGradient id="b-rice-3-nori" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#40604e" />
+      <stop offset="1" stop-color="#22362b" />
+    </linearGradient>
+    <linearGradient id="b-rice-3-leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6dc8a" />
+      <stop offset="1" stop-color="#62ad5a" />
+    </linearGradient>
+  </defs>
+  <path d="M6 84 C28 72 72 72 94 82 C72 94 28 95 6 84 Z" fill="url(#b-rice-3-leaf)" />
+  <path d="M14 84 C38 80 64 80 86 82" fill="none" stroke="#5aa152" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M50 14 C57 14 62 20 68 30 L84 58 C90 69 87 86 70 87 L30 87 C13 86 10 69 16 58 L32 30 C38 20 43 14 50 14 Z" fill="#dcc6a8" />
+  <path d="M50 12 C57 12 62 18 68 28 L84 56 C90 67 87 84 70 85 L30 85 C13 84 10 67 16 56 L32 28 C38 18 43 12 50 12 Z" fill="url(#b-rice-3-rice)" stroke="#e6d2b6" stroke-width="2" />
+  <g fill="#5a4636">
+    <ellipse cx="44" cy="34" rx="1" ry="1.9" transform="rotate(-30 44 34)" />
+    <ellipse cx="55" cy="40" rx="1" ry="1.9" transform="rotate(40 55 40)" />
+    <ellipse cx="38" cy="48" rx="1" ry="1.9" transform="rotate(70 38 48)" />
+    <ellipse cx="62" cy="52" rx="1" ry="1.9" transform="rotate(-20 62 52)" />
+    <ellipse cx="49" cy="27" rx="1" ry="1.9" transform="rotate(10 49 27)" />
+  </g>
+  <rect x="34" y="60" width="32" height="27" rx="4" fill="url(#b-rice-3-nori)" />
+  <path d="M39 65 V82" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.18" />
+</svg>

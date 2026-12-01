@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 便当: a lacquer box of rice, salmon, rolled egg and broccoli; the rice wears the face -->
+  <rect x="8" y="22" width="84" height="68" rx="16" fill="#c9443a" />
+  <rect x="8" y="16" width="84" height="68" rx="16" fill="#f06a52" />
+  <rect x="14" y="22" width="72" height="56" rx="10" fill="#fff1dc" />
+  <rect x="50" y="22" width="4" height="56" fill="#f06a52" />
+  <rect x="54" y="48" width="32" height="4" fill="#f06a52" />
+  <rect x="17" y="25" width="30" height="50" rx="9" fill="#ffffff" />
+  <circle cx="32" cy="36" r="5.5" fill="#e8475f" />
+  <circle cx="30.5" cy="34.5" r="1.6" fill="#ffffff" opacity="0.6" />
+  <path d="M58 30 Q72 25 82 31 Q85 41 78 45 Q66 47 58 43 Q55 36 58 30 Z" fill="#ff9566" />
+  <path d="M66 29 Q69 36 66 44 M74 28 Q77 36 75 45" fill="none" stroke="#ffd9c4" stroke-width="2.5" stroke-linecap="round" />
+  <rect x="57" y="55" width="15" height="19" rx="3.5" fill="#ffd65c" />
+  <path d="M57 64.5 H72" stroke="#f2b636" stroke-width="2" />
+  <rect x="78" y="66" width="4" height="8" rx="2" fill="#8bbf5e" />
+  <g fill="#5fb85c">
+    <circle cx="80" cy="60" r="5" />
+    <circle cx="75.5" cy="65" r="4.5" />
+    <circle cx="84" cy="65.5" r="4" />
+  </g>
+  <g fill="#5a3a28">
+    <ellipse cx="26" cy="54" rx="3.2" ry="3.8" />
+    <ellipse cx="38" cy="54" rx="3.2" ry="3.8" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="27.1" cy="52.7" r="1.1" />
+    <circle cx="39.1" cy="52.7" r="1.1" />
+  </g>
+  <path d="M29.5 60 Q32 63 34.5 60" fill="none" stroke="#5a3a28" stroke-width="2.4" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="21.5" cy="61" rx="3.5" ry="2.4" />
+    <ellipse cx="42.5" cy="61" rx="3.5" ry="2.4" />
+  </g>
+</svg>
