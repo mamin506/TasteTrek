@@ -84,12 +84,12 @@ type Seven<T> = readonly [T, T, T, T, T, T, T]
 // first upgrade comes a few minutes in and the last near the end of the city.
 const TOKYO_STEPS: Seven<GeneratorStep> = [
   { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
-  { odds: [85, 15], upgradePrice: 300, unlockAt: 0.1, itemCap: 7 },
-  { odds: [70, 25, 5], upgradePrice: 1_000, unlockAt: 0.2, itemCap: 9 },
-  { odds: [60, 30, 10], upgradePrice: 4_000, unlockAt: 0.4, itemCap: 11 },
-  { odds: [50, 32, 14, 4], upgradePrice: 12_000, unlockAt: 0.5, itemCap: 13 },
-  { odds: [42, 35, 17, 6], upgradePrice: 40_000, unlockAt: 0.7, itemCap: 14 },
-  { odds: [35, 35, 20, 10], upgradePrice: 120_000, unlockAt: 0.8, itemCap: 15 },
+  { odds: [85, 15], upgradePrice: 150, unlockAt: 0.1, itemCap: 7 },
+  { odds: [70, 25, 5], upgradePrice: 400, unlockAt: 0.2, itemCap: 9 },
+  { odds: [60, 30, 10], upgradePrice: 1_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 2_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 3_500, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 4_500, unlockAt: 0.8, itemCap: 15 },
 ]
 
 // Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose

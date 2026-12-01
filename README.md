@@ -1,6 +1,6 @@
 # 味觉环游 (TasteTrek)
 
-TasteTrek is a free, calm, Chinese-language merge game for one player. It runs in Safari on an iPad held in portrait. It has no purchases. Generator taps spend 体力 ⚡, which comes back one point a minute up to 100 and is also earned by winning the 小游戏. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
+TasteTrek is a free, calm, Chinese-language merge game for one player. It runs in Safari on an iPad held in portrait. It has no purchases. Generator taps spend 体力 ⚡, which comes back one point every 20 seconds up to 150 and is also earned by winning the 小游戏. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
 
 The app uses Vite, TypeScript, and Preact.
 
@@ -16,7 +16,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 | `npm test` | Runs the Vitest unit tests in `src/**/*.test.ts`. |
 | `npm run check` | Runs the Playwright checks in `e2e/` on WebKit, as an iPad in portrait and as an iPhone. |
 | `npm run difficulty` | Measures how hard 美食叠叠消 deals are. See [Tuning the 小游戏](#tuning-the-小游戏). |
-| `npm run levels` | Prints the XP, orders, and minutes to each player level. See [Tuning the level curve](#tuning-the-level-curve). |
+| `npm run economy` | Plays 东京 many times and prints when each player level and generator level comes. See [Tuning the economy](#tuning-the-economy). |
 | `npm run icons` | Redraws the app icons in `public/` from `public/icon.svg`. See [The app icon](#the-app-icon). |
 
 ## The browser check
@@ -117,12 +117,22 @@ npm run difficulty
 
 The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. To measure 困难, pass `--level hard`. `npm test` fails if the greedy win rate on 普通 leaves the 0.5% to 6% band. 困难 has no difficulty test on purpose.
 
-## Tuning the level curve
+## Tuning the economy
 
-Delivering an order earns XP ⭐ toward the player's level: one XP for each merge its items took from level 1, so a level-2 item pays 1, level 3 pays 3, and level 4 pays 7. Merging itself pays no XP. `xpToNext` in `src/game/content.ts` sets the XP from each level to the next, 10 × level × (level + 1), and `levelGift` sets what reaching a level pays: ⚡ 10 + 5 × level, which can go past 100, and 20 × level coins. To see how long each level takes, run:
+`src/game/content.ts` holds every number the economy runs on, in one place:
+
+- `cities` lists the cities in order. A city's `levels` is how many player levels it lasts: 东京 runs from level 1 until 10 more are reached, and the next city would start there.
+- `chains` lists each chain's 15 items, each worth its `COIN_VALUES` entry: 1, 3, 8, 20, 50, about 2.3 times more each level. An order pays its items' value and a fifth more, and selling pays half.
+- `generators` gives each generator its city, the chain it makes, and seven levels. Each level has its name and icon, the `odds` of each item level a tap makes (up to level 4 at Lv7), its `upgradePrice`, its `itemCap`, the highest item its chain merges to (5, 7, 9, 11, 13, 14, 15, as in [docs/content-tokyo.md](docs/content-tokyo.md)), and its `unlockAt`, how far through the city she must be to buy it. `unlockLevel` turns that fraction into a player level, so a longer city moves every unlock with it: at 10 levels, Lv2 to Lv7 unlock at player levels 2, 3, 5, 6, 8, and 9.
+- `orderLevels` sizes the four order cards from the chain's cap: a big card wants one of the two levels up to (cap + 5) / 2, a medium card one of the two below, and an easy card anything from level 2 up to there. No card asks above the cap.
+- Delivering an order earns XP ⭐: one for each merge its items took from level 1, so a level-2 item pays 1, level 3 pays 3, and level 4 pays 7. `xpToNext` sets the XP from each level to the next, 10 × level × (level + 1), and `levelGift` sets what reaching a level pays: ⚡ 10 + 5 × level and 20 × level coins.
+
+To see how long 东京 takes, run:
 
 ```sh
-npm run levels
+npm run economy
 ```
 
-The script delivers 100,000 orders the way the cards come and measures the coins, XP, and 体力 an order takes on average. It then assumes 35 coins a minute of order play, the same guess the generator prices use, and prints the total XP, orders, minutes, and 体力 to each level, with the gifts paid so far. To try another pace, pass `--coins-per-min`. `npm test` fails if level 2 takes more than 3 minutes at that pace, level 3 more than 10, or level 10 less than 4 hours or more than 6.
+The script plays the city 200 times from a fresh game with the real draw, XP, gift, unlock, and price rules. Each time she hands over a random card, spends the 体力 its items take at her generators' odds, and buys each generator level as soon as it is unlocked and she has the coins. It prints the generator and item tables, then the median time to each player level and generator level, with the 10th and 90th percentile runs. The pace is a guess in `PACE` in `src/game/pace.ts`: 15 体力 a minute while the full bar of a new game lasts, then 8 a minute (3 regenerate, and a full bar at each session's start, 小游戏 wins, and level gifts add the rest). Pass `--opening` or `--steady` to try another. Spawns that no order uses are not counted, so real play is somewhat slower than the table.
+
+`npm test` fails if level 2 takes more than 3 minutes, level 3 more than 10, the city less than 4.5 hours or more than 6, the first upgrade more than 10 minutes, any run ends the city without every generator level, or the last Lv7 comes before the city's last quarter.
