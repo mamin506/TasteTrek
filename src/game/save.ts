@@ -28,9 +28,9 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 6
+export const VERSION = 7
 
-// The stored shape, version 6. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 7. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
 type SaveFile = {
@@ -70,6 +70,9 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // above its generator's cap, where it waits until the generator unlocks it. The generator
   // levels 1 to 3 stay as they are, and parse draws four new orders.
   5: ({ board, sold, ...save }) => ({ ...save, board: Array.isArray(board) ? board.map(fromV5) : board, sold: fromV5(sold), orders: [] }),
+  // Version 6 had no 美食图鉴. Everything she holds is found, and so is everything she must have
+  // had to make it. Nothing is paid for what she found before the book.
+  6: (save) => ({ ...save, found: foundBefore(save) }),
 }
 
 // The new level of each version-5 item, by chain then old level: 🌾🍚🍙🍣🍱 and 🐟🍥🍜.
@@ -82,6 +85,23 @@ function fromV5(value: unknown): unknown {
   const levels = V5_LEVELS[value.chain]
   const old = value.level
   return { ...value, level: typeof old === 'number' && Number.isInteger(old) && old >= 1 && old <= levels.length ? levels[old - 1] : 0 }
+}
+
+// The keys of each item on a version-6 board or on 出售 and every item below it in its chain,
+// which merging it took, and of every level of each generator up to its own. parse drops any
+// that are not real entries.
+function foundBefore({ board, sold, levels }: Raw): string[] {
+  const items = [...(Array.isArray(board) ? board : []), sold].flatMap((piece) =>
+    isRaw(piece) && piece.kind === 'item' && typeof piece.chain === 'string' ? upTo(piece.chain, piece.level) : [],
+  )
+  const tiers = isRaw(levels) ? Object.entries(levels).flatMap(([id, level]) => upTo(id, level)) : []
+  return [...items, ...tiers]
+}
+
+// `name`-1 up to `name`-`level`, when that top one is a real entry.
+function upTo(name: string, level: unknown): string[] {
+  if (typeof level !== 'number' || !ENTRIES.has(`${name}-${level}` as EntryKey)) return []
+  return Array.from({ length: level }, (_, i) => `${name}-${i + 1}`)
 }
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`

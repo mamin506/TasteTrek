@@ -90,7 +90,7 @@ test('a version 5 save keeps its items as the same dishes at their new levels, i
   // A level-3 basket merges rice to 9 and a level-1 rod fish to 5, so no order asks for more.
   const wants = await page.locator('[data-order] [data-chain]').evaluateAll((els) => els.map((el) => [el.getAttribute('data-chain'), Number(el.getAttribute('data-level'))] as const))
   for (const [chain, level] of wants) expect(level).toBeLessThanOrEqual(chain === 'rice' ? 9 : 5)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tastetrek.save')!).version)).toBe(6)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tastetrek.save')!).version)).toBe(7)
 
   // The two 便当 are above the level-3 basket's cap: they wait for Lv4.
   await dragTo(page, at(page, 0), await centre(at(page, 1)))
