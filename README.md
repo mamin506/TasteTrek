@@ -16,6 +16,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 | `npm test` | Runs the Vitest unit tests in `src/**/*.test.ts`. |
 | `npm run check` | Runs the Playwright checks in `e2e/` on WebKit, as an iPad in portrait and as an iPhone. |
 | `npm run difficulty` | Measures how hard 美食叠叠消 deals are. See [Tuning the 小游戏](#tuning-the-小游戏). |
+| `npm run icons` | Redraws the app icons in `public/` from `public/icon.svg`. See [The app icon](#the-app-icon). |
 
 ## The browser check
 
@@ -49,6 +50,8 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - After a merge and a sale, a reload does not bring back the same board, coins, and 出售 zone.
 - The page shows a 🪙 emoji anywhere (Apple draws it grey) instead of the drawn gold coin: in the header, the order cards, 出售 and its buy-back price, 厨房, and the coins that fly to the counter.
 - `?reset=1`, or a stored save that is corrupt or from a newer version, does not start from the starting board.
+- The page does not link a manifest that names it 味觉环游 and opens it standalone in portrait, or one of its icons or the apple-touch-icon does not load as an image.
+- After a reload the service worker does not control the page, or with the network off a reload does not show the board.
 
 With `?seed=<n>` in the URL, the 小游戏 deals the same game every time and marks each tile with its place in the winning order (`data-order` on the tile; the order cards use `data-order` too, so tile selectors include `[data-tile]`). The checks use this.
 
@@ -61,6 +64,27 @@ BASE_URL=https://your-deploy.vercel.app npm run check
 Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a save surviving a reload, opening the 小游戏, and opening 厨房. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
+
+## Install on iPad
+
+The game is meant to be opened from the Home Screen, where it fills the screen with no Safari bars and opens without a network once it has been opened online.
+
+1. If the Home Screen already has a 味觉环游 icon from before, press and hold it and delete it. An icon added before the game had a manifest opens in Safari.
+2. Open the game's address in Safari.
+3. Tap Share (the square with an arrow pointing up), then 添加到主屏幕. The name shows 味觉环游. Tap 添加.
+4. Open the game from the new icon while online once.
+
+The Home Screen app keeps its own save, separate from Safari's, so it starts with a new game, and progress made in one does not show in the other. Play from the icon only. Safari can clear a site's storage after seven days without a visit, but not the storage of a Home Screen app.
+
+### Offline and updates
+
+`vite-plugin-pwa` builds `dist/sw.js`, a service worker that keeps the whole app in a cache: the page, the script, the styles, and the icons. After one online visit the game opens without a network. `vercel.json` serves `sw.js` and the manifest with `max-age=0`, so the browser always asks for the newest.
+
+A new deploy reaches the installed app by itself. Each time the app opens or comes back on screen, the service worker checks for a new version, and when it finds one, it downloads it and takes over. The open page keeps running the old code until it reloads, which `src/service-worker.ts` decides. It reloads at once if the screen has not been touched since the app came up, and otherwise the next time the app comes back on screen, so never in the middle of a drag. It never reloads while a 小游戏 is open, because a 小游戏 run is not saved. The merge game is saved after every change, so a reload loses nothing.
+
+### The app icon
+
+`public/icon.svg` is the app icon, a smiling bowl of noodles drawn in shapes. It fills the square, because iOS and Android round the corners themselves, and everything drawn stays inside the middle 80% circle, so Android can also crop it to a circle. After changing it, run `npm run icons` to redraw `apple-touch-icon.png` (180×180), `icon-192.png`, and `icon-512.png` in WebKit, and commit them.
 
 ## Saving
 
