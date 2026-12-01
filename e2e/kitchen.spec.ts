@@ -74,7 +74,8 @@ test('upgrading 🧺 spends its price, shows Lv2 竹篮 with its odds and cap on
 
   await button(page, 'riceBasket').tap()
 
-  await expect(coins(page)).toHaveAttribute('data-coins', '37')
+  // The price is spent, and finding 竹篮 for the 美食图鉴 pays 20.
+  await expect(coins(page)).toHaveAttribute('data-coins', '57')
   await expect(card(page, 'riceBasket')).toHaveAttribute('data-gen-level', '2')
   await expect(card(page, 'riceBasket')).toContainText('竹篮')
   await expect(step(page, 'riceBasket', 'now').getByLabel('稻穗 85%')).toBeVisible()
@@ -94,7 +95,7 @@ test('upgrading 🧺 spends its price, shows Lv2 竹篮 with its odds and cap on
 
   await expect(basket).toHaveAttribute('data-gen-level', '2')
   await expect(page.locator('[data-generator="fishingRod"]')).toHaveAttribute('data-gen-level', '1')
-  await expect(page.locator('[data-coins]')).toHaveAttribute('data-coins', '37')
+  await expect(page.locator('[data-coins]')).toHaveAttribute('data-coins', '57')
 })
 
 test('the top level shows 已满级 ✨ and merges to the top of the chain', async ({ page }) => {
@@ -110,7 +111,7 @@ test('the top level shows 已满级 ✨ and merges to the top of the chain', asy
   await expect(button(page, 'fishingRod')).toHaveText(`还差 ${price(7)}`)
 })
 
-test('the header fits the coins, 体力 with its countdown, the title, 小游戏, and 厨房 in one row', async ({ page }) => {
+test('the header fits the coins, 体力 with its countdown, the title, 小游戏, 图鉴, and 厨房 in one row', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
@@ -134,9 +135,9 @@ test('the header fits the coins, 体力 with its countdown, the title, 小游戏
   })
 
   expect(fit.overflowX).toBeLessThanOrEqual(0)
-  expect(fit.row).toHaveLength(4)
+  expect(fit.row).toHaveLength(5)
   expect(fit.row[0].left).toBeGreaterThanOrEqual(0)
-  expect(fit.row[3].right).toBeLessThanOrEqual(fit.width)
+  expect(fit.row[4].right).toBeLessThanOrEqual(fit.width)
   for (let i = 1; i < fit.row.length; i++) {
     expect(fit.row[i].left).toBeGreaterThanOrEqual(fit.row[i - 1].right)
     // One row: each overlaps the height of the coins and 体力.
@@ -149,5 +150,6 @@ test('the header fits the coins, 体力 with its countdown, the title, 小游戏
   for (const stat of fit.stats) expect(stat.right).toBeLessThanOrEqual(fit.row[0].right)
   await expect(page.locator('.masthead [data-energy]')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: '小游戏' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: '图鉴' })).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('button', { name: '厨房' })).toBeInViewport({ ratio: 1 })
 })

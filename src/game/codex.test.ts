@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { codexOf, entriesOf, keyOf, record, type EntryKey } from './codex.ts'
 import { levelRow } from './content.ts'
 import { MAX_ENERGY } from './energy.ts'
-import { boardFrom, cell, discover, drop, generator, item, sell, spawn, startingGame, upgrade, type Game } from './model.ts'
+import { boardFrom, cell, discover, drop, entryState, generator, item, sell, spawn, startingGame, upgrade, type Game } from './model.ts'
 
 const NOW = 1_800_000_000_000
 
@@ -166,6 +166,31 @@ describe('discover', () => {
     const game: Game = { ...startingGame, board: boardFrom([]), coins: 0, levels: { riceBasket: 7, fishingRod: 7 }, found: allBut('fishingRod-7') }
 
     expect(discover(game, NOW).finds.map((find) => find.kind)).toEqual(['entry', 'city'])
+  })
+})
+
+describe('entryState', () => {
+  const tier = (level: 2 | 3) => ({ kind: 'generator', id: 'riceBasket', level }) as const
+
+  test('in a new game: the starting items are found, items up to the level-1 cap of 5 are to find, and the rest are locked', () => {
+    expect([1, 2, 3, 5, 6, 15].map((level) => entryState(startingGame, item('rice', level)))).toEqual(['found', 'found', 'unknown', 'unknown', 'locked', 'locked'])
+  })
+
+  test('a generator level is locked until the player level that unlocks it, then to find, then found once reached', () => {
+    expect(entryState(startingGame, tier(2))).toBe('locked')
+    expect(entryState({ ...startingGame, player: { level: 2, xp: 0 } }, tier(2))).toBe('unknown')
+    expect(entryState({ ...startingGame, found: new Set([...startingGame.found, 'riceBasket-2']) }, tier(2))).toBe('found')
+  })
+
+  test('an upgrade lifts the cap, so more items are to find', () => {
+    const game = { ...startingGame, levels: { riceBasket: 2, fishingRod: 1 } as const }
+
+    expect([7, 8].map((level) => entryState(game, item('rice', level)))).toEqual(['unknown', 'locked'])
+    expect(entryState(game, item('fish', 6))).toBe('locked')
+  })
+
+  test('an item found above the cap, from an old save, shows as found', () => {
+    expect(entryState({ ...startingGame, found: new Set([...startingGame.found, 'rice-10']) }, item('rice', 10))).toBe('found')
   })
 })
 

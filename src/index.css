@@ -41,6 +41,7 @@ body {
 /* The coins and 体力 sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at
    the right. The player level gets a slim row of its own underneath. */
 .masthead {
+  position: relative;
   width: 100%;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1105,6 +1106,354 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .kitchen,
   .odds {
+    animation: none;
+  }
+}
+
+/* 美食图鉴 finds: small cards that hang under the header, over the top of the order cards,
+   and never take a touch. Each slides in, stays, and fades out over the 2.5s it is shown. */
+.discoveries {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 30;
+  width: max-content;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.discovery {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 1.1rem 0.35rem 0.4rem;
+  border-radius: 1.75rem;
+  background: #fffaf2;
+  box-shadow: 0 0 0 2px rgb(255 214 140 / 0.75), 0 6px 20px rgb(150 90 50 / 0.22);
+  white-space: nowrap;
+  animation: discovery 2500ms ease-out both;
+}
+
+@keyframes discovery {
+  0% {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    scale: 0.9;
+  }
+  10% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1.04;
+  }
+  16% {
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -0.4rem;
+  }
+}
+
+.discovery-chain,
+.discovery-city {
+  background: linear-gradient(180deg, #fff6d8, #ffe6a8);
+}
+
+.discovery-icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 30%;
+  background: linear-gradient(170deg, #fff7e0, #ffe3ad);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.discovery-text {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.discovery-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.discovery-reward {
+  color: #b9781a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-energy {
+  margin-left: 0.5em;
+}
+
+/* 美食图鉴: the 厨房's sheet, with a city tab and its progress, and a card per generator. */
+.codex-cities {
+  width: min(34rem, 100%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.codex-city {
+  height: 2.25rem;
+  padding: 0 1.1rem;
+  border: none;
+  border-radius: 1.125rem;
+  background: rgb(255 250 242 / 0.7);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+}
+
+.codex-city[aria-selected='true'] {
+  background: linear-gradient(180deg, #ffe7a6, #ffcf6e);
+  color: #6b4310;
+  font-weight: 700;
+}
+
+.codex-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #8a5a14;
+}
+
+.codex-bar {
+  flex: 1;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: rgb(214 168 128 / 0.3);
+  overflow: hidden;
+}
+
+.codex-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffcf5c, #f0a52c);
+}
+
+.codex-sections {
+  flex: 1;
+  min-height: 0;
+  width: min(34rem, calc(100% + 2rem));
+  margin: 0 -1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.25rem 1rem 1rem;
+}
+
+.codex-section {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 1.5rem;
+  background: #fffaf2;
+  box-shadow: 0 6px 24px rgb(150 90 50 / 0.14);
+}
+
+.codex-section-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* The seven generator levels sit in one row on a soft green, like the generators on the board. */
+.codex-tiers {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.45rem;
+  border-radius: 1rem;
+  background: rgb(214 242 220 / 0.55);
+}
+
+.codex-items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem 0.4rem;
+}
+
+.codex-entry {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+
+.codex-icon {
+  width: 100%;
+  max-width: 4rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #fffdf7 0%, #fde9cf 100%);
+  box-shadow: 0 2px 0 rgb(214 168 128 / 0.45);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.codex-entry.generator .codex-icon {
+  background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+  box-shadow: 0 2px 0 rgb(126 184 140 / 0.6);
+  font-size: 1.6rem;
+}
+
+.codex-entry:not(.found) .codex-icon {
+  background: rgb(240 224 206 / 0.6);
+  box-shadow: none;
+}
+
+/* Not found yet: the icon as a soft grey shape. */
+.silhouette > * {
+  filter: brightness(0);
+  opacity: 0.16;
+}
+
+.codex-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.codex-entry:not(.found) .codex-name {
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.codex-entry.locked .codex-name {
+  font-size: 0.65rem;
+}
+
+.codex-tiers .codex-name {
+  font-size: 0.65rem;
+}
+
+.codex-card {
+  justify-items: center;
+}
+
+.codex-card-icon {
+  width: 7rem;
+  height: 7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 24%;
+  background: linear-gradient(170deg, #fffdf7 0%, #fde9cf 100%);
+  box-shadow: 0 3px 0 rgb(214 168 128 / 0.45), 0 6px 16px rgb(150 90 50 / 0.15);
+  font-size: 4.5rem;
+  line-height: 1;
+  animation: codex-card-in 360ms ease-out;
+}
+
+.codex-card-icon.generator {
+  background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+  box-shadow: 0 3px 0 rgb(126 184 140 / 0.6), 0 6px 16px rgb(70 130 90 / 0.18);
+}
+
+@keyframes codex-card-in {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.08;
+    opacity: 1;
+  }
+}
+
+.level-card .codex-card-level {
+  margin: -0.4rem 0 0;
+  color: #b9781a;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.level-card .codex-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.codex-fact {
+  padding: 0.3rem 0.75rem;
+  border-radius: 1rem;
+  background: rgb(255 238 196 / 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.codex-card .level-up-ok {
+  width: 100%;
+}
+
+@media (max-width: 30rem) {
+  .codex-section {
+    padding: 0.8rem 0.75rem 0.85rem;
+  }
+
+  .codex-tiers {
+    gap: 0.2rem;
+    padding: 0.35rem 0.3rem;
+  }
+
+  .codex-icon {
+    font-size: 1.6rem;
+  }
+
+  .codex-entry.generator .codex-icon {
+    font-size: 1.2rem;
+  }
+
+  .codex-tiers .codex-name {
+    font-size: 0.55rem;
+    letter-spacing: 0;
+  }
+
+  .codex-name {
+    font-size: 0.68rem;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discovery,
+  .codex-card-icon {
     animation: none;
   }
 }

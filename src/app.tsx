@@ -1,9 +1,11 @@
-import { useLayoutEffect, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { BoardView } from './board-view.tsx'
+import { CodexView } from './codex-view.tsx'
 import { CoinCounter } from './coins.tsx'
+import { DiscoveryToasts, type Toast } from './discovery-toast.tsx'
 import { EnergyCounter, EnergyEmpty } from './energy.tsx'
 import { gain } from './game/energy.ts'
-import { startingGame, type Game, type LevelUp } from './game/model.ts'
+import { discover, startingGame, type Game, type LevelUp } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
 import { KitchenView } from './kitchen-view.tsx'
 import { LEVELS, type LevelId } from './minigame/deal.ts'
@@ -22,8 +24,18 @@ export function App() {
   const [minigame, setMinigame] = useState<Minigame>({ step: 'closed' })
   const close = () => setMinigame({ step: 'closed' })
   const [kitchen, setKitchen] = useState(false)
+  const [codex, setCodex] = useState(false)
   const [noEnergy, setNoEnergy] = useState(false)
   const [levelUp, setLevelUp] = useState<LevelUp | null>(null)
+  const [toasts, setToasts] = useState<readonly Toast[]>([])
+  const nextToast = useRef(0)
+  // Every change from the board, the orders, and 厨房 comes through here, so whatever it makes
+  // is found in the 美食图鉴 and paid for in the same render.
+  function change(next: Game) {
+    const { game, finds } = discover(next, Date.now())
+    setGame(game)
+    if (finds.length > 0) setToasts((shown) => [...shown, ...finds.map((find) => ({ id: nextToast.current++, find }))])
+  }
   return (
     <main class="game">
       <header class="masthead">
@@ -35,21 +47,25 @@ export function App() {
           <h1>味觉环游</h1>
           <p class="subtitle">环球美食合成游戏</p>
         </div>
-        {/* On a phone the labels are read aloud but not shown, so the four fit in one row. */}
+        {/* On a phone the labels are read aloud but not shown, so all of it fits in one row. */}
         <div class="masthead-actions">
           <button type="button" class="head-button" onClick={() => setMinigame({ step: 'choosing' })}>
             <span class="head-label">小游戏</span> 🎮
+          </button>
+          <button type="button" class="head-button" data-codex-open="" onClick={() => setCodex(true)}>
+            <span class="head-label">图鉴</span> 📖
           </button>
           <button type="button" class="head-button" data-kitchen-open="" onClick={() => setKitchen(true)}>
             <span class="head-label">厨房</span> 🧑‍🍳
           </button>
         </div>
         <LevelBadge player={game.player} />
+        <DiscoveryToasts toasts={toasts} onDone={(id) => setToasts((shown) => shown.filter((toast) => toast.id !== id))} />
       </header>
       <div class="play-area">
         <div class="table">
-          <OrderBar game={game} onChange={setGame} onLevelUp={setLevelUp} />
-          <BoardView game={game} onChange={setGame} onNoEnergy={() => setNoEnergy(true)} />
+          <OrderBar game={game} onChange={change} onLevelUp={setLevelUp} />
+          <BoardView game={game} onChange={change} onNoEnergy={() => setNoEnergy(true)} />
         </div>
       </div>
       {minigame.step === 'choosing' && (
@@ -80,7 +96,8 @@ export function App() {
         />
       )}
       {levelUp && <LevelUpCard levelUp={levelUp} onClose={() => setLevelUp(null)} />}
-      {kitchen && <KitchenView game={game} onChange={setGame} onClose={() => setKitchen(false)} />}
+      {kitchen && <KitchenView game={game} onChange={change} onClose={() => setKitchen(false)} />}
+      {codex && <CodexView game={game} onClose={() => setCodex(false)} />}
       {minigame.step === 'playing' && (
         <MinigameView
           level={minigame.level}

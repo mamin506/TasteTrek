@@ -42,7 +42,11 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Dragging an item onto an identical one at its generator's cap merges them, or does not leave both in place with the hint 🔒 升级<generator>到 Lv N 解锁.
 - A version 5 save does not load with each item as the same dish at its new level (an old 🍱 as 便当, level 10, even above the cap), its coins, generator levels, and player level kept, and four new orders within the caps.
 - Any item of either chain, or any generator level, does not show its drawn icon from `public/art/`, or an icon that fails to load does not show its emoji instead.
-- The coins, 体力 with its countdown, the title, 小游戏, and 厨房 do not fit in one header row.
+- The coins, 体力 with its countdown, the title, 小游戏, 图鉴, and 厨房 do not fit in one header row.
+- Tapping 图鉴 📖 on a fresh game does not open 美食图鉴 with the 东京 tab at 6/44 and its 44 entries: the starting items and each generator's Lv1 found with their icons and names, items up to the cap as grey ??? silhouettes, and items above the cap and generator levels not yet unlocked as 🔒. The book overflows the screen across, or the page scrolls instead of the book.
+- Merging the first 米饭 does not show a 新发现！米饭 toast with +18 above the board, raise the coins by 18, and let a drag or a card tap through while it shows, or the toast stays past about 2.5 seconds. Upgrading in 厨房 does not find the new generator level and pay for it.
+- The 图鉴 does not show a find after a reload, or a tap on a found entry does not open its card with its icon, level, value, and generator, or a tap on one not found opens anything.
+- A version 6 save does not load with every item on its board, every item below those, and its generator levels found, and with nothing paid for them.
 - A fresh game does not show Lv1 with ⭐0/20, or the level row does not fit between the header row and the order cards, even at level 23.
 - An order card does not show its XP ⭐ next to its coins, or delivering it does not raise the XP by that much.
 - An order that finishes a level does not open 升级啦！ with the new level and its gifts (⚡+20 and 40 coins for Lv2), pay them into the 体力 and coins, and keep the new level after a reload.
@@ -68,7 +72,7 @@ To check a live deploy, set `BASE_URL`. The check then skips the local build and
 BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
-Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a fresh game at Lv1, a save surviving a reload, opening the 小游戏, and opening 厨房. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
+Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a fresh game at Lv1, a save surviving a reload, opening the 小游戏, opening 厨房, and opening the 图鉴. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
 

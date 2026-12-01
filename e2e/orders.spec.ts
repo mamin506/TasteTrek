@@ -74,13 +74,16 @@ test('merging up a 🍚 makes its order ready, and delivering it pays the reward
   await expect(cooked).toHaveAttribute('data-level', '3')
   await expect(card(page, 1)).toHaveAttribute('data-ready', 'true')
   await expect(card(page, 1)).toContainText('✓')
+  // The first 米饭 is a new 美食图鉴 find, which pays 18 before the order.
+  await expect(coins(page)).toHaveAttribute('data-coins', '18')
   const reward = Number(await card(page, 1).getAttribute('data-reward'))
   const before = await wants(page)
 
+  // The find's toast may still hang over the cards; the tap goes through it.
   await card(page, 1).tap()
 
-  await expect(coins(page)).toHaveAttribute('data-coins', String(reward))
-  await expect(coins(page)).toContainText(String(reward))
+  await expect(coins(page)).toHaveAttribute('data-coins', String(18 + reward))
+  await expect(coins(page)).toContainText(String(18 + reward))
   await expect(cooked).not.toHaveAttribute('data-chain')
   await expect(page.locator(board)).toHaveCount(3)
   await expect(page.locator('[data-order]')).toHaveCount(4)

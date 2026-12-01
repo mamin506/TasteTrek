@@ -19,7 +19,7 @@ import {
   type Look,
   type OrderSize,
 } from './content.ts'
-import { keyOf, record, totalOf, type EntryKey, type Find } from './codex.ts'
+import { keyOf, record, totalOf, type Entry, type EntryKey, type Find } from './codex.ts'
 import { fullEnergy, gain, spend, type Energy } from './energy.ts'
 
 export const COLS = 7
@@ -349,6 +349,16 @@ export function discover(game: Game, now: number): { game: Game; finds: readonly
   if (finds.length === 0) return { game, finds }
   const { coins, energy } = totalOf(finds)
   return { finds, game: { ...game, found, coins: game.coins + coins, energy: energy > 0 ? gain(game.energy, energy, now) : game.energy } }
+}
+
+// How the 美食图鉴 shows an entry: found, still to find, or out of reach for now. An item is out
+// of reach above its chain's cap, and a generator level before the player level that unlocks it.
+export type EntryState = 'found' | 'unknown' | 'locked'
+
+export function entryState(game: Game, entry: Entry): EntryState {
+  if (game.found.has(keyOf(entry))) return 'found'
+  const locked = entry.kind === 'item' ? entry.level > capOf(entry.chain, game.levels) : game.player.level < unlockLevel(entry.id, entry.level)
+  return locked ? 'locked' : 'unknown'
 }
 
 function steps(a: Cell, b: Cell): number {
