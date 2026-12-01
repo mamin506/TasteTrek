@@ -86,6 +86,13 @@ Use these colours. Add a colour only for a new food, and then add it here.
 | Cucumber flesh | `#d9f2c8` |
 | Sudachi | `#b8e06a`, flesh `#e6f5b0` |
 | Rice paddle | `#f6d6a8` |
+| Bread crust | `#eba55a`, deep bake `#d28a3e`; scores and crumb use tempura crumbs `#ffe7a8` |
+| Dough | `#ffe9c4` |
+| Chocolate | `#7a4a32`, shine `#a26a4c` |
+| Macaron | pink is sakura `#ff9fb5`, lemon is gold shine `#ffe08a`, pistachio `#c5e8a8`, lavender `#cdb8f0` |
+| Linen sack | `#f3e4c8`, seam `#e2cda6` |
+| Stone | `#d8cfc2`, joint `#bcb1a2`, top `#ece6dc` |
+| Brick | `#e0855f`, joint `#c96a48`; mortar and oven glow reuse rice paddle and egg yolk |
 
 The game UI uses `#5a3a28` for ink and `#f27a5e` for the bowl in `public/icon.svg`, so icons and UI share a palette.
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 歌剧院蛋糕 Lv11: a slice of opera cake, chocolate glaze with gold leaf on top and coffee layers below, on a gold-rimmed plate; laughing -->
+  <ellipse cx="50" cy="84" rx="45" ry="9" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="84" rx="38" ry="6" fill="none" stroke="#f5c04a" stroke-width="3" />
+  <path d="M14 38 L26 24 H74 L86 38 Z" fill="#7a4a32" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="14" y="38" width="72" height="44" rx="5" fill="#e8c49a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="15.5" y="39.5" width="69" height="6" fill="#7a4a32" />
+  <g fill="none" stroke-linecap="round" stroke-width="3"><path d="M17 70 H83" stroke="#c98a5a" /><path d="M17 75 H83" stroke="#7a4a32" /></g>
+  <path d="M30 30 L46 28" stroke="#a26a4c" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M52 30 L60 27 L66 30 L60 33 Z" fill="#f5c04a" stroke="#a0684c" stroke-width="1.8" stroke-linejoin="round" />
+  <circle cx="72" cy="30" r="2.4" fill="#ffe08a" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="53" rx="4.4" ry="5.2" /><ellipse cx="59" cy="53" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="51.2" r="1.7" /><circle cx="60.4" cy="51.2" r="1.7" /></g>
+  <path d="M44 59 H56 Q55.5 67.5 50 67.5 Q44.5 67.5 44 59 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="65.2" rx="3.2" ry="1.8" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="59.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="59.5" rx="5.5" ry="3.5" /></g>
+  <path d="M87 4 Q88.5 10.5 95 12 Q88.5 13.5 87 20 Q85.5 13.5 79 12 Q85.5 10.5 87 4 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

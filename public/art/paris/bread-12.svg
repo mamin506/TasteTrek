@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 圣奥诺雷挞 Lv12: a Saint-Honoré, a crown of caramel cream puffs round a swirl of cream with a cherry, on a gold cake stand; laughing -->
+  <path d="M40 82 H60 L64 90 Q64 92 62 92 H38 Q36 92 36 90 Z" fill="#f5c04a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="82" rx="44" ry="7" fill="#f5c04a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M50 14 C40 14 33 22 35 29 C26 31 24 42 30 46 H70 C76 42 74 31 65 29 C67 22 60 14 50 14 Z" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M40 27 Q50 31 60 27 M34 38 Q50 42 66 38" fill="none" stroke="#efe2cf" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="50" cy="12" r="5" fill="#e8475f" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <g fill="#eba55a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round"><circle cx="16" cy="47" r="7.5" /><circle cx="29" cy="47" r="7.5" /><circle cx="42" cy="47" r="7.5" /><circle cx="58" cy="47" r="7.5" /><circle cx="71" cy="47" r="7.5" /><circle cx="84" cy="47" r="7.5" /></g>
+  <g fill="#e89a58"><path d="M10 45.5 Q16 38 22 45.5 Z" /><path d="M23 45.5 Q29 38 35 45.5 Z" /><path d="M36 45.5 Q42 38 48 45.5 Z" /><path d="M52 45.5 Q58 38 64 45.5 Z" /><path d="M65 45.5 Q71 38 77 45.5 Z" /><path d="M78 45.5 Q84 38 90 45.5 Z" /></g>
+  <rect x="10" y="50" width="80" height="30" rx="10" fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M14 56 H86" stroke="#ffe7a8" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M16 62 Q16 70 20 74" fill="none" stroke="#fff4cc" stroke-width="3" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="64" rx="4.4" ry="5.2" /><ellipse cx="59" cy="64" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="62.2" r="1.7" /><circle cx="60.4" cy="62.2" r="1.7" /></g>
+  <path d="M44 70 H56 Q55.5 78.5 50 78.5 Q44.5 78.5 44 70 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="76.2" rx="3.2" ry="1.8" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="70.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="70.5" rx="5.5" ry="3.5" /></g>
+  <path d="M88 6 Q89.5 12.5 96 14 Q89.5 15.5 88 22 Q86.5 15.5 80 14 Q86.5 12.5 88 6 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

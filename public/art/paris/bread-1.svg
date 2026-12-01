@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 麦穗 Lv1: a plump ear of wheat with long awns on its stem, and a leaf; content face -->
+  <path d="M47 93 C30 95 16 88 13 72 C27 74 38 80 46 88 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M49 94 C47 86 46 82 47 76" fill="none" stroke="#a0684c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M49 94 C47 86 46 82 47 76" fill="none" stroke="#79b862" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <g transform="translate(52 50) rotate(8) scale(0.9)">
+  <path d="M0 -36 V-47 M-9 -29 L-16 -44 M9 -29 L16 -44 M-17 -14 L-29 -27 M17 -14 L29 -27" fill="none" stroke="#a0684c" stroke-width="2.4" stroke-linecap="round" />
+  <g fill="#a0684c" stroke="#a0684c" stroke-width="6"><path d="M0 -36.5a7.5 6 90 1 0 0 15a7.5 6 90 1 0 0 -15M-15.9 -28a8.5 6.2 55 1 0 9.8 13.9a8.5 6.2 55 1 0 -9.8 -13.9M15.9 -28a8.5 6.2 125 1 0 -9.8 13.9a8.5 6.2 125 1 0 9.8 -13.9M-20.1 -16.8a9.5 6.5 68 1 0 7.1 17.6a9.5 6.5 68 1 0 -7.1 -17.6M20.1 -16.8a9.5 6.5 112 1 0 -7.1 17.6a9.5 6.5 112 1 0 7.1 -17.6M-19.4 -3a9.5 6.5 72 1 0 5.9 18.1a9.5 6.5 72 1 0 -5.9 -18.1M19.4 -3a9.5 6.5 108 1 0 -5.9 18.1a9.5 6.5 108 1 0 5.9 -18.1M-17 11a8.5 6 62 1 0 8 15a8.5 6 62 1 0 -8 -15M17 11a8.5 6 118 1 0 -8 15a8.5 6 118 1 0 8 -15M-10.5 21.3a7 5 55 1 0 8 11.5a7 5 55 1 0 -8 -11.5M10.5 21.3a7 5 125 1 0 -8 11.5a7 5 125 1 0 8 -11.5" /></g>
+  <g fill="#f5bd4a"><path d="M0 -36.5a7.5 6 90 1 0 0 15a7.5 6 90 1 0 0 -15M-15.9 -28a8.5 6.2 55 1 0 9.8 13.9a8.5 6.2 55 1 0 -9.8 -13.9M15.9 -28a8.5 6.2 125 1 0 -9.8 13.9a8.5 6.2 125 1 0 9.8 -13.9M-20.1 -16.8a9.5 6.5 68 1 0 7.1 17.6a9.5 6.5 68 1 0 -7.1 -17.6M20.1 -16.8a9.5 6.5 112 1 0 -7.1 17.6a9.5 6.5 112 1 0 7.1 -17.6M-19.4 -3a9.5 6.5 72 1 0 5.9 18.1a9.5 6.5 72 1 0 -5.9 -18.1M19.4 -3a9.5 6.5 108 1 0 -5.9 18.1a9.5 6.5 108 1 0 5.9 -18.1M-17 11a8.5 6 62 1 0 8 15a8.5 6 62 1 0 -8 -15M17 11a8.5 6 118 1 0 -8 15a8.5 6 118 1 0 8 -15M-10.5 21.3a7 5 55 1 0 8 11.5a7 5 55 1 0 -8 -11.5M10.5 21.3a7 5 125 1 0 -8 11.5a7 5 125 1 0 8 -11.5" /></g>
+  <path d="M0 -26 C13 -26 19 -14 18 -1 C17 12 10 22 0 29 C-10 22 -17 12 -18 -1 C-19 -14 -13 -26 0 -26 Z" fill="#ffd668" />
+  <ellipse cx="-9" cy="-14" rx="3" ry="5" fill="#fff4cc" transform="rotate(30 -9 -14)" />
+  <g fill="#5a3a28"><ellipse cx="-8" cy="0" rx="4.4" ry="5.2" /><ellipse cx="8" cy="0" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="-6.6" cy="-1.8" r="1.7" /><circle cx="9.4" cy="-1.8" r="1.7" /></g>
+  <path d="M-4 6.5 Q0 10.5 4 6.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ff9e8a" opacity="0.8"><ellipse cx="-13.5" cy="6.5" rx="4.4" ry="3" /><ellipse cx="13.5" cy="6.5" rx="4.4" ry="3" /></g>
+</g>
+</svg>

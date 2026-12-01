@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 面包篮 Gen Lv2: a wicker bread basket with a handle, lined with a red checked cloth, an ear of wheat peeking out; calm face -->
+  <path d="M24 50 C24 20 76 20 76 50" fill="none" stroke="#a0684c" stroke-width="9.5" stroke-linecap="round" />
+  <path d="M24 50 C24 20 76 20 76 50" fill="none" stroke="#e3b867" stroke-width="4" stroke-linecap="round" />
+  <g transform="translate(42 34) rotate(-16) scale(0.9)"><path d="M0 12 V28" fill="none" stroke="#a0684c" stroke-width="6.5" stroke-linecap="round" /><path d="M0 12 V28" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" /><path d="M-5 -12 L-9 -24 M5 -12 L9 -24 M0 -19 V-28" fill="none" stroke="#a0684c" stroke-width="1.8" stroke-linecap="round" /><g fill="#a0684c" stroke="#a0684c" stroke-width="5"><path d="M-7.7 -12.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 -12.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-8.2 -4.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M8.2 -4.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-7.7 3.3a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 3.3a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M0 -20.4a5.4 3.6 90 1 0 0 10.8a5.4 3.6 90 1 0 0 -10.8" /></g><g fill="#f5bd4a"><path d="M-7.7 -12.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 -12.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-8.2 -4.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M8.2 -4.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-7.7 3.3a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 3.3a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M0 -20.4a5.4 3.6 90 1 0 0 10.8a5.4 3.6 90 1 0 0 -10.8" /></g><path d="M0 -14 V12" stroke="#ffd668" stroke-width="2" stroke-linecap="round" /></g>
+  <path d="M14 54 H86 C86 76 72 91 50 91 C28 91 14 76 14 54 Z" fill="#f0cf86" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="none" stroke="#d9ad5c" stroke-width="2.5" stroke-linecap="round">
+    <path d="M22 78 Q50 84 78 78" /><path d="M32 86 Q50 90 68 86" />
+  </g>
+  <path d="M10 46 H90 V54 Q86 60 82 54 Q78 60 74 54 Q70 60 66 54 Q62 60 58 54 Q54 60 50 54 Q46 60 42 54 Q38 60 34 54 Q30 60 26 54 Q22 60 18 54 Q14 60 10 54 Z" fill="#fffaf0" />
+  <g fill="#f27a5e" opacity="0.5"><rect x="12" y="46" width="4" height="12" /><rect x="20" y="46" width="4" height="12" /><rect x="28" y="46" width="4" height="12" /><rect x="36" y="46" width="4" height="12" /><rect x="44" y="46" width="4" height="12" /><rect x="52" y="46" width="4" height="12" /><rect x="60" y="46" width="4" height="12" /><rect x="68" y="46" width="4" height="12" /><rect x="76" y="46" width="4" height="12" /><rect x="84" y="46" width="4" height="12" /><rect x="10" y="49" width="80" height="3.5" /></g>
+  <path d="M10 46 H90 V54 Q86 60 82 54 Q78 60 74 54 Q70 60 66 54 Q62 60 58 54 Q54 60 50 54 Q46 60 42 54 Q38 60 34 54 Q30 60 26 54 Q22 60 18 54 Q14 60 10 54 Z" fill="none" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="70" rx="4.4" ry="5.2" /><ellipse cx="59" cy="70" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="68.2" r="1.7" /><circle cx="60.4" cy="68.2" r="1.7" /></g>
+  <path d="M46 76.5 Q50 80.5 54 76.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="76.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="76.5" rx="5.5" ry="3.5" /></g>
+</svg>

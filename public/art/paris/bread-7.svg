@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 巧克力可颂 Lv7: a croissant with a glossy chocolate glaze over its top, steaming on a blue plate; open smile -->
+  <path d="M38 22 Q32 18 38 14 Q44 10 39 6" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M38 22 Q32 18 38 14 Q44 10 39 6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <path d="M62 20 Q56 16 62 12 Q68 8 63 4" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M62 20 Q56 16 62 12 Q68 8 63 4" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <ellipse cx="50" cy="80" rx="44" ry="11" fill="#5b8fc4" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="78" rx="44" ry="11" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="77" rx="34" ry="6.5" fill="#fffaf0" />
+  <g fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="14" cy="64" rx="8" ry="12" transform="rotate(35 14 64)" />
+    <ellipse cx="86" cy="64" rx="8" ry="12" transform="rotate(-35 86 64)" />
+    <ellipse cx="28" cy="56" rx="13" ry="18" transform="rotate(28 28 56)" />
+    <ellipse cx="72" cy="56" rx="13" ry="18" transform="rotate(-28 72 56)" />
+  </g>
+  <path d="M18 48 C20 40 30 36 38 40 L36 50 C32 47 30 52 26 50 C23 54 20 50 18 48 Z M82 48 C80 40 70 36 62 40 L64 50 C68 47 70 52 74 50 C77 54 80 50 82 48 Z" fill="#7a4a32" />
+  <path d="M50 28 C64 28 73 40 73 54 C73 68 63 76 50 76 C37 76 27 68 27 54 C27 40 36 28 50 28 Z" fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M28 46 C30 34 40 28 50 28 C60 28 70 34 72 46 C68 50 66 44 62 47 C59 51 56 45 52 47 C48 50 45 45 41 47 C37 50 34 44 30 48 Z" fill="#7a4a32" />
+  <path d="M36 38 Q40 33 46 32" fill="none" stroke="#a26a4c" stroke-width="3" stroke-linecap="round" />
+  <path d="M52 34 L55 33 M60 38 L63 39 M44 41 L46 43 M25 44 L28 43 M72 44 L75 45" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="56" rx="4.4" ry="5.2" /><ellipse cx="59" cy="56" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="54.2" r="1.7" /><circle cx="60.4" cy="54.2" r="1.7" /></g>
+  <path d="M44.5 62 H55.5 Q55 69.5 50 69.5 Q45 69.5 44.5 62 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="67.3" rx="3" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="35.5" cy="62.5" rx="4.4" ry="3" /><ellipse cx="64.5" cy="62.5" rx="4.4" ry="3" /></g>
+</svg>

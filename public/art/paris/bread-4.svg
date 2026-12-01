@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 小圆面包 Lv4: a glossy golden bread roll with a cross score, on a round wooden board; open smile -->
+  <g transform="translate(0 -7)">
+  <ellipse cx="50" cy="84" rx="42" ry="9" fill="#c98a4a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="80" rx="42" ry="9" fill="#e0a66a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M14 70 C12 42 30 24 50 24 C70 24 88 42 86 70 C86 80 74 82 50 82 C26 82 14 80 14 70 Z" fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M36 32 Q50 40 64 32 M50 25 V39" fill="none" stroke="#ffe7a8" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M22 50 Q24 40 31 34" fill="none" stroke="#fff4cc" stroke-width="4" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="56" rx="4.4" ry="5.2" /><ellipse cx="59" cy="56" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="54.2" r="1.7" /><circle cx="60.4" cy="54.2" r="1.7" /></g>
+  <path d="M44.5 62 H55.5 Q55 69.5 50 69.5 Q45 69.5 44.5 62 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="67.3" rx="3" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="62.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="62.5" rx="5.5" ry="3.5" /></g>
+  </g>
+</svg>

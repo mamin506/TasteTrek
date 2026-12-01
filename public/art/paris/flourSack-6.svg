@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 电烤箱 Gen Lv6: a cute retro blue electric oven with copper knobs, a little green display and a glowing window, an ear of wheat on top; calm face -->
+  <g transform="translate(75 29) rotate(20) scale(0.8)"><path d="M0 12 V28" fill="none" stroke="#a0684c" stroke-width="6.5" stroke-linecap="round" /><path d="M0 12 V28" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" /><path d="M-5 -12 L-9 -24 M5 -12 L9 -24 M0 -19 V-28" fill="none" stroke="#a0684c" stroke-width="1.8" stroke-linecap="round" /><g fill="#a0684c" stroke="#a0684c" stroke-width="5"><path d="M-7.7 -12.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 -12.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-8.2 -4.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M8.2 -4.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-7.7 3.3a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 3.3a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M0 -20.4a5.4 3.6 90 1 0 0 10.8a5.4 3.6 90 1 0 0 -10.8" /></g><g fill="#f5bd4a"><path d="M-7.7 -12.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 -12.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-8.2 -4.7a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M8.2 -4.7a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M-7.7 3.3a5.4 3.6 60 1 0 5.4 9.4a5.4 3.6 60 1 0 -5.4 -9.4M7.7 3.3a5.4 3.6 120 1 0 -5.4 9.4a5.4 3.6 120 1 0 5.4 -9.4M0 -20.4a5.4 3.6 90 1 0 0 10.8a5.4 3.6 90 1 0 0 -10.8" /></g><path d="M0 -14 V12" stroke="#ffd668" stroke-width="2" stroke-linecap="round" /></g>
+  <rect x="22" y="86" width="12" height="6" rx="3" fill="#5b8fc4" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="66" y="86" width="12" height="6" rx="3" fill="#5b8fc4" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="10" y="28" width="80" height="60" rx="14" fill="#c9d8ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M16 40 Q16 32 24 31" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+  <g fill="#e8915a" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round"><circle cx="24" cy="38" r="4" /><circle cx="36" cy="38" r="4" /></g>
+  <rect x="48" y="33" width="24" height="10" rx="3" fill="#3c5a62" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <g fill="#8ff0c0"><rect x="52" y="36" width="4" height="4" rx="1" /><rect x="58" y="36" width="4" height="4" rx="1" /><rect x="64" y="36" width="5" height="4" rx="1" /></g>
+  <rect x="18" y="48" width="64" height="34" rx="9" fill="#7fb0d8" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="23" y="53" width="54" height="25" rx="6" fill="#fff0b3" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="61" rx="4.4" ry="5.2" /><ellipse cx="59" cy="61" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="59.2" r="1.7" /><circle cx="60.4" cy="59.2" r="1.7" /></g>
+  <path d="M46 67.5 Q50 71.5 54 67.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="67.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="67.5" rx="5.5" ry="3.5" /></g>
+</svg>

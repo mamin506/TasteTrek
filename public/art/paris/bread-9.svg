@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 闪电泡芙 Lv9: a long chocolate éclair with a white drizzle in front of a pink one, on a long blue plate with a strawberry; open smile -->
+  <rect x="4" y="74" width="92" height="12" rx="6" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g transform="rotate(-10 50 40)">
+    <rect x="14" y="28" width="74" height="22" rx="11" fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+    <path d="M16 36 C16 30 20 28 26 28 H76 C82 28 86 30 86 36 C80 39 74 35 68 38 C62 35 56 39 50 36 C44 39 38 35 32 38 C26 35 20 39 16 36 Z" fill="#ff9fb5" />
+  </g>
+  <g transform="rotate(-6 50 60)">
+    <rect x="6" y="42" width="88" height="34" rx="17" fill="#eba55a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+    <path d="M8 54 C8 46 14 42 24 42 H76 C86 42 92 46 92 54 C86 57 80 52 74 56 C68 52 62 57 56 54 C50 57 44 52 38 56 C32 52 26 57 20 54 C16 56 12 55 8 54 Z" fill="#7a4a32" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M16 47 Q24 45 30 48 Q36 45 42 47 M58 47 Q64 45 70 48 Q76 45 84 47" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+    <g fill="#5a3a28"><ellipse cx="41" cy="62" rx="4.4" ry="5.2" /><ellipse cx="59" cy="62" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="60.2" r="1.7" /><circle cx="60.4" cy="60.2" r="1.7" /></g>
+  <path d="M44.5 68 H55.5 Q55 75.5 50 75.5 Q45 75.5 44.5 68 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="73.3" rx="3" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="35.5" cy="68.5" rx="4.4" ry="3" /><ellipse cx="64.5" cy="68.5" rx="4.4" ry="3" /></g>
+  </g>
+  <path d="M84 72 C80 70 77 74 78 79 C80 85 84 87 86 87 C88 87 92 85 94 79 C95 74 92 70 88 72 Z" fill="#f0606a" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M82 72 Q86 68 90 72" fill="none" stroke="#79b862" stroke-width="3" stroke-linecap="round" />
+  <g fill="#ffe08a"><circle cx="83" cy="78" r="0.9" /><circle cx="88" cy="77" r="0.9" /><circle cx="86" cy="82" r="0.9" /></g>
+</svg>
