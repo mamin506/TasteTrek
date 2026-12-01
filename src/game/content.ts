@@ -277,16 +277,17 @@ export const ORDER_SLOTS = ['easy', 'medium', 'medium', 'big'] as const
 export type OrderSize = (typeof ORDER_SLOTS)[number]
 
 // The item levels an order of `size` asks for, for a chain whose cap is `cap`: a big order the
-// two levels up to `top`, a medium one the two below those, and an easy one from level 2 up to
-// medium. `top` climbs one level for every two the cap does, so at the 东京 caps 5, 7, 9, 11,
-// 13, 14, 15 a big order wants up to level 5, 6, 7, 8, 9, 10, 10: the orders grow with the
-// generators without asking for a day of taps. Never level 1, which is a single tap, and never above the cap.
+// two levels up to `top`, a medium one the two below those, and an easy one the three levels
+// below medium. `top` climbs one level for every two the cap does, so at the caps 5, 7, 9, 11,
+// 13, 14, 15 a big order wants up to level 5, 6, 7, 8, 9, 10, 10 and an easy one from level 2,
+// 2, 2, 2, 3, 4, 4: the orders grow with the generators without asking for a day of taps, and the
+// smallest asks thin out as she goes. Never level 1, which is a single tap, and never above the cap.
 export function orderLevels(size: OrderSize, cap: number): { readonly from: number; readonly to: number } {
   const top = Math.min(cap, Math.round((cap + 5) / 2))
   const easyTop = Math.max(2, top - 4)
   if (size === 'big') return { from: Math.max(easyTop + 2, top - 1), to: top }
   if (size === 'medium') return { from: easyTop + 1, to: Math.max(easyTop + 1, top - 2) }
-  return { from: 2, to: easyTop }
+  return { from: Math.max(2, easyTop - 2), to: easyTop }
 }
 
 // The chance an easy or medium order asks for two items instead of one. A big order asks for one.

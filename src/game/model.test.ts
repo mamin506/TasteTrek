@@ -1073,6 +1073,18 @@ describe('drawOrder', () => {
     expect([5, 7, 9, 11, 13, 14, 15].map((cap) => orderLevels('big', cap).to)).toEqual([5, 6, 7, 8, 9, 10, 10])
   })
 
+  test('an easy order asks for at most three levels, starting higher as the cap rises and never below level 2', () => {
+    const caps = [5, 7, 9, 11, 13, 14, 15]
+    const easy = caps.map((cap) => orderLevels('easy', cap))
+
+    expect(easy.map(({ from, to }) => [from, to])).toEqual([[2, 2], [2, 2], [2, 3], [2, 4], [3, 5], [4, 6], [4, 6]])
+    for (const [i, { from, to }] of easy.entries()) {
+      expect(from).toBeGreaterThanOrEqual(2)
+      expect(to - from).toBeLessThanOrEqual(2)
+      if (i > 0) expect(from).toBeGreaterThanOrEqual(easy[i - 1].from)
+    }
+  })
+
   test('a big order asks for one item, and easy and medium ones for two about 30% of the time', () => {
     expect(orders(9, 1000, 'big', top).every((order) => order.wants.length === 1)).toBe(true)
     for (const size of ['easy', 'medium'] as const) {
