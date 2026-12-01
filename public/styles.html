@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fff4e4" />
-    <title>选一个画风</title>
+    <title>选Q版</title>
     <style>
       :root {
         --ink: #5a3a28;
@@ -67,10 +67,11 @@
       h2 .letter {
         display: inline-grid;
         place-items: center;
-        width: 1.75rem;
+        min-width: 1.75rem;
         height: 1.75rem;
+        padding: 0 0.3rem;
         margin-right: 0.4rem;
-        border-radius: 50%;
+        border-radius: 0.875rem;
         background: #f27a5e;
         color: #fffaf2;
         font-size: 1rem;
@@ -173,15 +174,15 @@
   </head>
   <body>
     <main>
-      <h1>选一个画风</h1>
-      <p class="lead">同一条米饭链，画成三种样子。<br />哪种最可爱、在小格子里也看得清，就选哪种。</p>
+      <h1>选Q版</h1>
+      <p class="lead">你选的可爱脸，再画两种更Q的样子。<br />哪种最可爱、在小格子里也看得清，就选哪种。</p>
       <div id="styles"></div>
     </main>
     <script>
       const styles = [
-        { key: 'a', letter: 'A', name: '可爱脸', about: '圆圆胖胖，每样东西都有小脸蛋：豆豆眼、小嘴巴、红脸颊。' },
-        { key: 'b', letter: 'B', name: '柔和扁平', about: '没有脸，柔和的渐变和顶部高光，像金币一样干净安静。' },
-        { key: 'c', letter: 'C', name: '贴纸', about: '粗粗的白边、鲜亮的颜色、微微歪一点，像手账贴纸。' },
+        { key: 'a', letter: 'A', name: '原来的可爱脸', about: '你上次选的那套，放在这里对照。' },
+        { key: 'q1', letter: 'Q1', name: '圆一点', about: '更圆更胖，眼睛更大还会发亮，脸蛋更红，加了软软的棕色描边。越高级越开心。' },
+        { key: 'q2', letter: 'Q2', name: '超Q版', about: '矮矮胖胖的小团子，大眼睛亮晶晶，有小手小脚和小嫩芽。越高级笑得越开心。' },
       ]
       const items = [
         ['rice-1', '稻穗'],
@@ -206,7 +207,7 @@
       document.getElementById('styles').innerHTML = styles
         .map(
           (s) =>
-            `<section><h2><span class="letter">${s.letter}</span>${s.name}</h2><p class="about">${s.about}</p>` +
+            `<section data-style="${s.key}"><h2><span class="letter">${s.letter}</span>${s.name}</h2><p class="about">${s.about}</p>` +
             `<p class="size">棋盘大小（iPad）</p>${row(s.key, 'big', true)}` +
             `<p class="size">小格子（手机）</p>${row(s.key, 'small', false)}</section>`,
         )

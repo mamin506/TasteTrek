@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 寿司 Q1: a chubby salmon nigiri on a little wooden stand; the rice wears a wide open smile -->
+  <g stroke="#a0684c" stroke-width="3" stroke-linejoin="round">
+    <rect x="19" y="83" width="11" height="8" rx="2.5" fill="#c98a4a" />
+    <rect x="70" y="83" width="11" height="8" rx="2.5" fill="#c98a4a" />
+    <rect x="8" y="73" width="84" height="13" rx="6.5" fill="#e0a66a" />
+  </g>
+  <rect x="13" y="76" width="74" height="3.5" rx="1.75" fill="#efc28c" />
+  <rect x="17" y="38" width="66" height="42" rx="20" fill="#fffdf8" stroke="#a0684c" stroke-width="3" />
+  <path d="M10 45 C7 29 30 20 50 20 C72 20 93 27 90 43 C89 53 79 55 69 51 C57 46 43 46 31 51 C22 55 11 54 10 45 Z" fill="#ff9566" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="none" stroke="#ffd9c4" stroke-width="4" stroke-linecap="round">
+    <path d="M27 30 Q33 38 29 47" />
+    <path d="M44 25 Q50 35 46 45" />
+    <path d="M61 25 Q67 35 63 45" />
+    <path d="M76 29 Q82 37 79 46" />
+  </g>
+  <ellipse cx="22" cy="34" rx="3" ry="2" fill="#ffffff" opacity="0.8" transform="rotate(-30 22 34)" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="60" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="60" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="58.2" r="1.7" />
+    <circle cx="61.4" cy="58.2" r="1.7" />
+  </g>
+  <path d="M44.5 66 H55.5 Q55 73.5 50 73.5 Q45 73.5 44.5 66 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="71.4" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="67" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="67" rx="5.5" ry="3.5" />
+  </g>
+</svg>

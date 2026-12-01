@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 饭团 Q2: a squat rice ball in a nori wrap, with arms, feet, a plum on top and a leaf sprout; open smile -->
+  <g fill="#fffdf8" stroke="#a0684c" stroke-width="4">
+    <ellipse cx="38" cy="87" rx="7" ry="5" />
+    <ellipse cx="62" cy="87" rx="7" ry="5" />
+    <ellipse cx="13" cy="66" rx="5" ry="6.5" transform="rotate(30 13 66)" />
+    <ellipse cx="87" cy="66" rx="5" ry="6.5" transform="rotate(-30 87 66)" />
+  </g>
+  <path d="M55 17 C58 8 68 7 72 10 C69 17 62 20 55 17 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="4" stroke-linejoin="round" />
+  <path d="M50 21 C60 21 66 28 74 39 L85 56 C93 70 87 85 69 85 L31 85 C13 85 7 70 15 56 L26 39 C34 28 40 21 50 21 Z" fill="#fffdf8" stroke="#a0684c" stroke-width="4" stroke-linejoin="round" />
+  <path d="M28 44 Q23 51 21 57" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+  <path d="M34 63 H66 Q70 63 70 67 V87 H30 V67 Q30 63 34 63 Z" fill="#34493c" stroke="#a0684c" stroke-width="4" stroke-linejoin="round" />
+  <path d="M36 69 V82" stroke="#53705f" stroke-width="3" stroke-linecap="round" />
+  <circle cx="50" cy="22" r="7" fill="#e8475f" stroke="#a0684c" stroke-width="4" />
+  <circle cx="47.6" cy="19.6" r="2" fill="#ffffff" opacity="0.7" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="46" rx="5.6" ry="6.6" />
+    <ellipse cx="60" cy="46" rx="5.6" ry="6.6" />
+  </g>
+  <g fill="#ffffff">
+    <circle cx="41.8" cy="43.6" r="2.2" />
+    <circle cx="61.8" cy="43.6" r="2.2" />
+    <circle cx="38.1" cy="48.6" r="1.1" />
+    <circle cx="58.1" cy="48.6" r="1.1" />
+  </g>
+  <path d="M45 52.5 H55 Q54.5 60 50 60 Q45.5 60 45 52.5 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="58" rx="2.6" ry="1.5" fill="#ff8a7a" />
+  <g fill="#ff9e8a" opacity="0.7">
+    <circle cx="29" cy="55" r="5.5" />
+    <circle cx="71" cy="55" r="5.5" />
+  </g>
+</svg>

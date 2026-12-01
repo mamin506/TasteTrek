@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 便当 Q2: a chibi lunch box heaped with rice, salmon and egg, a pink bow on its corner and sparkles; laughing -->
+  <g fill="#c9443a" stroke="#a0684c" stroke-width="4">
+    <ellipse cx="35" cy="88" rx="7.5" ry="5" />
+    <ellipse cx="65" cy="88" rx="7.5" ry="5" />
+  </g>
+  <g stroke="#a0684c" stroke-width="4" stroke-linejoin="round">
+    <path d="M50 44 C48 31 59 24 72 26 C84 28 90 36 86 44 Z" fill="#ff9566" />
+    <rect x="42" y="28" width="15" height="18" rx="4" fill="#ffd65c" />
+    <path d="M14 44 C10 32 20 24 30 27 C34 18 48 17 52 26 C54 33 54 40 53 44 Z" fill="#fffdf6" />
+  </g>
+  <path d="M66 28 Q70 35 67 43 M77 29 Q81 36 78 43" fill="none" stroke="#ffd9c4" stroke-width="3" stroke-linecap="round" />
+  <path d="M42 37 H57" stroke="#f2b636" stroke-width="2.5" />
+  <circle cx="31" cy="31" r="5" fill="#e8475f" stroke="#a0684c" stroke-width="3" />
+  <rect x="12" y="40" width="76" height="46" rx="16" fill="#f06a52" stroke="#a0684c" stroke-width="4" />
+  <rect x="10" y="38" width="80" height="10" rx="5" fill="#c9443a" stroke="#a0684c" stroke-width="4" />
+  <path d="M20 56 Q21 70 29 78" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.4" />
+  <g fill="#5a3a28">
+    <ellipse cx="38" cy="63" rx="5.6" ry="6.6" />
+    <ellipse cx="62" cy="63" rx="5.6" ry="6.6" />
+  </g>
+  <g fill="#ffffff">
+    <circle cx="39.8" cy="60.6" r="2.2" />
+    <circle cx="63.8" cy="60.6" r="2.2" />
+    <circle cx="36.1" cy="65.6" r="1.1" />
+    <circle cx="60.1" cy="65.6" r="1.1" />
+  </g>
+  <path d="M42.5 70 H57.5 Q57 80 50 80 Q43 80 42.5 70 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="77.4" rx="3.6" ry="2" fill="#ff8a7a" />
+  <g fill="#ff9e8a" opacity="0.7">
+    <circle cx="27" cy="71" r="5.5" />
+    <circle cx="73" cy="71" r="5.5" />
+  </g>
+  <g fill="#ff8fa6" stroke="#a0684c" stroke-width="3" stroke-linejoin="round">
+    <path d="M82 42 C76 30 64 32 67 41 C65 50 76 51 82 42 Z" />
+    <path d="M82 42 C88 30 98 34 95 42 C97 50 88 52 82 42 Z" />
+    <circle cx="82" cy="42" r="4.5" fill="#ff6f8e" />
+  </g>
+  <g fill="#ffd65c" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M84 6 Q85.5 12.5 92 14 Q85.5 15.5 84 22 Q82.5 15.5 76 14 Q82.5 12.5 84 6 Z" />
+    <path d="M12 10 Q13 14 17 15 Q13 16 12 20 Q11 16 7 15 Q11 14 12 10 Z" />
+  </g>
+</svg>

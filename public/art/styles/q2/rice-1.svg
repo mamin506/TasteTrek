@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 稻穗 Q2: a round little ear of rice on two feet, with its stem and a leaf for hair; content face -->
+  <g fill="#f5bd4a" stroke="#a0684c" stroke-width="4">
+    <ellipse cx="40" cy="86" rx="7" ry="5" />
+    <ellipse cx="60" cy="86" rx="7" ry="5" />
+  </g>
+  <path d="M50 36 C49 26 52 19 57 14" fill="none" stroke="#a0684c" stroke-width="10" stroke-linecap="round" />
+  <path d="M50 36 C49 26 52 19 57 14" fill="none" stroke="#79b862" stroke-width="4" stroke-linecap="round" />
+  <path d="M56 18 C60 8 72 6 79 10 C75 19 64 23 56 18 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="4" stroke-linejoin="round" />
+  <g fill="#a0684c" stroke="#a0684c" stroke-width="8">
+    <ellipse cx="38" cy="36" rx="7" ry="9" transform="rotate(-50 38 36)" />
+    <ellipse cx="62" cy="36" rx="7" ry="9" transform="rotate(50 62 36)" />
+    <ellipse cx="27" cy="48" rx="7" ry="9.5" transform="rotate(-25 27 48)" />
+    <ellipse cx="73" cy="48" rx="7" ry="9.5" transform="rotate(25 73 48)" />
+    <ellipse cx="25" cy="63" rx="7" ry="9.5" transform="rotate(5 25 63)" />
+    <ellipse cx="75" cy="63" rx="7" ry="9.5" transform="rotate(-5 75 63)" />
+    <ellipse cx="50" cy="59" rx="25" ry="25" />
+  </g>
+  <g fill="#f5bd4a">
+    <ellipse cx="38" cy="36" rx="7" ry="9" transform="rotate(-50 38 36)" />
+    <ellipse cx="62" cy="36" rx="7" ry="9" transform="rotate(50 62 36)" />
+    <ellipse cx="27" cy="48" rx="7" ry="9.5" transform="rotate(-25 27 48)" />
+    <ellipse cx="73" cy="48" rx="7" ry="9.5" transform="rotate(25 73 48)" />
+    <ellipse cx="25" cy="63" rx="7" ry="9.5" transform="rotate(5 25 63)" />
+    <ellipse cx="75" cy="63" rx="7" ry="9.5" transform="rotate(-5 75 63)" />
+  </g>
+  <ellipse cx="50" cy="59" rx="24" ry="25" fill="#ffd668" />
+  <ellipse cx="37" cy="43" rx="4" ry="6" fill="#fff4cc" transform="rotate(40 37 43)" />
+  <g fill="#5a3a28">
+    <ellipse cx="41" cy="58" rx="5.6" ry="6.6" />
+    <ellipse cx="59" cy="58" rx="5.6" ry="6.6" />
+  </g>
+  <g fill="#ffffff">
+    <circle cx="42.8" cy="55.6" r="2.2" />
+    <circle cx="60.8" cy="55.6" r="2.2" />
+    <circle cx="39.1" cy="60.6" r="1.1" />
+    <circle cx="57.1" cy="60.6" r="1.1" />
+  </g>
+  <path d="M47 66.5 Q50 69 53 66.5" fill="none" stroke="#5a3a28" stroke-width="2.8" stroke-linecap="round" />
+  <g fill="#ff9e8a" opacity="0.7">
+    <circle cx="32" cy="66" r="5.5" />
+    <circle cx="68" cy="66" r="5.5" />
+  </g>
+</svg>
