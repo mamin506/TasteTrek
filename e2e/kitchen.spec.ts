@@ -44,7 +44,7 @@ test('a new game\'s 厨房 shows both generators at Lv1 with their names, caps, 
     await expect(step(page, id, 'next').getByLabel(`${first} 85%`)).toBeVisible()
     await expect(card(page, id)).toHaveAttribute('data-upgrade-state', 'locked')
     await expect(button(page, id)).toBeDisabled()
-    await expect(button(page, id)).toHaveText('🔒 Lv 2 解锁')
+    await expect(button(page, id)).toHaveText('🔒 玩家 Lv 2 解锁')
     await expect(card(page, id)).toContainText(`升级要 ${price(2)}`)
     await expectIcon(card(page, id).locator('.kitchen-gen'), `/art/tokyo/${id}-1.svg`)
   }
@@ -83,7 +83,7 @@ test('upgrading 🧺 spends its price, shows Lv2 竹篮 with its odds and cap on
   await expect(step(page, 'riceBasket', 'next')).toContainText('Lv3 木米桶')
   await expect(step(page, 'riceBasket', 'next')).toContainText('可合成到第 9 级')
   // Level 3 waits for player level 3.
-  await expect(button(page, 'riceBasket')).toHaveText(`🔒 Lv ${unlockLevel('riceBasket', 3)} 解锁`)
+  await expect(button(page, 'riceBasket')).toHaveText(`🔒 玩家 Lv ${unlockLevel('riceBasket', 3)} 解锁`)
   await expect(card(page, 'fishingRod')).toHaveAttribute('data-gen-level', '1')
   await kitchen(page).getByRole('button', { name: '返回' }).tap()
   await expect(basket).toHaveAttribute('data-gen-level', '2')

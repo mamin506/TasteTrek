@@ -67,7 +67,7 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
                 {outcome.result === 'maxLevel' ? (
                   '已满级 ✨'
                 ) : outcome.result === 'locked' ? (
-                  `🔒 Lv ${outcome.playerLevel} 解锁`
+                  `🔒 玩家 Lv ${outcome.playerLevel} 解锁`
                 ) : outcome.result === 'notEnoughCoins' ? (
                   <>
                     还差 <Coin />
