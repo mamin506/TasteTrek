@@ -93,6 +93,9 @@ Use these colours. Add a colour only for a new food, and then add it here.
 | Linen sack | `#f3e4c8`, seam `#e2cda6` |
 | Stone | `#d8cfc2`, joint `#bcb1a2`, top `#ece6dc` |
 | Brick | `#e0855f`, joint `#c96a48`; mortar and oven glow reuse rice paddle and egg yolk |
+| Butter | `#fff0a8`, top `#fff4cc`, side `#ffe08a`; cheese is grain gold `#ffd668` with holes `#f5bd4a` |
+| Red-wine stew | `#b4503c` |
+| Saffron broth | `#f5a03c` |
 
 The game UI uses `#5a3a28` for ink and `#f27a5e` for the bowl in `public/icon.svg`, so icons and UI share a palette.
 

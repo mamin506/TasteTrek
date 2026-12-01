@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 洋葱汤 Lv7: a steaming blue crock of onion soup under a golden crust of melted cheese that drips over the rim; open smile -->
+  <path d="M36 26 Q30 21.5 36 17 Q42 12.5 37 8" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M36 26 Q30 21.5 36 17 Q42 12.5 37 8" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <path d="M64 24 Q58 19.5 64 15 Q70 10.5 65 6" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M64 24 Q58 19.5 64 15 Q70 10.5 65 6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <rect x="34" y="82" width="32" height="8" rx="4" fill="#5b8fc4" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M10 50 C10 74 28 88 50 88 C72 88 90 74 90 50 Z" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M14 46 C12 34 26 28 36 32 C42 24 58 24 64 32 C74 28 88 34 86 46 Z" fill="#ffd668" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="#e89a58"><ellipse cx="34" cy="38" rx="4" ry="2.2" /><ellipse cx="54" cy="32" rx="3.5" ry="2" /><ellipse cx="70" cy="40" rx="4" ry="2.2" /><circle cx="46" cy="41" r="1.8" /></g>
+  <rect x="8" y="44" width="84" height="9" rx="4.5" fill="#5b8fc4" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M18 45 H34 V54 Q34 60 30 60 Q26 60 26 54 Q22 56 20 52 Q16 50 18 45 Z M66 45 H82 Q84 50 80 52 Q78 58 74 56 Q70 54 70 50 Q66 50 66 45 Z" fill="#ffd668" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M18 60 Q20 72 28 80" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="66" rx="4.4" ry="5.2" /><ellipse cx="59" cy="66" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="64.2" r="1.7" /><circle cx="60.4" cy="64.2" r="1.7" /></g>
+  <path d="M44.5 72 H55.5 Q55 79.5 50 79.5 Q45 79.5 44.5 72 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="77.3" rx="3" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="72.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="72.5" rx="5.5" ry="3.5" /></g>
+</svg>

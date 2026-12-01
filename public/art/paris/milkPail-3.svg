@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 搅乳器 Gen Lv3: a tall wooden butter churn with metal bands and a dasher handle, a little milk bottle at its foot; calm face -->
+  <path d="M50 36 V12" fill="none" stroke="#a0684c" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 36 V12" fill="none" stroke="#efc28c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="38" y="7" width="24" height="7" rx="3.5" fill="#c98a4a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M30 36 H70 L76 82 Q77 90 69 90 H31 Q23 90 24 82 Z" fill="#e8ad66" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M37 42 L35 86 M63 42 L65 86" stroke="#c98a4a" stroke-width="2.2" stroke-linecap="round" />
+  <ellipse cx="50" cy="36" rx="22" ry="6" fill="#d48f4e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="#ddd5c8" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round"><path d="M29.5 44 H70.5 L71 49 H29 Z" /><path d="M25 78 H75 L75.5 83 H24.5 Z" /></g>
+  <path d="M44 33 C44 28 52 28 52 32" fill="#fff0a8" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <g fill="#5a3a28"><ellipse cx="42" cy="61" rx="4.4" ry="5.2" /><ellipse cx="58" cy="61" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="43.4" cy="59.2" r="1.7" /><circle cx="59.4" cy="59.2" r="1.7" /></g>
+  <path d="M46 67.5 Q50 71.5 54 67.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="36.5" cy="67.5" rx="4.4" ry="3" /><ellipse cx="63.5" cy="67.5" rx="4.4" ry="3" /></g>
+  <g transform="translate(86 92) rotate(0) scale(0.8)" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round"><path d="M-4.5 -22 H4.5 V-17 C4.5 -14 9 -12 9 -6 V-2 Q9 0 7 0 H-7 Q-9 0 -9 -2 V-6 C-9 -12 -4.5 -14 -4.5 -17 Z" fill="#ffffff" /><rect x="-6" y="-26" width="12" height="6" rx="2.5" fill="#5b7fbf" /><path d="M-5 -6 Q-5 -11 -2 -13" fill="none" stroke="#e6f4ff" stroke-width="2" stroke-linecap="round" /></g>
+</svg>

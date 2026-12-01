@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 舒芙蕾 Lv8: a golden soufflé puffed high out of a fluted white ramekin, dusted with sugar, on a blue saucer with a raspberry and mint; open smile -->
+  <ellipse cx="50" cy="86" rx="45" ry="7" fill="#c9d8ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 50 C18 30 30 14 50 14 C70 14 82 30 80 50 Z" fill="#ffcf6e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M27 26 C35 15 65 15 73 26 C66 24 60 29 50 27 C40 29 34 24 27 26 Z" fill="#e89a58" />
+  <g fill="#ffffff"><circle cx="40" cy="20" r="1.4" /><circle cx="52" cy="18" r="1.4" /><circle cx="62" cy="21" r="1.4" /><circle cx="46" cy="24" r="1.2" /></g>
+  <path d="M30 34 Q32 28 37 26" fill="none" stroke="#fff4cc" stroke-width="3" stroke-linecap="round" />
+  <rect x="18" y="50" width="64" height="36" rx="7" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="15" y="46" width="70" height="9" rx="4.5" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M24 58 V82 M30 58 V82 M70 58 V82 M76 58 V82" stroke="#efe2cf" stroke-width="2.4" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="66" rx="4.4" ry="5.2" /><ellipse cx="59" cy="66" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="64.2" r="1.7" /><circle cx="60.4" cy="64.2" r="1.7" /></g>
+  <path d="M44.5 72 H55.5 Q55 79.5 50 79.5 Q45 79.5 44.5 72 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="77.3" rx="3" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="35.5" cy="72.5" rx="4.4" ry="3" /><ellipse cx="64.5" cy="72.5" rx="4.4" ry="3" /></g>
+  <circle cx="86" cy="82" r="5.5" fill="#e8475f" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <g fill="#ffffff" opacity="0.6"><circle cx="84.5" cy="80.5" r="1" /><circle cx="87.5" cy="83" r="1" /></g>
+  <path d="M84 77 C82 72 86 70 89 72 C89 75 87 77 84 77 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="1.8" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 香煎鸭胸 Lv12: a seared duck breast with crisp skin, three pink slices fanned in front, orange sauce and an orange slice, on a gold-rimmed plate; laughing -->
+  <ellipse cx="50" cy="72" rx="46" ry="18" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="72" rx="40" ry="14" fill="none" stroke="#f5c04a" stroke-width="3" />
+  <path d="M14 84 C30 92 70 92 86 82" fill="none" stroke="#ffb03a" stroke-width="5" stroke-linecap="round" />
+  <path d="M16 68 C16 46 30 32 50 32 C70 32 84 46 84 64 Q84 74 74 75 H26 Q16 75 16 68 Z" fill="#f0909a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M18 50 C24 38 36 32 50 32 C66 32 78 40 82 50 C74 46 62 44 50 44 C38 44 26 46 18 50 Z" fill="#c9773e" />
+  <path d="M30 37 L34 41 M44 34 L47 39 M58 34 L60 39 M70 37 L72 42" stroke="#8a4520" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M18 53 C28 48 38 47 50 47 C62 47 72 48 82 53" fill="none" stroke="#fff0d6" stroke-width="2.4" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="59" rx="4.4" ry="5.2" /><ellipse cx="59" cy="59" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="57.2" r="1.7" /><circle cx="60.4" cy="57.2" r="1.7" /></g>
+  <path d="M44 65 H56 Q55.5 73.5 50 73.5 Q44.5 73.5 44 65 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="71.2" rx="3.2" ry="1.8" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="65.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="65.5" rx="5.5" ry="3.5" /></g>
+  <g fill="#f0909a" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round">
+    <ellipse cx="72" cy="82" rx="10" ry="4.5" transform="rotate(-12 72 82)" />
+    <ellipse cx="80" cy="79" rx="10" ry="4.5" transform="rotate(-24 80 79)" />
+    <ellipse cx="86" cy="74" rx="10" ry="4.5" transform="rotate(-40 86 74)" />
+  </g>
+  <path d="M79 70 Q86 64 92 68" fill="none" stroke="#c9773e" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="17" cy="82" r="7.5" fill="#ffd65c" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M17 76.5 V87.5 M11.5 82 H22.5 M13 78 L21 86 M21 78 L13 86" stroke="#ffb03a" stroke-width="1.4" />
+  <path d="M30 86 Q34 80 40 82" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M87 6 Q88.5 12.5 95 14 Q88.5 15.5 87 22 Q85.5 15.5 79 14 Q85.5 12.5 87 6 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

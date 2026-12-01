@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 黄油 Lv3: a pale yellow block of butter with a curl on top, on its blue-striped wrapper; open smile -->
+  <path d="M6 88 L18 76 H94 L82 88 Z" fill="#fffaf0" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M12 85 L20 78 M84 85 L91 78" stroke="#5b7fbf" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M72 46 L86 34 V72 L72 84 Z" fill="#ffe08a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M14 46 L28 34 H86 L72 46 Z" fill="#fff4cc" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="14" y="46" width="58" height="38" rx="3" fill="#fff0a8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M40 38 C38 30 48 26 56 28 C64 30 64 38 58 40 C52 42 46 38 50 34" fill="#fff0a8" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <g fill="#5a3a28"><ellipse cx="34" cy="60" rx="4.4" ry="5.2" /><ellipse cx="52" cy="60" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="35.4" cy="58.2" r="1.7" /><circle cx="53.4" cy="58.2" r="1.7" /></g>
+  <path d="M38.5 66 H47.5 Q47 72.5 43 72.5 Q39 72.5 38.5 66 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="43" cy="70.5" rx="2.4" ry="1.3" fill="#ff8a7a" />
+  <g fill="#ff9e8a" opacity="0.8"><ellipse cx="24" cy="66.5" rx="5.5" ry="3.5" /><ellipse cx="62" cy="66.5" rx="5.5" ry="3.5" /></g>
+</svg>

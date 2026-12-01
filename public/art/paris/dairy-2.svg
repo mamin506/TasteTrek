@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 奶油 Lv2: a little blue pot heaped with fluffy whipped cream and a strawberry on top; content face on the pot -->
+  <path d="M20 52 C14 46 18 38 26 40 C26 30 38 26 44 32 C48 22 62 22 64 32 C72 28 82 34 78 42 C86 44 86 52 80 54 Z" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M30 44 Q38 40 44 44 M54 38 Q60 35 66 40 M60 48 Q68 45 74 48" fill="none" stroke="#efe2cf" stroke-width="2.2" stroke-linecap="round" />
+  <g transform="translate(56 22) scale(1.1)"><path d="M-2 -7 C-7 -9 -10 -4 -9 1 C-7 7 -2 9 0 9 C2 9 7 7 9 1 C10 -4 7 -9 2 -7 Z" fill="#f0606a" stroke="#a0684c" stroke-width="2.2" stroke-linejoin="round" /><path d="M-4 -7 Q0 -11 4 -7" fill="none" stroke="#79b862" stroke-width="3" stroke-linecap="round" /><g fill="#ffe08a"><circle cx="-3" cy="-1" r="0.9" /><circle cx="2" cy="-2" r="0.9" /><circle cx="0" cy="3" r="0.9" /></g></g>
+  <rect x="20" y="50" width="60" height="40" rx="12" fill="#c9d8ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="16" y="48" width="68" height="9" rx="4.5" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="70" rx="4.4" ry="5.2" /><ellipse cx="59" cy="70" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="68.2" r="1.7" /><circle cx="60.4" cy="68.2" r="1.7" /></g>
+  <path d="M46 76.5 Q50 80.5 54 76.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="76.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="76.5" rx="5.5" ry="3.5" /></g>
+</svg>

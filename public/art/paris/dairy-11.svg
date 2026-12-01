@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 红酒炖牛肉 Lv11: a gold-rimmed copper cocotte of beef braised in red wine with carrots and mushrooms, steaming; laughing -->
+  <path d="M40 28 Q34 24 40 20 Q46 16 41 12" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M40 28 Q34 24 40 20 Q46 16 41 12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <path d="M62 26 Q56 22 62 18 Q68 14 63 10" fill="none" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M62 26 Q56 22 62 18 Q68 14 63 10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <g fill="#f5c04a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round"><rect x="3" y="50" width="12" height="8" rx="4" /><rect x="85" y="50" width="12" height="8" rx="4" /></g>
+  <path d="M10 46 H90 V70 C90 84 76 90 64 90 H36 C24 90 10 84 10 70 Z" fill="#e8915a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="46" rx="41" ry="11" fill="#d0743e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="46" rx="35" ry="7.5" fill="#b4503c" />
+  <ellipse cx="50" cy="46" rx="38" ry="9.2" fill="none" stroke="#f5c04a" stroke-width="2.4" />
+  <g fill="#8a4520" stroke="#a0684c" stroke-width="2" stroke-linejoin="round"><rect x="30" y="38" width="12" height="9" rx="3" /><rect x="54" y="37" width="12" height="9" rx="3" /></g>
+  <g fill="#ff8a3c" stroke="#a0684c" stroke-width="1.8" stroke-linejoin="round"><circle cx="46" cy="47" r="3.5" /><circle cx="70" cy="46" r="3.5" /><circle cx="24" cy="46" r="3" /></g>
+  <path d="M60 46 C60 40 70 40 70 46 Z" fill="#f6e7cf" stroke="#a0684c" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M36 36 Q40 32 44 34" fill="none" stroke="#79b862" stroke-width="2.4" stroke-linecap="round" />
+  <path d="M17 62 Q19 74 27 82" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="68" rx="4.4" ry="5.2" /><ellipse cx="59" cy="68" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="66.2" r="1.7" /><circle cx="60.4" cy="66.2" r="1.7" /></g>
+  <path d="M44 74 H56 Q55.5 82.5 50 82.5 Q44.5 82.5 44 74 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="80.2" rx="3.2" ry="1.8" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="74.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="74.5" rx="5.5" ry="3.5" /></g>
+  <path d="M87 6 Q88.5 12.5 95 14 Q88.5 15.5 87 22 Q85.5 15.5 79 14 Q85.5 12.5 87 6 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

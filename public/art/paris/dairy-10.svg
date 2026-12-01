@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 焗蜗牛 Lv10: three snail shells topped with green herb butter in a gold-rimmed escargot dish; laughing -->
+  <path d="M8 52 V68 C8 84 26 90 50 90 C74 90 92 84 92 68 V52 Z" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="52" rx="42" ry="13" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="52" rx="36" ry="9" fill="none" stroke="#f5c04a" stroke-width="3" />
+  <circle cx="28" cy="44" r="10" fill="#e8ad66" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" /><path d="M29 45 a3 3 0 1 0 -3 -3 a6 6 0 1 1 6 6" fill="none" stroke="#c98a4a" stroke-width="2" stroke-linecap="round" /><ellipse cx="28" cy="52" rx="7" ry="3.5" fill="#8fd07a" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <circle cx="72" cy="44" r="10" fill="#e8ad66" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" /><path d="M73 45 a3 3 0 1 0 -3 -3 a6 6 0 1 1 6 6" fill="none" stroke="#c98a4a" stroke-width="2" stroke-linecap="round" /><ellipse cx="72" cy="52" rx="7" ry="3.5" fill="#8fd07a" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <circle cx="50" cy="40" r="10" fill="#e8ad66" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" /><path d="M51 41 a3 3 0 1 0 -3 -3 a6 6 0 1 1 6 6" fill="none" stroke="#c98a4a" stroke-width="2" stroke-linecap="round" /><ellipse cx="50" cy="48" rx="7" ry="3.5" fill="#8fd07a" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <g fill="#5fb85c"><circle cx="38" cy="54" r="1.4" /><circle cx="62" cy="54" r="1.4" /></g>
+  <path d="M10 60 H90" stroke="#f5c04a" stroke-width="3" stroke-linecap="round" />
+  <path d="M16 66 Q18 76 26 82" fill="none" stroke="#c9d8ec" stroke-width="3.5" stroke-linecap="round" />
+  <g fill="#5a3a28"><ellipse cx="41" cy="70" rx="4.4" ry="5.2" /><ellipse cx="59" cy="70" rx="4.4" ry="5.2" /></g>
+  <g fill="#fffaf2"><circle cx="42.4" cy="68.2" r="1.7" /><circle cx="60.4" cy="68.2" r="1.7" /></g>
+  <path d="M44 76 H56 Q55.5 84.5 50 84.5 Q44.5 84.5 44 76 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="82.2" rx="3.2" ry="1.8" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9"><ellipse cx="31" cy="76.5" rx="5.5" ry="3.5" /><ellipse cx="69" cy="76.5" rx="5.5" ry="3.5" /></g>
+  <path d="M87 8 Q88.5 14.5 95 16 Q88.5 17.5 87 24 Q85.5 17.5 79 16 Q85.5 14.5 87 8 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>
