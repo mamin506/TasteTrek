@@ -1,4 +1,4 @@
-import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { chains, generatorLevels, generators, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
 import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
   COLS,
@@ -16,6 +16,7 @@ import {
   type Item,
   type Order,
   type Piece,
+  type PlayerLevel,
 } from './model.ts'
 
 export const SAVE_KEY = 'tastetrek.save'
@@ -23,9 +24,9 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 4
+export const VERSION = 5
 
-// The stored shape, version 4. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 5. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
 type SaveFile = {
@@ -40,6 +41,9 @@ type SaveFile = {
   // The 体力 points, and the time in milliseconds since the epoch when they were true.
   energy: number
   energyAt: number
+  // The player's level ⭐ and the XP toward the next one.
+  level: number
+  xp: number
 }
 
 type Raw = { readonly [key: string]: unknown }
@@ -54,6 +58,8 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
   2: (save) => ({ ...save, levels: {}, spawnSeed: startingGame.spawnSeed }),
   // Version 3 had no 体力. It starts full, and parse dates it to the load.
   3: (save) => ({ ...save, energy: MAX_ENERGY }),
+  // Version 4 had no player level. It starts at level 1 with no XP.
+  4: (save) => ({ ...save, level: 1, xp: 0 }),
 }
 
 // Brings a save up to `current`. A version below 1 never existed, and one above `current`
@@ -82,6 +88,8 @@ export function serialize(game: Game): string {
     spawnSeed: game.spawnSeed,
     energy: game.energy.points,
     energyAt: game.energy.at,
+    level: game.player.level,
+    xp: game.player.xp,
   }
   return JSON.stringify(save)
 }
@@ -90,7 +98,8 @@ export function serialize(game: Game): string {
 // COLS × ROWS cells, gives null. Inside a readable save, a cell or sold item that isn't a
 // real piece becomes empty, coins that aren't a whole number from 0 up become 0, an order
 // that isn't a real order, or repeats an earlier one, is drawn again, a generator
-// without a real level is at level 1, and 体力 that isn't a whole number from 0 up is full.
+// without a real level is at level 1, 体力 that isn't a whole number from 0 up is full, and a
+// player level or XP that isn't a whole number in range is repaired by playerOf.
 // `now` dates 体力 with no time of its own, and stands in for a time after it, which a
 // clock set back can leave.
 export function parse(text: unknown, now: number): Game | null {
@@ -103,7 +112,7 @@ export function parse(text: unknown, now: number): Game | null {
   }
   const save = isRaw(data) ? migrate(data) : null
   if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
-  const { coins, orderSeed, spawnSeed, energy, energyAt } = save
+  const { coins, orderSeed, spawnSeed, energy, energyAt, level, xp } = save
   const slots: (Order | null)[] = []
   for (let i = 0; i < ORDER_COUNT; i++) {
     const order = Array.isArray(save.orders) ? orderFrom(save.orders[i]) : null
@@ -117,7 +126,7 @@ export function parse(text: unknown, now: number): Game | null {
     levels: levelsOf(save.levels),
     spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
     energy: energyOf(energy, energyAt, now),
-    player: startingGame.player,
+    player: playerOf(level, xp),
   }
 }
 
@@ -192,6 +201,15 @@ function energyOf(points: unknown, at: unknown, now: number): Energy {
     points: typeof points === 'number' && Number.isSafeInteger(points) && points >= 0 ? points : MAX_ENERGY,
     at: typeof at === 'number' && Number.isFinite(at) ? Math.min(at, now) : now,
   }
+}
+
+// A level that isn't a whole number from 1 up is level 1. XP that isn't a whole number from 0
+// up is 0, and XP of a whole level or more (say, after the curve was retuned) stops one short,
+// so the next order levels up and pays the gift.
+function playerOf(level: unknown, xp: unknown): PlayerLevel {
+  const at = typeof level === 'number' && Number.isSafeInteger(level) && level >= 1 ? level : 1
+  const toward = typeof xp === 'number' && Number.isSafeInteger(xp) && xp >= 0 ? xp : 0
+  return { level: at, xp: Math.min(toward, xpToNext(at) - 1) }
 }
 
 function isSeed(value: unknown): value is number {
