@@ -6,7 +6,9 @@ import {
   GENERATOR_LEVELS,
   chains,
   cities,
+  cityOf,
   generators,
+  generatorsOf,
   levelRow,
   type ChainId,
   type CityId,
@@ -40,17 +42,20 @@ export type CodexSection = {
 }
 
 export function codexOf(city: CityId): readonly CodexSection[] {
-  return (Object.keys(generators) as GeneratorId[])
-    .filter((id) => generators[id].city === city)
-    .map((id) => {
-      const chain = generators[id].makes
-      return {
-        generator: id,
-        chain,
-        tiers: GENERATOR_LEVELS.map((level) => ({ kind: 'generator', id, level }) as const),
-        items: chains[chain].map((_, i) => ({ kind: 'item', chain, level: i + 1 }) as const),
-      }
-    })
+  return generatorsOf(city).map((id) => {
+    const chain = generators[id].makes
+    return {
+      generator: id,
+      chain,
+      tiers: GENERATOR_LEVELS.map((level) => ({ kind: 'generator', id, level }) as const),
+      items: chains[chain].map((_, i) => ({ kind: 'item', chain, level: i + 1 }) as const),
+    }
+  })
+}
+
+// The city whose book holds `entry`.
+export function cityOfEntry(entry: Entry): CityId {
+  return entry.kind === 'item' ? cityOf(entry.chain) : generators[entry.id].city
 }
 
 export function entriesOf(city: CityId): readonly Entry[] {
@@ -80,9 +85,9 @@ export function record(found: ReadonlySet<EntryKey>, seen: Iterable<EntryKey>): 
     entries.some((entry) => fresh.has(keyOf(entry))) && entries.every((entry) => next.has(keyOf(entry)))
   for (const city of Object.keys(cities) as CityId[]) {
     for (const { chain, items } of codexOf(city)) {
-      if (completes(items)) finds.push({ kind: 'chain', chain, reward: CODEX_REWARDS.chain })
+      if (completes(items)) finds.push({ kind: 'chain', chain, reward: scaled(CODEX_REWARDS.chain, city) })
     }
-    if (completes(entriesOf(city))) finds.push({ kind: 'city', city, reward: CODEX_REWARDS.city })
+    if (completes(entriesOf(city))) finds.push({ kind: 'city', city, reward: scaled(CODEX_REWARDS.city, city) })
   }
   return { found: next, finds }
 }
@@ -93,5 +98,10 @@ export function totalOf(finds: readonly Find[]): Reward {
 }
 
 function rewardOf(entry: Entry): Reward {
-  return { coins: (entry.kind === 'item' ? CODEX_REWARDS.item : CODEX_REWARDS.generator)[entry.level - 1], energy: 0 }
+  return scaled({ coins: (entry.kind === 'item' ? CODEX_REWARDS.item : CODEX_REWARDS.generator)[entry.level - 1], energy: 0 }, cityOfEntry(entry))
+}
+
+// A 东京 reward as `city` pays it: its scale times the coins, and the same 体力.
+function scaled(reward: Reward, city: CityId): Reward {
+  return { coins: reward.coins * cities[city].scale, energy: reward.energy }
 }

@@ -1,7 +1,7 @@
 import { Coin } from './coin.tsx'
 import { CoinCounter } from './coins.tsx'
-import { GENERATOR_LEVELS, chains, generators, levelRow, nextLevel, type GeneratorId, type GeneratorLevel } from './game/content.ts'
-import { upgrade, type Game } from './game/model.ts'
+import { GENERATOR_LEVELS, chains, generators, generatorsOf, levelRow, nextLevel, type GeneratorId, type GeneratorLevel } from './game/content.ts'
+import { here, levelOf, upgrade, type Game } from './game/model.ts'
 import { Icon } from './icon.tsx'
 import { POP, play, sparkle } from './motion.ts'
 
@@ -27,8 +27,8 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
         <CoinCounter coins={game.coins} />
       </header>
       <div class="kitchen-cards">
-        {(Object.keys(generators) as GeneratorId[]).map((id) => {
-          const level = game.levels[id]
+        {generatorsOf(game.currentCity).map((id) => {
+          const level = levelOf(here(game).levels, id)
           const now = levelRow(id, level)
           const next = nextLevel(level)
           const outcome = upgrade(game, id)

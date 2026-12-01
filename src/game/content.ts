@@ -1,5 +1,5 @@
-// Everything the game makes, pays, and unlocks, as data. docs/content-tokyo.md is the source of
-// the names and caps: change it there first. Ids are stable, because saves store them and the
+// Everything the game makes, pays, and unlocks, as data. docs/content-tokyo.md and
+// docs/content-paris.md are the source of the names and caps: change them there first. Ids are stable, because saves store them and the
 // art files are named after them.
 
 // How a piece looks: an emoji, its name, and the path of its drawn icon in public/. The icon
@@ -10,18 +10,36 @@ export type Look = { readonly emoji: string; readonly name: string; readonly ico
 // and a fifth more, and selling pays half.
 export type ChainItem = Look & { readonly coinValue: number }
 
-// Coins for the item at each level of any chain, from level 1. A level takes twice the level-1
+// Coins for the item at each level of a 东京 chain, from level 1. A level takes twice the level-1
 // items of the one below it and is worth about 2.3 times as much, so bigger items pay more per
-// tap. `npm run economy` shows what this does to the pace.
+// tap. A later city's items are worth its `scale` times as much. `npm run economy` shows what
+// this does to the pace.
 export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17_000, 39_000, 90_000, 200_000] as const
 
-// Each city, in the order she travels them. `levels` is how many player levels the city lasts:
-// the first city runs from level 1 until `levels` more are reached, and the next starts there.
+// A city on the route: its name and the emoji on its stop and on the header chip.
+//   levels  how many player levels it lasts: the first city runs from level 1 until `levels`
+//           more are reached, and the next one opens there
+//   scale   how many times a 东京 item of the same level its items pay, in coins, XP, and 图鉴
+//           coins. Each player level takes more XP than the last, so a later city pays more per
+//           order to last about as long as the one before.
+export type City = { readonly name: string; readonly badge: string; readonly levels: number; readonly scale: number }
+
+// Each city with content, in the order she travels them.
 export const cities = {
-  tokyo: { name: '东京', levels: 10 },
-} as const satisfies Record<string, { readonly name: string; readonly levels: number }>
+  tokyo: { name: '东京', badge: '🗼', levels: 10, scale: 1 },
+  paris: { name: '巴黎', badge: '🥐', levels: 10, scale: 5 },
+} as const satisfies Record<string, City>
 
 export type CityId = keyof typeof cities
+
+export const CITY_IDS = Object.keys(cities) as CityId[]
+
+// The stops further along the route that have no content yet. The map shows them as 即将开放.
+export const COMING_CITIES = [
+  { id: 'mexicoCity', name: '墨西哥城', badge: '🌮' },
+  { id: 'bangkok', name: '曼谷', badge: '🛕' },
+  { id: 'beijing', name: '北京', badge: '🏮' },
+] as const
 
 // Each merge chain, keyed by its stable id, lists its 15 items from lowest to highest.
 export const chains = {
@@ -59,6 +77,40 @@ export const chains = {
     ['🦞', '刺身拼盘'],
     ['🚢', '豪华刺身船'],
   ]),
+  bread: chainOf('paris', 'bread', [
+    ['🌾', '麦穗'],
+    ['🧂', '面粉'],
+    ['🫓', '面团'],
+    ['🥯', '小圆面包'],
+    ['🥖', '法棍'],
+    ['🥐', '可颂'],
+    ['🍫', '巧克力可颂'],
+    ['🥧', '苹果派'],
+    ['🍩', '闪电泡芙'],
+    ['🍪', '马卡龙'],
+    ['🍰', '歌剧院蛋糕'],
+    ['🧁', '圣奥诺雷挞'],
+    ['🎂', '马卡龙塔'],
+    ['🏰', '泡芙塔'],
+    ['👑', '凡尔赛甜点宴'],
+  ]),
+  dairy: chainOf('paris', 'dairy', [
+    ['🥛', '牛奶'],
+    ['🍦', '奶油'],
+    ['🧈', '黄油'],
+    ['🧀', '奶酪'],
+    ['🍞', '法式吐司'],
+    ['🥞', '可丽饼'],
+    ['🧅', '洋葱汤'],
+    ['🍮', '舒芙蕾'],
+    ['🍳', '法式咸派'],
+    ['🐌', '焗蜗牛'],
+    ['🍷', '红酒炖牛肉'],
+    ['🦆', '香煎鸭胸'],
+    ['🦪', '马赛鱼汤'],
+    ['🍽️', '法式大餐拼盘'],
+    ['🌟', '米其林套餐'],
+  ]),
 }
 
 export type ChainId = keyof typeof chains
@@ -92,6 +144,18 @@ const TOKYO_STEPS: Seven<GeneratorStep> = [
   { odds: [35, 35, 20, 10], upgradePrice: 4_500, unlockAt: 0.8, itemCap: 15 },
 ]
 
+// 巴黎's steps: the same odds, caps, and unlock points as 东京, at prices that grow with its
+// items' scale. She arrives with what is left from 东京, so the first upgrades come soon.
+const PARIS_STEPS: Seven<GeneratorStep> = [
+  { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
+  { odds: [85, 15], upgradePrice: 750, unlockAt: 0.1, itemCap: 7 },
+  { odds: [70, 25, 5], upgradePrice: 2_000, unlockAt: 0.2, itemCap: 9 },
+  { odds: [60, 30, 10], upgradePrice: 5_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 10_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 17_500, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 22_500, unlockAt: 0.8, itemCap: 15 },
+]
+
 // Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose
 // items it makes, and its seven levels, each with its own name and look.
 export const generators = {
@@ -123,6 +187,34 @@ export const generators = {
       ['🛥️', '声呐渔船'],
     ]),
   },
+  flourSack: {
+    city: 'paris',
+    name: '面粉袋',
+    makes: 'bread',
+    levels: levelsOf('paris', 'flourSack', PARIS_STEPS, [
+      ['🛍️', '面粉小袋'],
+      ['🧺', '面包篮'],
+      ['🪨', '石磨'],
+      ['🪵', '揉面台'],
+      ['🧱', '砖窑烤炉'],
+      ['🔥', '电烤箱'],
+      ['🤖', '智能烘焙机'],
+    ]),
+  },
+  milkPail: {
+    city: 'paris',
+    name: '奶桶',
+    makes: 'dairy',
+    levels: levelsOf('paris', 'milkPail', PARIS_STEPS, [
+      ['🪣', '小奶桶'],
+      ['🛢️', '木奶桶'],
+      ['⚱️', '搅乳器'],
+      ['🗜️', '奶酪模具'],
+      ['🗄️', '奶酪地窖'],
+      ['🧊', '冷藏柜'],
+      ['🤖', '智能奶酪工坊'],
+    ]),
+  },
 } as const satisfies Record<string, { readonly city: CityId; readonly name: string; readonly makes: ChainId; readonly levels: Seven<GeneratorLevelRow> }>
 
 export type GeneratorId = keyof typeof generators
@@ -141,6 +233,19 @@ export function makerOf(chain: ChainId): GeneratorId {
   return (Object.keys(generators) as GeneratorId[]).find((id) => generators[id].makes === chain)!
 }
 
+// A city's generators, in table order, and the chains they make.
+export function generatorsOf(city: CityId): readonly GeneratorId[] {
+  return (Object.keys(generators) as GeneratorId[]).filter((id) => generators[id].city === city)
+}
+
+export function chainsOf(city: CityId): readonly ChainId[] {
+  return generatorsOf(city).map((id) => generators[id].makes)
+}
+
+export function cityOf(chain: ChainId): CityId {
+  return generators[makerOf(chain)].city
+}
+
 // A city's player levels: it starts at `start` and lasts `levels`, so the next city starts at start + levels.
 export type CitySpan = { readonly start: number; readonly levels: number }
 
@@ -155,6 +260,11 @@ export function spanOf(city: CityId): CitySpan {
 // level of the next city. Rounded to the nearest level, so 0.1 of a 10-level city from level 1 is level 2.
 export function playerLevelAt(span: CitySpan, fraction: number): number {
   return span.start + Math.round(fraction * span.levels)
+}
+
+// A city opens to her at its first player level, and stays open.
+export function isOpen(city: CityId, playerLevel: number): boolean {
+  return playerLevel >= spanOf(city).start
 }
 
 // The player level at which a generator level can be bought.
@@ -203,7 +313,8 @@ export function levelGift(level: number): Gift {
 // orders of it, down to 200 for a 便当, a twentieth of an order. Items 11 to 15, which no order
 // asks for, are the long challenge and pay more. A generator level pays 5 × level², a twentieth
 // or less of its price. Finding all 15 items of a chain pays `chain`, and every entry of a city
-// pays `city`, both once. `npm run economy` counts the item and generator coins in the pace: about
+// pays `city`, both once. These are 东京's coins: a later city pays its `scale` times as many,
+// and the same 体力. `npm run economy` counts the item and generator coins in the pace: about
 // 2,700 over 东京, which brings its end some 15 minutes sooner.
 export type Reward = { readonly coins: number; readonly energy: number }
 
@@ -220,7 +331,7 @@ export const CODEX_REWARDS = {
 }
 
 function chainOf(city: CityId, id: string, looks: readonly (readonly [emoji: string, name: string])[]): readonly ChainItem[] {
-  return looks.map(([emoji, name], i) => ({ emoji, name, icon: `/art/${city}/${id}-${i + 1}.svg`, coinValue: COIN_VALUES[i] }))
+  return looks.map(([emoji, name], i) => ({ emoji, name, icon: `/art/${city}/${id}-${i + 1}.svg`, coinValue: COIN_VALUES[i] * cities[city].scale }))
 }
 
 function levelsOf(city: CityId, id: string, steps: Seven<GeneratorStep>, looks: Seven<readonly [emoji: string, name: string]>): Seven<GeneratorLevelRow> {

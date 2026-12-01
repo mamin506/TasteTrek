@@ -1,7 +1,7 @@
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
 import { ORDER_SLOTS } from './game/content.ts'
-import { collect, deliver, lookOf, rewardOf, xpOf, type Game, type LevelUp, type Order } from './game/model.ts'
+import { collect, deliver, here, lookOf, rewardOf, xpOf, type Game, type LevelUp, type Order } from './game/model.ts'
 import { Icon } from './icon.tsx'
 import { NUDGE, play } from './motion.ts'
 
@@ -19,10 +19,11 @@ export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: 
     if (outcome.levelUp) onLevelUp(outcome.levelUp)
   }
 
+  const { orders, board, levels } = here(game)
   return (
     <div class="orders">
-      {game.orders.map((order, index) => {
-        const { held } = collect(game.board, order.wants)
+      {orders.map((order, index) => {
+        const { held } = collect(board, order.wants)
         const ready = held.every(Boolean)
         const reward = rewardOf(order)
         const xp = xpOf(order)
@@ -37,13 +38,13 @@ export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: 
             data-ready={String(ready)}
             data-reward={reward}
             data-order-xp={xp}
-            aria-label={`订单：${order.wants.map((want) => lookOf(want, game.levels).name).join('和')}，${reward} 金币，${xp} 经验${ready ? '，可以交付' : ''}`}
+            aria-label={`订单：${order.wants.map((want) => lookOf(want, levels).name).join('和')}，${reward} 金币，${xp} 经验${ready ? '，可以交付' : ''}`}
             onClick={(e) => hand(index, e.currentTarget)}
           >
             <span class="order-wants">
               {order.wants.map((want, i) => (
                 <span key={i} class={held[i] ? 'want held' : 'want'} data-chain={want.chain} data-level={want.level}>
-                  <Icon look={lookOf(want, game.levels)} />
+                  <Icon look={lookOf(want, levels)} />
                 </span>
               ))}
             </span>

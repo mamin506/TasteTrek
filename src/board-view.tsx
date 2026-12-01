@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
 import { generators } from './game/content.ts'
-import { COLS, ROWS, buyBack, cell, drop, lookOf, mergeOf, sell, sellPrice, spawn, type Cell, type Game, type Lock } from './game/model.ts'
+import { COLS, ROWS, buyBack, cell, drop, here, levelOf, lookOf, mergeOf, sell, sellPrice, spawn, withBoard, type Cell, type Game, type Lock } from './game/model.ts'
 import { Icon } from './icon.tsx'
 import { NUDGE, play, sparkle } from './motion.ts'
 
@@ -30,7 +30,7 @@ type Landing =
 // `onNoEnergy` runs when a generator tap finds no 体力.
 export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange: (game: Game) => void; onNoEnergy: () => void }) {
   // `sold` is the last item dropped on 出售, which one tap buys back for what it sold for.
-  const { board, sold } = game
+  const { board, sold, levels } = here(game)
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
   // The hint keeps its text while it fades out.
@@ -121,7 +121,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
 
     const el = boardRef.current!
     const to = dropped ? cellAtPoint(el, e.clientX, e.clientY) : null
-    const outcome = to === null ? null : drop(board, game.levels, p.from, to)
+    const outcome = to === null ? null : drop(board, levels, p.from, to)
     if (to === null || !outcome || outcome.result === 'none' || outcome.result === 'locked') {
       const translate = p.tile.style.translate || '0px 0px'
       p.tile.style.translate = ''
@@ -142,7 +142,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         ? { kind: 'pop', at: to }
         : { kind: 'settle', tiles: outcome.result === 'moved' ? [moved] : [moved, swappedBack()] }
     p.tile.style.translate = ''
-    onChange({ ...game, board: outcome.board })
+    onChange(withBoard(game, outcome.board))
   }
 
   function tap(generator: Cell, tile: HTMLElement) {
@@ -171,7 +171,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
     onChange(outcome.game)
   }
 
-  const hovered = lifted !== null && hover !== null && hover !== lifted ? mergeOf(board[lifted], board[hover], game.levels) : null
+  const hovered = lifted !== null && hover !== null && hover !== lifted ? mergeOf(board[lifted], board[hover], levels) : null
   const sellTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
@@ -187,7 +187,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
           onLostPointerCapture={(e) => finish(e, false)}
         >
           {board.map((piece, index) => {
-            const look = piece && lookOf(piece, game.levels)
+            const look = piece && lookOf(piece, levels)
             const target = index === hover ? hovered?.result : undefined
             return (
               <div
@@ -197,14 +197,14 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
                 data-chain={piece?.kind === 'item' ? piece.chain : undefined}
                 data-level={piece?.kind === 'item' ? piece.level : undefined}
                 data-generator={piece?.kind === 'generator' ? piece.id : undefined}
-                data-gen-level={piece?.kind === 'generator' ? game.levels[piece.id] : undefined}
+                data-gen-level={piece?.kind === 'generator' ? levelOf(levels, piece.id) : undefined}
                 role={look ? 'img' : undefined}
-                aria-label={piece?.kind === 'generator' ? `${generators[piece.id].name} Lv${game.levels[piece.id]} ${look!.name}` : look?.name}
+                aria-label={piece?.kind === 'generator' ? `${generators[piece.id].name} Lv${levelOf(levels, piece.id)} ${look!.name}` : look?.name}
               >
                 {piece && look && (
                   <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>
                     <Icon look={look} />
-                    {piece.kind === 'generator' && <span class={`gen-level gen-level-${game.levels[piece.id]}`}>Lv{game.levels[piece.id]}</span>}
+                    {piece.kind === 'generator' && <span class={`gen-level gen-level-${levelOf(levels, piece.id)}`}>Lv{levelOf(levels, piece.id)}</span>}
                   </span>
                 )}
               </div>
@@ -229,8 +229,8 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         </span>
         {sold && (
           <span class="sell-held">
-            <span class="held-tile" aria-label={lookOf(sold, game.levels).name}>
-              <Icon look={lookOf(sold, game.levels)} />
+            <span class="held-tile" aria-label={lookOf(sold, levels).name}>
+              <Icon look={lookOf(sold, levels)} />
             </span>
             <span class="held-hint">
               点我买回 <Coin />

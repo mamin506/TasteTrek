@@ -1,25 +1,33 @@
 import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
 import {
+  CITY_IDS,
   GENERATOR_LEVELS,
   ORDER_SLOTS,
   TWO_ITEMS,
   chains,
+  chainsOf,
+  cities,
+  cityOf,
   generators,
+  generatorsOf,
+  isOpen,
   levelGift,
   levelRow,
   makerOf,
   nextLevel,
   orderLevels,
+  spanOf,
   unlockLevel,
   xpToNext,
   type ChainId,
+  type CityId,
   type GeneratorId,
   type GeneratorLevel,
   type Gift,
   type Look,
   type OrderSize,
 } from './content.ts'
-import { keyOf, record, totalOf, type Entry, type EntryKey, type Find } from './codex.ts'
+import { cityOfEntry, keyOf, record, totalOf, type Entry, type EntryKey, type Find } from './codex.ts'
 import { fullEnergy, gain, spend, type Energy } from './energy.ts'
 
 export const COLS = 7
@@ -41,35 +49,58 @@ export type Order = { readonly wants: readonly [Item] | readonly [Item, Item] }
 // One card per slot in ORDER_SLOTS, each card the size of its slot.
 export const ORDER_COUNT = ORDER_SLOTS.length
 
-// Each generator's level.
-export type Levels = Readonly<Record<GeneratorId, GeneratorLevel>>
+// The levels of a city's generators. A city lists each of its own generators and no other.
+// One not listed is at level 1, where every generator starts.
+export type Levels = Readonly<Partial<Record<GeneratorId, GeneratorLevel>>>
+
+export function levelOf(levels: Levels, id: GeneratorId): GeneratorLevel {
+  return levels[id] ?? 1
+}
 
 // The player's level ⭐, from 1, and the XP earned toward the next one, from 0 up to
 // xpToNext(level) - 1. Keeping the XP within the level means retuning the curve never takes a
 // level away.
 export type PlayerLevel = { readonly level: number; readonly xp: number }
 
-// Everything the merge game keeps between visits.
-export type Game = {
+// What each city keeps for itself. She leaves a city's board as it is and finds it so when she
+// comes back. Only the city's own pieces stand on its board, and only its chains are on its orders.
+export type CityState = {
   readonly board: Board
   // The last item sold, which buyBack returns for the price it sold for.
   readonly sold: Item | null
-  // A whole number, never below 0.
-  readonly coins: number
   // ORDER_COUNT orders, no two the same.
   readonly orders: readonly Order[]
   // The seed the next order is drawn from, a whole number in [0, 2^32).
   readonly orderSeed: number
-  // Each generator's level, which sets what a tap makes and how far its chain merges.
+  // Each of the city's generators' level, which sets what a tap makes and how far its chain merges.
   readonly levels: Levels
   // The random state the next tap on a generator rolls from, a whole number in [0, 2^32).
   readonly spawnSeed: number
+}
+
+// Everything the merge game keeps between visits: each city's own state, the city she is in,
+// and what she carries from city to city.
+export type Game = {
+  readonly currentCity: CityId
+  readonly cities: Readonly<Record<CityId, CityState>>
+  // A whole number, never below 0.
+  readonly coins: number
   // 体力, which each generator tap that makes an item spends.
   readonly energy: Energy
   readonly player: PlayerLevel
-  // Every 美食图鉴 entry she has found: each item that has been on her board and each
+  // Every 美食图鉴 entry she has found: each item that has been on one of her boards and each
   // generator level she has reached. It only grows.
   readonly found: ReadonlySet<EntryKey>
+}
+
+// The state of the city she is in.
+export function here(game: Game): CityState {
+  return game.cities[game.currentCity]
+}
+
+// `game` with `change` made to the state of `city`, by default the one she is in.
+function withCity(game: Game, change: Partial<CityState>, city: CityId = game.currentCity): Game {
+  return { ...game, cities: { ...game.cities, [city]: { ...game.cities[city], ...change } } }
 }
 
 // The generator level that lifts a chain's cap above a locked item.
@@ -96,13 +127,13 @@ export function generator(id: GeneratorId): Generator {
 
 // A generator looks like its current level.
 export function lookOf(piece: Piece, levels: Levels): Look {
-  return piece.kind === 'item' ? chains[piece.chain][piece.level - 1] : levelRow(piece.id, levels[piece.id])
+  return piece.kind === 'item' ? chains[piece.chain][piece.level - 1] : levelRow(piece.id, levelOf(levels, piece.id))
 }
 
 // The highest item of `chain` that merging can reach with the generators at `levels`.
 export function capOf(chain: ChainId, levels: Levels): number {
   const id = makerOf(chain)
-  return levelRow(id, levels[id]).itemCap
+  return levelRow(id, levelOf(levels, id)).itemCap
 }
 
 export type Merge = { readonly result: 'merged'; readonly item: Item } | { readonly result: 'locked'; readonly lock: Lock }
@@ -115,7 +146,7 @@ export function mergeOf(a: Piece | null, b: Piece | null, levels: Levels): Merge
   if (a.chain !== b.chain || a.level !== b.level || a.level >= chains[a.chain].length) return null
   if (a.level < capOf(a.chain, levels)) return { result: 'merged', item: item(a.chain, a.level + 1) }
   const id = makerOf(a.chain)
-  let level = levels[id]
+  let level = levelOf(levels, id)
   // The top level's cap is the top of the chain, which a.level is below, so this stops there.
   while (levelRow(id, level).itemCap <= a.level) level = nextLevel(level)!
   return { result: 'locked', lock: { generator: id, level } }
@@ -138,25 +169,31 @@ export function drop(board: Board, levels: Levels, from: Cell, to: Cell): DropOu
   return { board: put(board, [from, target], [to, moving]), result: 'swapped' }
 }
 
+// The board of the city she is in after a drop.
+export function withBoard(game: Game, board: Board): Game {
+  return withCity(game, { board })
+}
+
 export type SpawnOutcome = { result: 'spawned'; game: Game; at: Cell; item: Item } | { result: 'full' | 'noEnergy'; game: Game }
 
 // Puts an item of the generator's chain into the empty cell nearest the generator, by steps
 // along rows and columns, for one 体力 as of `now`. Ties go to the cell that comes first in
-// reading order. The item's level is rolled from spawnSeed with the odds of the generator's
-// level. A full board, or no 体力, rolls and spends nothing.
+// reading order. The item's level is rolled from the city's spawnSeed with the odds of the
+// generator's level. A full board, or no 体力, rolls and spends nothing.
 export function spawn(game: Game, from: Cell, now: number): SpawnOutcome {
-  const source = game.board[from]
+  const { board, levels, spawnSeed } = here(game)
+  const source = board[from]
   if (source?.kind !== 'generator') throw new Error(`no generator at cell ${from}`)
   let nearest: Cell | null = null
-  for (let at = 0 as Cell; at < game.board.length; at++) {
-    if (game.board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
+  for (let at = 0 as Cell; at < board.length; at++) {
+    if (board[at] === null && (nearest === null || steps(from, at) < steps(from, nearest))) nearest = at
   }
   if (nearest === null) return { result: 'full', game }
   const energy = spend(game.energy, now)
   if (energy === null) return { result: 'noEnergy', game }
-  const { value, next } = step(game.spawnSeed)
-  const made = item(generators[source.id].makes, levelFor(levelRow(source.id, game.levels[source.id]).odds, value))
-  return { result: 'spawned', at: nearest, item: made, game: { ...game, board: put(game.board, [nearest, made]), spawnSeed: next, energy } }
+  const { value, next } = step(spawnSeed)
+  const made = item(generators[source.id].makes, levelFor(levelRow(source.id, levelOf(levels, source.id)).odds, value))
+  return { result: 'spawned', at: nearest, item: made, game: { ...withCity(game, { board: put(board, [nearest, made]), spawnSeed: next }), energy } }
 }
 
 // The item level that `roll`, in [0, 1), lands on along the cumulative odds.
@@ -175,16 +212,19 @@ export type UpgradeOutcome =
   | { result: 'locked'; game: Game; playerLevel: number }
   | { result: 'notEnoughCoins'; game: Game; short: number }
 
-// Raises a generator one level for that level's upgradePrice, once the player has reached the
-// level that unlocks it. `playerLevel` is the level it needs, and `short` how many more coins.
+// Raises a generator one level in its own city for that level's upgradePrice, once the player
+// has reached the level that unlocks it. `playerLevel` is the level it needs, and `short` how
+// many more coins.
 export function upgrade(game: Game, id: GeneratorId): UpgradeOutcome {
-  const next = nextLevel(game.levels[id])
+  const city = generators[id].city
+  const { levels } = game.cities[city]
+  const next = nextLevel(levelOf(levels, id))
   if (next === null) return { result: 'maxLevel', game }
   const playerLevel = unlockLevel(id, next)
   if (game.player.level < playerLevel) return { result: 'locked', game, playerLevel }
   const price = levelRow(id, next).upgradePrice
   if (game.coins < price) return { result: 'notEnoughCoins', game, short: price - game.coins }
-  return { result: 'upgraded', price, game: { ...game, coins: game.coins - price, levels: { ...game.levels, [id]: next } } }
+  return { result: 'upgraded', price, game: { ...withCity(game, { levels: { ...levels, [id]: next } }, city), coins: game.coins - price } }
 }
 
 export function valueOf(item: Item): number {
@@ -196,10 +236,11 @@ export function rewardOf(order: Order): number {
   return Math.round(order.wants.reduce((sum, want) => sum + valueOf(want), 0) * 1.2)
 }
 
-// An order's XP is the number of merges its items took from level 1: 1 for a level-2 item, 3
-// for a level 3, 7 for a level 4. So it counts the work an order asks for, while merging itself pays nothing.
+// An order's XP is the number of merges its items took from level 1, times their city's scale:
+// 1 for a 东京 level-2 item, 3 for a level 3, 7 for a level 4. So it counts the work an order
+// asks for, while merging itself pays nothing.
 export function xpOf(order: Order): number {
-  return order.wants.reduce((sum, want) => sum + 2 ** (want.level - 1) - 1, 0)
+  return order.wants.reduce((sum, want) => sum + (2 ** (want.level - 1) - 1) * cities[cityOf(want.chain)].scale, 0)
 }
 
 // Selling pays half an item's value, rounded up, so even a level-1 item pays 1.
@@ -223,13 +264,13 @@ export function isReady(order: Order, board: Board): boolean {
   return collect(board, order.wants).held.every(Boolean)
 }
 
-// Draws an order of `size` unlike any in `avoid`, so two cards on screen never ask for the same
-// thing. Each want picks a chain, then a level that orderLevels gives for that chain's cap, so
-// an order never asks for an item its generator can't merge to yet. An easy or medium order
-// asks for two items TWO_ITEMS of the time.
-export function drawOrder(rng: Rng, size: OrderSize, levels: Levels, avoid: readonly Order[] = []): Order {
+// Draws an order of `size` from `city`'s chains, unlike any in `avoid`, so two cards on screen
+// never ask for the same thing. Each want picks one of the city's chains, then a level that
+// orderLevels gives for that chain's cap, so an order never asks for an item its generator
+// can't merge to yet. An easy or medium order asks for two items TWO_ITEMS of the time.
+export function drawOrder(rng: Rng, city: CityId, size: OrderSize, levels: Levels, avoid: readonly Order[] = []): Order {
   const want = () => {
-    const chain = pick(Object.keys(chains) as ChainId[], rng)
+    const chain = pick(chainsOf(city), rng)
     const { from, to } = orderLevels(size, capOf(chain, levels))
     return item(chain, from + Math.floor(rng() * (to - from + 1)))
   }
@@ -251,10 +292,11 @@ export function sameOrder(a: Order, b: Order): boolean {
   return a.wants.length === b.wants.length && a.wants.every((want, i) => want.chain === b.wants[i].chain && want.level === b.wants[i].level)
 }
 
-// Fills each empty slot with an order of its slot's size, drawn from `seed` for the generators
-// at `levels`, unlike every other order on the list and in `avoid`. With no empty slot the seed
-// is left as it is.
+// Fills each empty slot with an order of its slot's size, drawn from `seed` for `city`'s
+// generators at `levels`, unlike every other order on the list and in `avoid`. With no empty
+// slot the seed is left as it is.
 export function withOrders(
+  city: CityId,
   slots: readonly (Order | null)[],
   seed: number,
   levels: Levels,
@@ -264,12 +306,13 @@ export function withOrders(
   if (kept.length === slots.length) return { orders: kept, orderSeed: seed }
   const rng = seeded(seed)
   const orders: Order[] = []
-  for (const [i, slot] of slots.entries()) orders.push(slot ?? drawOrder(rng, ORDER_SLOTS[i], levels, [...avoid, ...kept, ...orders]))
+  for (const [i, slot] of slots.entries()) orders.push(slot ?? drawOrder(rng, city, ORDER_SLOTS[i], levels, [...avoid, ...kept, ...orders]))
   return { orders, orderSeed: nextSeed(rng) }
 }
 
-// The level reached and the gifts of every level passed on the way, added up.
-export type LevelUp = { readonly level: number; readonly gift: Gift }
+// The level reached, the gifts of every level passed on the way, added up, and the cities
+// those levels opened.
+export type LevelUp = { readonly level: number; readonly gift: Gift; readonly opened: readonly CityId[] }
 
 // Adds XP toward the next level. Each level passed pays its levelGift, as of `now` for the 体力.
 // `levelUp` is null when no level was passed.
@@ -286,9 +329,10 @@ export function gainXp(game: Game, amount: number, now: number): { game: Game; l
   }
   const player = { level, xp }
   if (level === game.player.level) return { game: { ...game, player }, levelUp: null }
+  const opened = CITY_IDS.filter((city) => !isOpen(city, game.player.level) && isOpen(city, level))
   return {
     game: { ...game, player, coins: game.coins + coins, energy: gain(game.energy, energy, now) },
-    levelUp: { level, gift: { energy, coins } },
+    levelUp: { level, gift: { energy, coins }, opened },
   }
 }
 
@@ -296,17 +340,18 @@ export type DeliverOutcome =
   | { result: 'delivered'; game: Game; earned: number; xp: number; levelUp: LevelUp | null }
   | { result: 'notReady'; game: Game }
 
-// Hands over a ready order: its items leave the board, its reward joins the coins, its XP goes
-// toward the next level, and a new order of the same size, unlike the other cards and unlike
-// the one just delivered, takes its place.
+// Hands over a ready order of the city she is in: its items leave the board, its reward joins
+// the coins, its XP goes toward the next level, and a new order of the same size, unlike the
+// other cards and unlike the one just delivered, takes its place.
 export function deliver(game: Game, index: number, now: number): DeliverOutcome {
-  const order = game.orders[index]
-  const { board, held } = collect(game.board, order.wants)
+  const city = here(game)
+  const order = city.orders[index]
+  const { board, held } = collect(city.board, order.wants)
   if (!held.every(Boolean)) return { result: 'notReady', game }
   const earned = rewardOf(order)
   const xp = xpOf(order)
-  const next = withOrders(game.orders.map((other, i) => (i === index ? null : other)), game.orderSeed, game.levels, [order])
-  const { game: leveled, levelUp } = gainXp({ ...game, board, coins: game.coins + earned, ...next }, xp, now)
+  const next = withOrders(game.currentCity, city.orders.map((other, i) => (i === index ? null : other)), city.orderSeed, city.levels, [order])
+  const { game: leveled, levelUp } = gainXp({ ...withCity(game, { board, ...next }), coins: game.coins + earned }, xp, now)
   return { result: 'delivered', earned, xp, levelUp, game: leveled }
 }
 
@@ -315,49 +360,77 @@ export type SellOutcome = { result: 'sold'; game: Game; price: number } | { resu
 // Sells an item off the board for sellPrice and keeps it as the one buyBack can return.
 // Generators and empty cells can't be sold.
 export function sell(game: Game, at: Cell): SellOutcome {
-  const piece = game.board[at]
+  const { board } = here(game)
+  const piece = board[at]
   if (piece?.kind !== 'item') return { result: 'refused', game }
   const price = sellPrice(piece)
-  return { result: 'sold', price, game: { ...game, board: put(game.board, [at, null]), sold: piece, coins: game.coins + price } }
+  return { result: 'sold', price, game: { ...withCity(game, { board: put(board, [at, null]), sold: piece }), coins: game.coins + price } }
 }
 
 export type BuyBackOutcome = { result: 'boughtBack'; game: Game; at: Cell } | { result: 'nothingSold' | 'short' | 'full'; game: Game }
 
 // Buys the last sold item back for what it sold for, into the first empty cell in reading order.
 export function buyBack(game: Game): BuyBackOutcome {
-  const { sold } = game
+  const { board, sold } = here(game)
   if (!sold) return { result: 'nothingSold', game }
   const price = sellPrice(sold)
   if (game.coins < price) return { result: 'short', game }
-  const at = game.board.indexOf(null)
+  const at = board.indexOf(null)
   if (at === -1) return { result: 'full', game }
-  return { result: 'boughtBack', at: at as Cell, game: { ...game, board: put(game.board, [at as Cell, sold]), sold: null, coins: game.coins - price } }
+  return { result: 'boughtBack', at: at as Cell, game: { ...withCity(game, { board: put(board, [at as Cell, sold]), sold: null }), coins: game.coins - price } }
 }
 
-// What she has in front of her now: each item on the board and every level of each generator up to its own.
-export function present(board: Board, levels: Levels): readonly EntryKey[] {
-  const items = board.flatMap((piece) => (piece?.kind === 'item' ? [keyOf(piece)] : []))
-  const tiers = (Object.keys(levels) as GeneratorId[]).flatMap((id) => GENERATOR_LEVELS.filter((level) => level <= levels[id]).map((level) => keyOf({ kind: 'generator', id, level })))
+export type TravelOutcome = { result: 'travelled'; game: Game } | { result: 'locked'; game: Game }
+
+// Takes her to `city` once she has reached its first level. Every city keeps its own state, so
+// she finds a board as she left it.
+export function travel(game: Game, city: CityId): TravelOutcome {
+  if (!isOpen(city, game.player.level)) return { result: 'locked', game }
+  return { result: 'travelled', game: { ...game, currentCity: city } }
+}
+
+// Where a city stands on her route: the one she is in, one whose levels she has passed, one
+// open to her, or one she hasn't reached.
+export type RouteState = 'current' | 'done' | 'open' | 'locked'
+
+export function routeState(game: Game, city: CityId): RouteState {
+  if (city === game.currentCity) return 'current'
+  if (!isOpen(city, game.player.level)) return 'locked'
+  const { start, levels } = spanOf(city)
+  return game.player.level >= start + levels ? 'done' : 'open'
+}
+
+// What she has in front of her in `city`: each item on its board and every level of each of
+// its generators up to its own.
+export function present(city: CityId, state: CityState): readonly EntryKey[] {
+  const items = state.board.flatMap((piece) => (piece?.kind === 'item' ? [keyOf(piece)] : []))
+  const tiers = generatorsOf(city).flatMap((id) =>
+    GENERATOR_LEVELS.filter((level) => level <= levelOf(state.levels, id)).map((level) => keyOf({ kind: 'generator', id, level })),
+  )
   return [...items, ...tiers]
 }
 
-// Finds whatever on the board or among the generator levels is new to the 美食图鉴 and pays
-// for it, as of `now` for the 体力. Run after every change that can make something: a spawn, a
-// merge, an upgrade. With nothing new it returns the same game.
+// Finds whatever in the city she is in is new to the 美食图鉴 and pays for it, as of `now` for
+// the 体力. Run after every change that can make something: a spawn, a merge, an upgrade, and
+// arriving in a city. With nothing new it returns the same game.
 export function discover(game: Game, now: number): { game: Game; finds: readonly Find[] } {
-  const { found, finds } = record(game.found, present(game.board, game.levels))
+  const { found, finds } = record(game.found, present(game.currentCity, here(game)))
   if (finds.length === 0) return { game, finds }
   const { coins, energy } = totalOf(finds)
   return { finds, game: { ...game, found, coins: game.coins + coins, energy: energy > 0 ? gain(game.energy, energy, now) : game.energy } }
 }
 
-// How the 美食图鉴 shows an entry: found, still to find, or out of reach for now. An item is out
-// of reach above its chain's cap, and a generator level before the player level that unlocks it.
+// How the 美食图鉴 shows an entry: found, still to find, or out of reach for now. Everything of
+// a city she hasn't reached is out of reach. Otherwise an item is out of reach above its chain's
+// cap in its city, and a generator level before the player level that unlocks it.
 export type EntryState = 'found' | 'unknown' | 'locked'
 
 export function entryState(game: Game, entry: Entry): EntryState {
   if (game.found.has(keyOf(entry))) return 'found'
-  const locked = entry.kind === 'item' ? entry.level > capOf(entry.chain, game.levels) : game.player.level < unlockLevel(entry.id, entry.level)
+  const city = cityOfEntry(entry)
+  if (!isOpen(city, game.player.level)) return 'locked'
+  const locked =
+    entry.kind === 'item' ? entry.level > capOf(entry.chain, game.cities[city].levels) : game.player.level < unlockLevel(entry.id, entry.level)
   return locked ? 'locked' : 'unknown'
 }
 
@@ -380,32 +453,44 @@ export function boardFrom(placements: readonly Placement[]): Board {
   )
 }
 
-// Both generators with room around them, and a few items to merge right away:
-// each chain has a level-1 pair, and the item that pair makes has a partner waiting.
-export const startingBoard: Board = boardFrom([
-  [1, 4, generator('riceBasket')],
-  [5, 4, generator('fishingRod')],
-  [2, 1, item('rice', 1)],
-  [4, 7, item('rice', 1)],
-  [0, 7, item('rice', 2)],
-  [4, 1, item('fish', 1)],
-  [2, 7, item('fish', 1)],
-  [6, 1, item('fish', 2)],
-])
+// How every city starts: its first generator left of centre and its second right, with room
+// around them, and a few items to merge right away. Each chain has a level-1 pair, and the item
+// that pair makes has a partner waiting. The first orders teach the loop, each the size of its
+// slot: the second chain's level 2 is on the board already; the board holds just what the first
+// chain's level 3 needs, so the next coins come from two merges; the second chain's level 3
+// takes a merge and a couple of taps; and the first chain's level 4 is the first big goal.
+export function startingCity(city: CityId): CityState {
+  const [left, right] = generatorsOf(city)
+  const [a, b] = [generators[left].makes, generators[right].makes]
+  return {
+    board: boardFrom([
+      [1, 4, generator(left)],
+      [5, 4, generator(right)],
+      [2, 1, item(a, 1)],
+      [4, 7, item(a, 1)],
+      [0, 7, item(a, 2)],
+      [4, 1, item(b, 1)],
+      [2, 7, item(b, 1)],
+      [6, 1, item(b, 2)],
+    ]),
+    sold: null,
+    orders: [orderOf([item(b, 2)]), orderOf([item(a, 3)]), orderOf([item(b, 3)]), orderOf([item(a, 4)])],
+    orderSeed: 1,
+    levels: { [left]: 1, [right]: 1 },
+    spawnSeed: 1,
+  }
+}
 
-// The first orders teach the loop, each the size of its slot: the 🐠 is on the board already,
-// the board holds just what the 🍚 needs, so the next coins come from two merges, the 🍥 takes
-// a merge and a couple of taps, and the 🍙 is the first big goal.
+const firstCity = CITY_IDS[0]
+const startingCities = Object.fromEntries(CITY_IDS.map((city) => [city, startingCity(city)])) as Record<CityId, CityState>
+
+// A new game starts in the first city, with every later city's start waiting for her arrival.
 export const startingGame: Game = {
-  board: startingBoard,
-  sold: null,
+  currentCity: firstCity,
+  cities: startingCities,
   coins: 0,
-  orders: [orderOf([item('fish', 2)]), orderOf([item('rice', 3)]), orderOf([item('fish', 3)]), orderOf([item('rice', 4)])],
-  orderSeed: 1,
-  levels: { riceBasket: 1, fishingRod: 1 },
-  spawnSeed: 1,
   energy: fullEnergy,
   player: { level: 1, xp: 0 },
-  // The starting board's items and each generator's first level.
-  found: new Set(present(startingBoard, { riceBasket: 1, fishingRod: 1 })),
+  // The first city's starting items and each of its generators' first level.
+  found: new Set(present(firstCity, startingCities[firstCity])),
 }

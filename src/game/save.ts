@@ -1,4 +1,4 @@
-import { GENERATOR_LEVELS, chains, generators, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { GENERATOR_LEVELS, chains, cityOf, generators, generatorsOf, xpToNext, type ChainId, type CityId, type GeneratorId, type GeneratorLevel } from './content.ts'
 import { ENTRIES, type EntryKey } from './codex.ts'
 import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
@@ -8,13 +8,15 @@ import {
   capOf,
   generator,
   item,
+  levelOf,
   orderOf,
   present,
   sameOrder,
-  startingBoard,
+  startingCity,
   startingGame,
   withOrders,
   type Board,
+  type CityState,
   type Game,
   type Item,
   type Levels,
@@ -40,7 +42,7 @@ type SaveFile = {
   coins: number
   orders: { wants: SavedItem[] }[]
   orderSeed: number
-  levels: Record<GeneratorId, GeneratorLevel>
+  levels: Partial<Record<GeneratorId, GeneratorLevel>>
   spawnSeed: number
   // The 体力 points, and the time in milliseconds since the epoch when they were true.
   energy: number
@@ -59,9 +61,9 @@ type Migration = (save: Raw) => Raw
 // bump VERSION, add the step from the old version here, and make parse read the new shape.
 const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Version 1 had no coins or orders, and called the sold item `recycled`. parse draws the orders.
-  1: ({ recycled, ...save }) => ({ ...save, sold: recycled, coins: 0, orders: [], orderSeed: startingGame.orderSeed }),
+  1: ({ recycled, ...save }) => ({ ...save, sold: recycled, coins: 0, orders: [], orderSeed: startingCity('tokyo').orderSeed }),
   // Version 2 had no generator levels. parse puts each generator it doesn't find at level 1.
-  2: (save) => ({ ...save, levels: {}, spawnSeed: startingGame.spawnSeed }),
+  2: (save) => ({ ...save, levels: {}, spawnSeed: startingCity('tokyo').spawnSeed }),
   // Version 3 had no 体力. It starts full, and parse dates it to the load.
   3: (save) => ({ ...save, energy: MAX_ENERGY }),
   // Version 4 had no player level. It starts at level 1 with no XP.
@@ -119,15 +121,16 @@ export function migrate(save: Raw, current: number = VERSION, steps: Readonly<Re
 }
 
 export function serialize(game: Game): string {
+  const tokyo = game.cities.tokyo
   const save: SaveFile = {
     version: VERSION,
-    board: game.board.map((piece) => piece && saved(piece)),
-    sold: game.sold && savedItem(game.sold),
+    board: tokyo.board.map((piece) => piece && saved(piece)),
+    sold: tokyo.sold && savedItem(tokyo.sold),
     coins: game.coins,
-    orders: game.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
-    orderSeed: game.orderSeed,
-    levels: game.levels,
-    spawnSeed: game.spawnSeed,
+    orders: tokyo.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
+    orderSeed: tokyo.orderSeed,
+    levels: { riceBasket: levelOf(tokyo.levels, 'riceBasket'), fishingRod: levelOf(tokyo.levels, 'fishingRod') },
+    spawnSeed: tokyo.spawnSeed,
     energy: game.energy.points,
     energyAt: game.energy.at,
     level: game.player.level,
@@ -154,25 +157,37 @@ export function parse(text: unknown, now: number): Game | null {
     return null
   }
   const save = isRaw(data) ? migrate(data) : null
-  if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
-  const { coins, orderSeed, spawnSeed, energy, energyAt, level, xp } = save
-  const levels = levelsOf(save.levels)
-  const slots: (Order | null)[] = []
-  for (let i = 0; i < ORDER_COUNT; i++) {
-    const order = Array.isArray(save.orders) ? orderFrom(save.orders[i], levels) : null
-    slots.push(order && !slots.some((slot) => slot && sameOrder(slot, order)) ? order : null)
-  }
-  const board = withEachGenerator(save.board.map(pieceOf))
+  const tokyo = save && cityFrom(save, 'tokyo')
+  if (!save || !tokyo) return null
+  const { coins, energy, energyAt, level, xp } = save
   return {
-    board,
-    sold: itemOf(save.sold),
+    currentCity: 'tokyo',
+    cities: { ...startingGame.cities, tokyo },
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
-    ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed, levels),
-    levels,
-    spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
     energy: energyOf(energy, energyAt, now),
     player: playerOf(level, xp),
-    found: foundOf(save.found, board, levels),
+    found: foundOf(save.found, 'tokyo', tokyo),
+  }
+}
+
+// A city's state as saved, or null when its board isn't COLS × ROWS cells. Inside, every piece
+// that isn't one of the city's real pieces is emptied, and the rest is repaired as parse says.
+function cityFrom(save: Raw, city: CityId): CityState | null {
+  if (!Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
+  const start = startingCity(city)
+  const { orderSeed, spawnSeed } = save
+  const levels = levelsOf(save.levels, city)
+  const slots: (Order | null)[] = []
+  for (let i = 0; i < ORDER_COUNT; i++) {
+    const order = Array.isArray(save.orders) ? orderFrom(save.orders[i], city, levels) : null
+    slots.push(order && !slots.some((slot) => slot && sameOrder(slot, order)) ? order : null)
+  }
+  return {
+    board: withEachGenerator(save.board.map((value) => pieceOf(value, city)), city),
+    sold: itemOf(save.sold, city),
+    ...withOrders(city, slots, isSeed(orderSeed) ? orderSeed : start.orderSeed, levels),
+    levels,
+    spawnSeed: isSeed(spawnSeed) ? spawnSeed : start.spawnSeed,
   }
 }
 
@@ -219,34 +234,32 @@ function savedItem(piece: Item): SavedItem {
   return { kind: 'item', chain: piece.chain, level: piece.level }
 }
 
-function itemOf(value: unknown): Item | null {
-  const piece = pieceOf(value)
+function itemOf(value: unknown, city: CityId): Item | null {
+  const piece = pieceOf(value, city)
   return piece?.kind === 'item' ? piece : null
 }
 
-// One or two items, each from level 2 up to its chain's cap, so an order never asks for an item she can't merge to.
-function orderFrom(value: unknown, levels: Levels): Order | null {
+// One or two of the city's items, each from level 2 up to its chain's cap, so an order never
+// asks for an item she can't merge to.
+function orderFrom(value: unknown, city: CityId, levels: Levels): Order | null {
   if (!isRaw(value) || !Array.isArray(value.wants)) return null
-  const wants = value.wants.map(itemOf)
+  const wants = value.wants.map((want) => itemOf(want, city))
   if (!wants.every((want) => want !== null && want.level >= 2 && want.level <= capOf(want.chain, levels))) return null
   return wants.length === 1 || wants.length === 2 ? orderOf(wants as [Item] | [Item, Item]) : null
 }
 
-// Every generator in content.ts, each at its saved level if that is a real one, else at level 1.
-function levelsOf(value: unknown): Levels {
+// Each of the city's generators, at its saved level if that is a real one, else at level 1.
+function levelsOf(value: unknown, city: CityId): Levels {
   const saved = isRaw(value) ? value : {}
-  const levelOf = (id: GeneratorId): GeneratorLevel => {
-    const level = saved[id]
-    return GENERATOR_LEVELS.includes(level as GeneratorLevel) ? (level as GeneratorLevel) : 1
-  }
-  return { riceBasket: levelOf('riceBasket'), fishingRod: levelOf('fishingRod') }
+  const levelOf = (level: unknown): GeneratorLevel => (GENERATOR_LEVELS.includes(level as GeneratorLevel) ? (level as GeneratorLevel) : 1)
+  return Object.fromEntries(generatorsOf(city).map((id) => [id, levelOf(saved[id])]))
 }
 
-// The entries in `value` that are real ones, and everything on `board` and up to `levels`,
-// which she can only have by finding it: a key the book doesn't know is dropped.
-function foundOf(value: unknown, board: Board, levels: Levels): ReadonlySet<EntryKey> {
+// The entries in `value` that are real ones, and everything in front of her in the city she is
+// in, which she can only have by finding it: a key the book doesn't know is dropped.
+function foundOf(value: unknown, city: CityId, state: CityState): ReadonlySet<EntryKey> {
   const saved = Array.isArray(value) ? value.filter((key): key is EntryKey => typeof key === 'string' && ENTRIES.has(key as EntryKey)) : []
-  return new Set([...saved, ...present(board, levels)])
+  return new Set([...saved, ...present(city, state)])
 }
 
 function energyOf(points: unknown, at: unknown, now: number): Energy {
@@ -269,20 +282,24 @@ function isSeed(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 2 ** 32
 }
 
-function pieceOf(value: unknown): Piece | null {
+// A piece of `city`: an item of one of its chains or one of its generators.
+function pieceOf(value: unknown, city: CityId): Piece | null {
   if (!isRaw(value)) return null
   const { kind, chain, level, id } = value
-  if (kind === 'item' && typeof chain === 'string' && Object.hasOwn(chains, chain)) {
+  if (kind === 'item' && typeof chain === 'string' && Object.hasOwn(chains, chain) && cityOf(chain as ChainId) === city) {
     const max = chains[chain as ChainId].length
     return typeof level === 'number' && Number.isInteger(level) && level >= 1 && level <= max ? item(chain as ChainId, level) : null
   }
-  if (kind === 'generator' && typeof id === 'string' && Object.hasOwn(generators, id)) return generator(id as GeneratorId)
+  if (kind === 'generator' && typeof id === 'string' && Object.hasOwn(generators, id) && generators[id as GeneratorId].city === city) {
+    return generator(id as GeneratorId)
+  }
   return null
 }
 
-// Each generator stands on the board exactly once. A repeat is dropped. A missing one, lost
-// to repair or new in content.ts, goes to its starting cell, or the first empty cell if that's taken.
-function withEachGenerator(cells: readonly (Piece | null)[]): Board {
+// Each of the city's generators stands on its board exactly once. A repeat is dropped. A missing
+// one, lost to repair or new in content.ts, goes to its starting cell, or the first empty cell if
+// that's taken.
+function withEachGenerator(cells: readonly (Piece | null)[], city: CityId): Board {
   const seen = new Set<GeneratorId>()
   const board = cells.map((piece) => {
     if (piece?.kind !== 'generator') return piece
@@ -290,9 +307,10 @@ function withEachGenerator(cells: readonly (Piece | null)[]): Board {
     seen.add(piece.id)
     return piece
   })
-  for (const id of Object.keys(generators) as GeneratorId[]) {
+  const start = startingCity(city).board
+  for (const id of generatorsOf(city)) {
     if (seen.has(id)) continue
-    const home = startingBoard.findIndex((piece) => piece?.kind === 'generator' && piece.id === id)
+    const home = start.findIndex((piece) => piece?.kind === 'generator' && piece.id === id)
     const at = home !== -1 && board[home] === null ? home : board.indexOf(null)
     if (at !== -1) board[at] = generator(id)
   }

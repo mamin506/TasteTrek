@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { Coin } from './coin.tsx'
 import { cities, generators, levelRow, makerOf, type CityId } from './game/content.ts'
 import { codexOf, entriesOf, keyOf, lookOfEntry, type Entry } from './game/codex.ts'
-import { entryState, valueOf, type Game } from './game/model.ts'
+import { entryState, levelOf, valueOf, type Game } from './game/model.ts'
 import { Icon } from './icon.tsx'
 
 // 美食图鉴: a full-screen sheet over the board. Each city has a tab with its progress, and each
@@ -112,7 +112,7 @@ function EntryCard({ game, entry, onClose }: { game: Game; entry: Entry; onClose
           <>
             <p class="codex-card-level">
               {generators[maker].name} Lv{entry.level}
-              {game.levels[maker] === entry.level && ' · 现在'}
+              {levelOf(game.cities[generators[maker].city].levels, maker) === entry.level && ' · 现在'}
             </p>
             <p class="codex-card-facts">
               <span class="codex-fact">可合成到第 {levelRow(maker, entry.level).itemCap} 级</span>

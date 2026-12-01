@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { chains } from './content.ts'
-import { COLS, ROWS, boardFrom, capOf, cell, discover, generator, item, orderOf, startingBoard, startingGame, type Game } from './model.ts'
+import { COLS, ROWS, boardFrom, capOf, cell, discover, generator, here, item, orderOf, startingCity, startingGame, type CityState, type Game } from './model.ts'
 import { MAX_ENERGY } from './energy.ts'
 import { DISCARDED_KEY, SAVE_KEY, clearSave, loadGame, migrate, parse, saveGame, serialize } from './save.ts'
 
@@ -12,7 +12,7 @@ const read = (text: unknown) => parse(text, NOW)
 // of them above its generator's cap (a 拉面 from before the 15-item chains), a 饭团 sold, coins
 // earned, four orders on the cards, and every item below the ones she has, and every
 // generator level she reached, found in the 美食图鉴.
-const game: Game = {
+const tokyo: CityState = {
   board: boardFrom([
     [0, 0, generator('fishingRod')],
     [6, 8, generator('riceBasket')],
@@ -23,11 +23,15 @@ const game: Game = {
     [5, 7, item('fish', 1)],
   ]),
   sold: item('rice', 4),
-  coins: 137,
   orders: [orderOf([item('fish', 3)]), orderOf([item('rice', 2), item('rice', 4)]), orderOf([item('rice', 2), item('rice', 2)]), orderOf([item('fish', 5)])],
   orderSeed: 2024,
   levels: { riceBasket: 3, fishingRod: 2 },
   spawnSeed: 31337,
+}
+const game: Game = {
+  currentCity: 'tokyo',
+  cities: { ...startingGame.cities, tokyo },
+  coins: 137,
   energy: { points: 37, at: NOW - 250_000 },
   player: { level: 4, xp: 57 },
   found: new Set([
@@ -57,6 +61,10 @@ type Stored = {
   xp: unknown
   found: unknown
 }
+// `game` with `change` made to its 东京.
+const withTokyo = (change: Partial<CityState>, rest: Partial<Game> = {}): Game => ({ ...game, ...rest, cities: { ...game.cities, tokyo: { ...tokyo, ...change } } })
+const startingBoard = startingCity('tokyo').board
+
 const stored = () => JSON.parse(serialize(game)) as Stored
 const text = (value: unknown) => JSON.stringify(value)
 
@@ -72,8 +80,8 @@ describe('serialize and parse', () => {
 
   test('keeps an item above its generator\'s cap', () => {
     // A level-2 fishing rod merges fish up to level 7.
-    expect(capOf('fish', game.levels)).toBe(7)
-    expect(read(serialize(game))!.board[cell(4, 4)]).toEqual(item('fish', 9))
+    expect(capOf('fish', tokyo.levels)).toBe(7)
+    expect(here(read(serialize(game))!).board[cell(4, 4)]).toEqual(item('fish', 9))
   })
 
   test('the stored form is version 7 with pieces and generators named by their content ids', () => {
@@ -152,7 +160,7 @@ describe('parse empties what is wrong inside a readable save', () => {
 
     const parsed = read(text(save))!
 
-    expect(parsed.board[cell(6, 0)]).toBeNull()
+    expect(here(parsed).board[cell(6, 0)]).toBeNull()
     expect(parsed).toEqual(game)
   })
 
@@ -165,8 +173,8 @@ describe('parse empties what is wrong inside a readable save', () => {
   ])('a sold %s leaves the zone empty and keeps the board', (_, bad) => {
     const parsed = read(text({ ...stored(), sold: bad }))!
 
-    expect(parsed.sold).toBeNull()
-    expect(parsed.board).toEqual(game.board)
+    expect(here(parsed).sold).toBeNull()
+    expect(here(parsed).board).toEqual(tokyo.board)
   })
 
   test.each([
@@ -196,27 +204,27 @@ describe('parse empties what is wrong inside a readable save', () => {
 
     const parsed = read(text(save))!
 
-    expect(parsed.orders[0]).toEqual(game.orders[0])
-    expect(parsed.orders[2]).toEqual(game.orders[2])
-    expect(parsed.orders[3]).toEqual(game.orders[3])
-    expect(parsed.orders[1].wants.every((want) => want.level >= 2 && want.level <= capOf(want.chain, game.levels))).toBe(true)
-    expect([game.orders[0], game.orders[2], game.orders[3]]).not.toContainEqual(parsed.orders[1])
-    expect(parsed.orderSeed).not.toBe(game.orderSeed)
+    expect(here(parsed).orders[0]).toEqual(tokyo.orders[0])
+    expect(here(parsed).orders[2]).toEqual(tokyo.orders[2])
+    expect(here(parsed).orders[3]).toEqual(tokyo.orders[3])
+    expect(here(parsed).orders[1].wants.every((want) => want.level >= 2 && want.level <= capOf(want.chain, tokyo.levels))).toBe(true)
+    expect([tokyo.orders[0], tokyo.orders[2], tokyo.orders[3]]).not.toContainEqual(here(parsed).orders[1])
+    expect(here(parsed).orderSeed).not.toBe(tokyo.orderSeed)
     expect(read(text(save))).toEqual(parsed)
   })
 
   test('missing orders are all drawn, four different ones', () => {
     const parsed = read(text({ ...stored(), orders: undefined }))!
 
-    expect(parsed.orders).toHaveLength(4)
-    expect(new Set(parsed.orders.map((order) => JSON.stringify(order))).size).toBe(4)
+    expect(here(parsed).orders).toHaveLength(4)
+    expect(new Set(here(parsed).orders.map((order) => JSON.stringify(order))).size).toBe(4)
   })
 
   test('an order missing from the end is drawn and the others stay', () => {
     const parsed = read(text({ ...stored(), orders: stored().orders.slice(0, 3) }))!
 
-    expect(parsed.orders.slice(0, 3)).toEqual(game.orders.slice(0, 3))
-    expect(parsed.orders).toHaveLength(4)
+    expect(here(parsed).orders.slice(0, 3)).toEqual(tokyo.orders.slice(0, 3))
+    expect(here(parsed).orders).toHaveLength(4)
   })
 
   test('the wants of an order are read in any order', () => {
@@ -234,8 +242,8 @@ describe('parse empties what is wrong inside a readable save', () => {
   ])('an order seed %s is replaced and the orders stay', (_, bad) => {
     const parsed = read(text({ ...stored(), orderSeed: bad }))!
 
-    expect(parsed.orders).toEqual(game.orders)
-    expect(parsed.orderSeed).toBe(startingGame.orderSeed)
+    expect(here(parsed).orders).toEqual(tokyo.orders)
+    expect(here(parsed).orderSeed).toBe(startingCity('tokyo').orderSeed)
   })
 
   test.each([
@@ -249,7 +257,7 @@ describe('parse empties what is wrong inside a readable save', () => {
   ])('a generator at %s is at level 1 and the rest stays', (_, bad) => {
     const parsed = read(text({ ...stored(), levels: { riceBasket: bad, fishingRod: 2 } }))
 
-    expect(parsed).toEqual({ ...game, levels: { riceBasket: 1, fishingRod: 2 } })
+    expect(parsed).toEqual(withTokyo({ levels: { riceBasket: 1, fishingRod: 2 } }))
   })
 
   test('a level for a generator content.ts does not know is dropped', () => {
@@ -261,7 +269,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['a list', [3, 2]],
     ['text', 'max'],
   ])('levels that are %s put every generator at level 1', (_, bad) => {
-    expect(read(text({ ...stored(), levels: bad }))).toEqual({ ...game, levels: { riceBasket: 1, fishingRod: 1 } })
+    expect(read(text({ ...stored(), levels: bad }))).toEqual(withTokyo({ levels: { riceBasket: 1, fishingRod: 1 } }))
   })
 
   test.each([
@@ -271,7 +279,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['text', '31337'],
     ['missing', undefined],
   ])('a spawn seed %s is replaced and the rest stays', (_, bad) => {
-    expect(read(text({ ...stored(), spawnSeed: bad }))).toEqual({ ...game, spawnSeed: startingGame.spawnSeed })
+    expect(read(text({ ...stored(), spawnSeed: bad }))).toEqual(withTokyo({ spawnSeed: startingCity('tokyo').spawnSeed }))
   })
 
   test.each([
@@ -330,7 +338,7 @@ describe('parse empties what is wrong inside a readable save', () => {
   })
 
   test('a 美食图鉴 key it does not know, or that is not text, is dropped and the rest stay', () => {
-    const parsed = read(text({ ...stored(), found: ['rice-2', 'rice-16', 'rice-0', 'bread-2', 'oven-1', 'fishingRod-8', 7, null, { kind: 'item' }, 'fish-12'] }))!
+    const parsed = read(text({ ...stored(), found: ['rice-2', 'rice-16', 'rice-0', 'taco-2', 'oven-1', 'fishingRod-8', 7, null, { kind: 'item' }, 'fish-12'] }))!
 
     expect([...parsed.found].toSorted()).toEqual(
       ['rice-2', 'fish-12', 'rice-1', 'rice-3', 'rice-7', 'fish-9', 'fish-1', 'riceBasket-1', 'riceBasket-2', 'riceBasket-3', 'fishingRod-1', 'fishingRod-2'].toSorted(),
@@ -363,8 +371,8 @@ describe('parse empties what is wrong inside a readable save', () => {
 
     const parsed = read(text(save))!
 
-    expect(parsed.board[cell(6, 0)]).toBeNull()
-    expect(parsed.board.filter((piece) => piece?.kind === 'generator')).toHaveLength(2)
+    expect(here(parsed).board[cell(6, 0)]).toBeNull()
+    expect(here(parsed).board.filter((piece) => piece?.kind === 'generator')).toHaveLength(2)
   })
 
   test('a missing generator goes back to its starting cell', () => {
@@ -373,8 +381,8 @@ describe('parse empties what is wrong inside a readable save', () => {
 
     const parsed = read(text(save))!
 
-    expect(parsed.board[cell(0, 0)]).toBeNull()
-    expect(parsed.board[cell(5, 4)]).toEqual(generator('fishingRod'))
+    expect(here(parsed).board[cell(0, 0)]).toBeNull()
+    expect(here(parsed).board[cell(5, 4)]).toEqual(generator('fishingRod'))
   })
 
   test('a missing generator whose starting cell is taken goes to the first empty cell', () => {
@@ -384,8 +392,8 @@ describe('parse empties what is wrong inside a readable save', () => {
 
     const parsed = read(text(save))!
 
-    expect(parsed.board[cell(5, 4)]).toEqual(item('fish', 2))
-    expect(parsed.board[cell(0, 0)]).toEqual(generator('fishingRod'))
+    expect(here(parsed).board[cell(5, 4)]).toEqual(item('fish', 2))
+    expect(here(parsed).board[cell(0, 0)]).toEqual(generator('fishingRod'))
   })
 })
 
@@ -414,12 +422,13 @@ const v5 = () => ({
 
 // What a save from before the 15-item chains loads as: `expected`, with four orders drawn afresh within the caps.
 function expectMigrated(parsed: Game | null, expected: Game) {
-  expect(parsed).toEqual({ ...expected, orders: parsed!.orders, orderSeed: parsed!.orderSeed })
-  expect(parsed!.orders).toHaveLength(4)
-  expect(new Set(parsed!.orders.map((order) => JSON.stringify(order))).size).toBe(4)
-  for (const want of parsed!.orders.flatMap((order) => order.wants)) {
+  const { orders, orderSeed } = here(parsed!)
+  expect(parsed).toEqual({ ...expected, cities: { ...expected.cities, tokyo: { ...here(expected), orders, orderSeed } } })
+  expect(orders).toHaveLength(4)
+  expect(new Set(here(parsed!).orders.map((order) => JSON.stringify(order))).size).toBe(4)
+  for (const want of here(parsed!).orders.flatMap((order) => order.wants)) {
     expect(want.level).toBeGreaterThanOrEqual(2)
-    expect(want.level).toBeLessThanOrEqual(capOf(want.chain, expected.levels))
+    expect(want.level).toBeLessThanOrEqual(capOf(want.chain, here(expected).levels))
   }
 }
 
@@ -450,7 +459,7 @@ describe('a version 6 save', () => {
   test('skips pieces and levels that are not real', () => {
     const save = v6()
     save.board[cell(6, 0)] = { kind: 'item', chain: 'rice', level: 99 }
-    save.board[cell(6, 1)] = { kind: 'item', chain: 'bread', level: 2 }
+    save.board[cell(6, 1)] = { kind: 'item', chain: 'taco', level: 2 }
 
     const parsed = read(text({ ...save, levels: { riceBasket: 3, fishingRod: 'two', oven: 4 } }))!
 
@@ -482,8 +491,8 @@ describe('a version 5 save', () => {
 
     const parsed = read(text({ ...save, sold: { kind: 'item', chain, level: from } }))!
 
-    expect(parsed.board[cell(6, 0)]).toEqual(item(chain, to))
-    expect(parsed.sold).toEqual(item(chain, to))
+    expect(here(parsed).board[cell(6, 0)]).toEqual(item(chain, to))
+    expect(here(parsed).sold).toEqual(item(chain, to))
     expect(chains[chain][to - 1].emoji).toBe(emoji)
   })
 
@@ -492,7 +501,7 @@ describe('a version 5 save', () => {
   })
 
   test.each([1, 2, 3] as const)('keeps a level-%i generator at that level', (level) => {
-    expect(read(text({ ...v5(), levels: { riceBasket: level, fishingRod: level } }))!.levels).toEqual({ riceBasket: level, fishingRod: level })
+    expect(here(read(text({ ...v5(), levels: { riceBasket: level, fishingRod: level } }))!).levels).toEqual({ riceBasket: level, fishingRod: level })
   })
 
   test('keeps a 🍱 that a level-1 basket cannot merge yet', () => {
@@ -501,15 +510,15 @@ describe('a version 5 save', () => {
 
     const parsed = read(text({ ...save, levels: { riceBasket: 1, fishingRod: 1 } }))!
 
-    expect(parsed.board[cell(6, 0)]).toEqual(item('rice', 10))
-    expect(capOf('rice', parsed.levels)).toBe(5)
+    expect(here(parsed).board[cell(6, 0)]).toEqual(item('rice', 10))
+    expect(capOf('rice', here(parsed).levels)).toBe(5)
   })
 
   test('empties an item at a level version 5 never had', () => {
     const save = v5()
     save.board[cell(6, 0)] = { kind: 'item', chain: 'fish', level: 4 }
 
-    expect(read(text(save))!.board[cell(6, 0)]).toBeNull()
+    expect(here(read(text(save))!).board[cell(6, 0)]).toBeNull()
   })
 
   test('then saves as version 7 and loads back the same', () => {
@@ -526,12 +535,12 @@ describe('a version 1 save', () => {
   test('keeps its board, its recycled item as the sold one, and starts with no coins and four drawn orders', () => {
     const parsed = read(text(v1))!
 
-    expect(parsed.board).toEqual(game.board)
-    expect(parsed.sold).toEqual(item('fish', 3))
+    expect(here(parsed).board).toEqual(tokyo.board)
+    expect(here(parsed).sold).toEqual(item('fish', 3))
     expect(parsed.coins).toBe(0)
     expect(parsed.player).toEqual({ level: 1, xp: 0 })
-    expect(parsed.orders).toHaveLength(4)
-    expect(new Set(parsed.orders.map((order) => JSON.stringify(order))).size).toBe(4)
+    expect(here(parsed).orders).toHaveLength(4)
+    expect(new Set(here(parsed).orders.map((order) => JSON.stringify(order))).size).toBe(4)
   })
 
   test('draws the same orders every time, and then saves as version 7', () => {
@@ -546,8 +555,8 @@ describe('a version 1 save', () => {
     // Version 1 stored the same cells, with 🍚 and 🍥 as level 2.
     const parsed = read(text({ version: 1, board: JSON.parse(serialize(startingGame)).board, recycled: null }))!
 
-    expect(parsed.board).toEqual(startingBoard.map((piece) => (piece?.kind === 'item' && piece.level === 2 ? item(piece.chain, 3) : piece)))
-    expect(parsed.sold).toBeNull()
+    expect(here(parsed).board).toEqual(startingBoard.map((piece) => (piece?.kind === 'item' && piece.level === 2 ? item(piece.chain, 3) : piece)))
+    expect(here(parsed).sold).toBeNull()
     expect(parsed.coins).toBe(0)
   })
 })
@@ -556,14 +565,17 @@ describe('a version 2 save', () => {
   const { levels, spawnSeed, energy, energyAt, level, xp, ...v2 } = { ...v5(), version: 2 }
 
   test('keeps its board, sold item, and coins, has every generator at level 1, full 体力, and player level 1', () => {
-    expectMigrated(read(text(v2)), {
-      ...game,
-      levels: { riceBasket: 1, fishingRod: 1 },
-      found: new Set([...game.found].filter((key) => !['riceBasket-2', 'riceBasket-3', 'fishingRod-2'].includes(key))),
-      spawnSeed: startingGame.spawnSeed,
-      energy: { points: MAX_ENERGY, at: NOW },
-      player: { level: 1, xp: 0 },
-    })
+    expectMigrated(
+      read(text(v2)),
+      withTokyo(
+        { levels: { riceBasket: 1, fishingRod: 1 }, spawnSeed: startingCity('tokyo').spawnSeed },
+        {
+          found: new Set([...game.found].filter((key) => !['riceBasket-2', 'riceBasket-3', 'fishingRod-2'].includes(key))),
+          energy: { points: MAX_ENERGY, at: NOW },
+          player: { level: 1, xp: 0 },
+        },
+      ),
+    )
   })
 
   test('then saves as version 7 and loads back the same', () => {

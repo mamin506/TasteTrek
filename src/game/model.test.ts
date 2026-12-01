@@ -22,12 +22,19 @@ import {
   sell,
   sellPrice,
   spawn,
-  startingBoard,
+  here,
+  routeState,
+  startingCity,
   startingGame,
+  travel,
+  withBoard,
   upgrade,
+  valueOf,
   withOrders,
   xpOf,
   type Board,
+  type Cell,
+  type CityState,
   type Game,
   type Levels,
   type Order,
@@ -38,8 +45,11 @@ import {
   GENERATOR_LEVELS,
   ORDER_SLOTS,
   chains,
+  chainsOf,
   cities,
   generators,
+  generatorsOf,
+  isOpen,
   levelGift,
   levelRow,
   orderLevels,
@@ -48,6 +58,7 @@ import {
   unlockLevel,
   xpToNext,
   type ChainId,
+  type CityId,
   type GeneratorId,
   type GeneratorLevel,
   type OrderSize,
@@ -264,8 +275,17 @@ describe('item lock', () => {
 // The moment of every tap, so 体力 has a clock to count from.
 const T = 1_800_000_000_000
 
+// A new game in 东京 with `change` made to 东京's state and `rest` to the rest of the game.
+const inTokyo = (change: Partial<CityState>, rest: Partial<Game> = {}): Game => ({
+  ...startingGame,
+  ...rest,
+  cities: { ...startingGame.cities, tokyo: { ...startingGame.cities.tokyo, ...change } },
+})
+
 // A game on `board` with the starting orders, `coins`, and nothing sold.
-const gameOn = (board: Board, coins = 0): Game => ({ ...startingGame, board, coins })
+const gameOn = (board: Board, coins = 0): Game => inTokyo({ board }, { coins })
+
+const startingBoard = startingCity('tokyo').board
 
 describe('spawn', () => {
   test('a level-1 generator makes a level-1 item of its chain in an empty neighbouring cell', () => {
@@ -274,8 +294,8 @@ describe('spawn', () => {
     const outcome = spawn(gameOn(board), b, T)
 
     expect(outcome).toMatchObject({ result: 'spawned', at: cell(3, 3), item: item('fish', 1) })
-    expect(outcome.game.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
-    expect(outcome.game.board[b]).toEqual({ kind: 'generator', id: 'fishingRod' })
+    expect(here(outcome.game).board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'fish', level: 1 })
+    expect(here(outcome.game).board[b]).toEqual({ kind: 'generator', id: 'fishingRod' })
   })
 
   test('ties between equally near cells go to the one first in reading order', () => {
@@ -373,14 +393,14 @@ describe('spawn', () => {
   function rates(level: GeneratorLevel, count: number, spawnSeed = 12345) {
     const board = boardFrom([[3, 4, generator('riceBasket')]])
     // 体力 well past the max, which never regenerates, so it lasts every tap.
-    let game: Game = { ...gameOn(board), levels: { riceBasket: level, fishingRod: 1 }, spawnSeed, energy: { points: 2 * count, at: 0 } }
+    let game = inTokyo({ board, levels: { riceBasket: level, fishingRod: 1 }, spawnSeed }, { energy: { points: 2 * count, at: 0 } })
     const made = Array.from({ length: chains.rice.length }, () => 0)
     for (let i = 0; i < count; i++) {
       const outcome = spawn(game, b, T)
       if (outcome.result !== 'spawned') throw new Error('the board filled up')
-      expect(outcome.game.board[outcome.at]).toEqual(outcome.item)
+      expect(here(outcome.game).board[outcome.at]).toEqual(outcome.item)
       made[outcome.item.level - 1]++
-      game = { ...outcome.game, board }
+      game = withBoard(outcome.game, board)
     }
     return made.map((n) => n / count)
   }
@@ -413,23 +433,23 @@ describe('spawn', () => {
   })
 
   test('the same random state makes the same item, and each tap moves the state on', () => {
-    const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), levels: { riceBasket: 3, fishingRod: 1 }, spawnSeed: 99 }
+    const game = inTokyo({ board: boardFrom([[3, 4, generator('riceBasket')]]), levels: { riceBasket: 3, fishingRod: 1 }, spawnSeed: 99 })
 
     const first = spawn(game, b, T)
     const again = spawn(game, b, T)
 
     expect(again).toEqual(first)
-    expect(first.game.spawnSeed).not.toBe(game.spawnSeed)
+    expect(here(first.game).spawnSeed).not.toBe(here(game).spawnSeed)
   })
 
   test("a tap rolls with the tapped generator's level, not another's", () => {
     const board = boardFrom([[3, 4, generator('fishingRod')]])
-    let game: Game = { ...gameOn(board), levels: { riceBasket: 3, fishingRod: 1 }, energy: { points: 1000, at: 0 } }
+    let game = inTokyo({ board, levels: { riceBasket: 3, fishingRod: 1 } }, { energy: { points: 1000, at: 0 } })
 
     for (let i = 0; i < 200; i++) {
       const outcome = spawn(game, b, T)
       expect(outcome).toMatchObject({ result: 'spawned', item: item('fish', 1) })
-      game = { ...outcome.game, board }
+      game = withBoard(outcome.game, board)
     }
   })
 })
@@ -460,7 +480,7 @@ describe('content', () => {
     for (const [i, row] of rows.entries()) {
       expect(row.odds.reduce((sum, percent) => sum + percent, 0)).toBe(100)
       expect(row.odds.length).toBeLessThanOrEqual(row.itemCap)
-      expect(row.icon).toBe(`/art/tokyo/${id}-${i + 1}.svg`)
+      expect(row.icon).toBe(`/art/${generators[id].city}/${id}-${i + 1}.svg`)
       if (i === 0) continue
       expect(row.upgradePrice).toBeGreaterThan(rows[i - 1].upgradePrice)
       expect(row.unlockAt).toBeGreaterThan(rows[i - 1].unlockAt)
@@ -493,16 +513,149 @@ describe('unlocks', () => {
     }
     expect(unlockLevel('fishingRod', 2)).toBe(2)
   })
+
+  test('巴黎 runs from level 11 to 20, the levels after 东京', () => {
+    expect(spanOf('paris')).toEqual({ start: 11, levels: 10 })
+    expect(playerLevelAt(spanOf('paris'), 1)).toBe(21)
+  })
+
+  test("巴黎's generator levels unlock at the same fractions of its own range", () => {
+    for (const id of ['flourSack', 'milkPail'] as const) {
+      expect(GENERATOR_LEVELS.map((level) => unlockLevel(id, level))).toEqual([11, 12, 13, 15, 16, 18, 19])
+    }
+  })
+})
+
+describe('cities', () => {
+  // A game at player `level`, in `city`, with plenty of coins and 体力.
+  const at = (level: number, city: CityId = 'tokyo'): Game => ({
+    ...startingGame,
+    currentCity: city,
+    coins: 1_000_000,
+    energy: { points: 1000, at: 0 },
+    player: { level, xp: 0 },
+  })
+
+  test('each city has two generators, and each generator makes one of its own chains', () => {
+    expect(generatorsOf('tokyo')).toEqual(['riceBasket', 'fishingRod'])
+    expect(generatorsOf('paris')).toEqual(['flourSack', 'milkPail'])
+    expect(chainsOf('paris')).toEqual(['bread', 'dairy'])
+  })
+
+  test('巴黎 opens at level 11 and not before', () => {
+    expect(isOpen('paris', 10)).toBe(false)
+    expect(isOpen('paris', 11)).toBe(true)
+    expect(isOpen('tokyo', 1)).toBe(true)
+  })
+
+  test('she cannot fly to 巴黎 before level 11', () => {
+    const game = at(10)
+
+    expect(travel(game, 'paris')).toEqual({ result: 'locked', game })
+  })
+
+  test('at level 11 she flies to 巴黎 and finds its fresh board with its two generators at level 1 and four orders', () => {
+    const { result, game } = travel(at(11), 'paris')
+
+    expect(result).toBe('travelled')
+    expect(game.currentCity).toBe('paris')
+    expect(here(game)).toEqual(startingCity('paris'))
+    const pieces = here(game).board.filter((piece) => piece !== null)
+    expect(pieces.filter((piece) => piece.kind === 'generator').map((piece) => piece.kind === 'generator' && piece.id).toSorted()).toEqual(['flourSack', 'milkPail'])
+    expect(pieces.every((piece) => piece.kind === 'generator' || ['bread', 'dairy'].includes(piece.chain))).toBe(true)
+    expect(here(game).levels).toEqual({ flourSack: 1, milkPail: 1 })
+    expect(here(game).orders).toHaveLength(ORDER_COUNT)
+    for (const order of here(game).orders) for (const want of order.wants) expect(['bread', 'dairy']).toContain(want.chain)
+  })
+
+  test('a spawn, a merge, a sale, a delivery, and an upgrade in 巴黎 leave 东京 exactly as it was', () => {
+    const tokyo = startingGame.cities.tokyo
+    let game = travel(at(12), 'paris').game
+    const flourSack = here(game).board.findIndex((piece) => piece?.kind === 'generator' && piece.id === 'flourSack') as Cell
+
+    const spawned = spawn(game, flourSack, T)
+    if (spawned.result !== 'spawned') throw new Error('no spawn')
+    game = spawned.game
+    // The starting board holds two 麦穗 at (2,1) and (4,7).
+    game = withBoard(game, drop(here(game).board, here(game).levels, cell(2, 1), cell(4, 7)).board)
+    game = sell(game, cell(4, 7)).game
+    game = deliver(game, 0, T).game
+    game = upgrade(game, 'flourSack').game
+
+    expect(here(game).levels).toEqual({ flourSack: 2, milkPail: 1 })
+    expect(here(game).board).not.toEqual(startingCity('paris').board)
+    expect(here(game).sold).toEqual(item('bread', 2))
+    expect(game.cities.tokyo).toBe(tokyo)
+  })
+
+  test('a move in 东京 leaves 巴黎 as it was', () => {
+    const paris = startingGame.cities.paris
+    const game = deliver(upgrade(at(12), 'riceBasket').game, 0, T).game
+
+    expect(here(game).levels).toEqual({ riceBasket: 2, fishingRod: 1 })
+    expect(game.cities.paris).toBe(paris)
+  })
+
+  test('coins, 体力, and XP earned in one city are there in the other', () => {
+    const arrived = travel(at(11), 'paris').game
+    // The 巴黎 starting board holds the 奶油 its first order wants.
+    const delivered = deliver(arrived, 0, T)
+    if (delivered.result !== 'delivered') throw new Error('not delivered')
+    const back = travel(delivered.game, 'tokyo').game
+
+    expect(back.coins).toBe(arrived.coins + delivered.earned)
+    expect(back.player.xp).toBe(delivered.xp)
+    expect(back.energy).toBe(delivered.game.energy)
+    expect(here(back)).toBe(startingGame.cities.tokyo)
+  })
+
+  test('flying away and back finds the board as she left it', () => {
+    const tokyo = inTokyo({ board: boardFrom([[0, 0, generator('riceBasket')], [3, 3, item('rice', 6)]]), sold: item('fish', 4) }, { player: { level: 11, xp: 0 } })
+
+    const back = travel(travel(tokyo, 'paris').game, 'tokyo').game
+
+    expect(back).toEqual(tokyo)
+  })
+
+  test('orders in 巴黎 ask only for its own chains, at every generator level', () => {
+    for (const level of GENERATOR_LEVELS) {
+      for (let seed = 1; seed <= 50; seed++) {
+        const { orders } = withOrders('paris', [null, null, null, null], seed, { flourSack: level, milkPail: level })
+        for (const order of orders) for (const want of order.wants) expect(['bread', 'dairy']).toContain(want.chain)
+      }
+    }
+  })
+
+  test("a 巴黎 generator's upgrade is locked until its own range's level, and a 东京 level doesn't count", () => {
+    expect(upgrade(at(11), 'flourSack')).toMatchObject({ result: 'locked', playerLevel: 12 })
+    expect(upgrade(at(12), 'flourSack')).toMatchObject({ result: 'upgraded', price: levelRow('flourSack', 2).upgradePrice })
+  })
+
+  test('a 巴黎 order pays five times the coins and XP of the same 东京 order', () => {
+    expect(cities.paris.scale).toBe(5)
+    expect(valueOf(item('bread', 3))).toBe(5 * valueOf(item('rice', 3)))
+    expect(rewardOf(orderOf([item('dairy', 4)]))).toBe(5 * rewardOf(orderOf([item('fish', 4)])))
+    expect(xpOf(orderOf([item('bread', 3)]))).toBe(15)
+  })
+
+  test('reaching level 11 opens 巴黎, and no other level up opens anything', () => {
+    expect(gainXp(at(10), xpToNext(10), T).levelUp).toMatchObject({ level: 11, opened: ['paris'] })
+    expect(gainXp(at(9), xpToNext(9), T).levelUp).toMatchObject({ level: 10, opened: [] })
+    expect(gainXp(at(11), xpToNext(11), T).levelUp).toMatchObject({ level: 12, opened: [] })
+  })
+
+  test('the route: 东京 current and 巴黎 locked, then open, then 东京 done once she flies', () => {
+    expect([routeState(at(1), 'tokyo'), routeState(at(1), 'paris')]).toEqual(['current', 'locked'])
+    expect([routeState(at(11), 'tokyo'), routeState(at(11), 'paris')]).toEqual(['current', 'open'])
+    expect([routeState(at(11, 'paris'), 'tokyo'), routeState(at(11, 'paris'), 'paris')]).toEqual(['done', 'current'])
+    expect(routeState(at(21), 'paris')).toBe('done')
+  })
 })
 
 describe('upgrade', () => {
   // A player far enough through 东京 that every level is unlocked, unless `player` says otherwise.
-  const at = (coins: number, riceBasket: GeneratorLevel, player = 50): Game => ({
-    ...startingGame,
-    coins,
-    levels: { riceBasket, fishingRod: 1 },
-    player: { level: player, xp: 0 },
-  })
+  const at = (coins: number, riceBasket: GeneratorLevel, player = 50): Game =>
+    inTokyo({ levels: { riceBasket, fishingRod: 1 } }, { coins, player: { level: player, xp: 0 } })
   const price = (level: GeneratorLevel) => levelRow('riceBasket', level).upgradePrice
 
   test.each([1, 2, 3, 4, 5, 6] as const)('a level-%i generator goes up one level for exactly the next level\'s price', (level) => {
@@ -511,8 +664,8 @@ describe('upgrade', () => {
 
     expect(outcome).toMatchObject({ result: 'upgraded', price: price(next) })
     expect(outcome.game.coins).toBe(37)
-    expect(outcome.game.levels).toEqual({ riceBasket: next, fishingRod: 1 })
-    expect(outcome.game.board).toBe(startingGame.board)
+    expect(here(outcome.game).levels).toEqual({ riceBasket: next, fishingRod: 1 })
+    expect(here(outcome.game).board).toBe(here(startingGame).board)
   })
 
   test('spending every last coin is allowed', () => {
@@ -553,7 +706,7 @@ describe('upgrade', () => {
   test('upgrading one generator leaves the other as it was', () => {
     const outcome = upgrade({ ...startingGame, coins: price(2), player: { level: 2, xp: 0 } }, 'fishingRod')
 
-    expect(outcome.game.levels).toEqual({ riceBasket: 1, fishingRod: 2 })
+    expect(here(outcome.game).levels).toEqual({ riceBasket: 1, fishingRod: 2 })
   })
 })
 
@@ -568,9 +721,9 @@ describe('sell', () => {
 
     expect(outcome).toMatchObject({ result: 'sold', price: 4 })
     expect(outcome.game.coins).toBe(9)
-    expect(outcome.game.sold).toEqual(item('rice', 3))
-    expect(outcome.game.board[b]).toBeNull()
-    expect(outcome.game.board[a]).toEqual(item('fish', 1))
+    expect(here(outcome.game).sold).toEqual(item('rice', 3))
+    expect(here(outcome.game).board[b]).toBeNull()
+    expect(here(outcome.game).board[a]).toEqual(item('fish', 1))
   })
 
   test('a 🌾 sells for 1', () => {
@@ -586,7 +739,7 @@ describe('sell', () => {
 
     const second = sell(first.game, a)
 
-    expect(second.game.sold).toEqual(item('fish', 2))
+    expect(here(second.game).sold).toEqual(item('fish', 2))
     expect(second.game.coins).toBe(4)
   })
 
@@ -626,9 +779,9 @@ describe('buyBack', () => {
 
     expect(outcome).toMatchObject({ result: 'boughtBack', at: cell(2, 0) })
     expect(outcome.game.coins).toBe(7)
-    expect(outcome.game.sold).toBeNull()
-    expect(outcome.game.board[cell(2, 0)]).toEqual(item('rice', 4))
-    expect(outcome.game.board.filter((piece) => piece !== null)).toHaveLength(3)
+    expect(here(outcome.game).sold).toBeNull()
+    expect(here(outcome.game).board[cell(2, 0)]).toEqual(item('rice', 4))
+    expect(here(outcome.game).board.filter((piece) => piece !== null)).toHaveLength(3)
   })
 
   test('with nothing sold, changes nothing', () => {
@@ -638,14 +791,14 @@ describe('buyBack', () => {
   })
 
   test('on a full board reports full and keeps the item and the coins', () => {
-    const game = { ...gameOn(fullBoard({ col: 0, row: 0 }, generator('riceBasket')), 10), sold: item('rice', 3) }
+    const game = inTokyo({ board: fullBoard({ col: 0, row: 0 }, generator('riceBasket')), sold: item('rice', 3) }, { coins: 10 })
 
     expect(buyBack(game)).toEqual({ result: 'full', game })
   })
 
   test('never leaves the coins below 0', () => {
     // 🍣 sold for 10; with only 9 coins left it can't be bought back.
-    const game = { ...gameOn(boardFrom([]), 9), sold: item('rice', 4) }
+    const game = inTokyo({ board: boardFrom([]), sold: item('rice', 4) }, { coins: 9 })
 
     expect(buyBack(game)).toEqual({ result: 'short', game })
   })
@@ -663,7 +816,7 @@ describe('deliver', () => {
     [4, 3, item('rice', 2)],
     [1, 1, item('fish', 3)],
   ])
-  const game: Game = { ...startingGame, board, coins: 5, orders: [other, ready, third, fourth], orderSeed: 99 }
+  const game = inTokyo({ board, orders: [other, ready, third, fourth], orderSeed: 99 }, { coins: 5 })
 
   test('takes the first wanted items in reading order and pays the reward', () => {
     const outcome = deliver(game, 1, NOW)
@@ -672,7 +825,7 @@ describe('deliver', () => {
     expect(rewardOf(ready)).toBe(7)
     expect(outcome.game.coins).toBe(12)
     // The two 🍚 on row 3 go, the one on the last row stays, and nothing else moves.
-    expect(outcome.game.board).toEqual(
+    expect(here(outcome.game).board).toEqual(
       boardFrom([
         [6, 8, item('rice', 2)],
         [0, 0, generator('riceBasket')],
@@ -682,7 +835,7 @@ describe('deliver', () => {
   })
 
   test('a new order of the same size takes the delivered one\'s place, unlike every order before it', () => {
-    const { game: next } = deliver(game, 1, NOW)
+    const next = here(deliver(game, 1, NOW).game)
 
     expect(next.orders).toHaveLength(4)
     expect(next.orders[0]).toEqual(other)
@@ -691,7 +844,7 @@ describe('deliver', () => {
     expect([other, ready, third, fourth]).not.toContainEqual(next.orders[1])
     // Slot 1 is medium, which at the level-1 cap of 5 is level 3.
     for (const want of next.orders[1].wants) expect(want.level).toBe(3)
-    expect(next.orderSeed).not.toBe(game.orderSeed)
+    expect(next.orderSeed).not.toBe(here(game).orderSeed)
   })
 
   test('delivering is reproducible from the same game', () => {
@@ -703,7 +856,7 @@ describe('deliver', () => {
   })
 
   test('an order wanting two of an item the board holds once is not ready', () => {
-    const one = { ...game, board: boardFrom([[0, 0, item('rice', 2)]]) }
+    const one = withBoard(game, boardFrom([[0, 0, item('rice', 2)]]))
 
     expect(deliver(one, 1, NOW)).toEqual({ result: 'notReady', game: one })
   })
@@ -719,14 +872,15 @@ describe('deliver', () => {
   test('an order that finishes a level levels up and pays the gift on top of the reward', () => {
     const outcome = deliver({ ...game, player: { level: 1, xp: 19 } }, 1, NOW)
 
-    expect(outcome).toMatchObject({ result: 'delivered', levelUp: { level: 2, gift: { energy: 20, coins: 40 } } })
+    expect(outcome).toMatchObject({ result: 'delivered', levelUp: { level: 2, gift: { energy: 20, coins: 40 }, opened: [] } })
     expect(outcome.game.player).toEqual({ level: 2, xp: 1 })
     expect(outcome.game.coins).toBe(5 + 7 + 40)
     expect(pointsAt(outcome.game.energy, NOW)).toBe(MAX_ENERGY + 20)
   })
 
   test('generators are never handed over', () => {
-    const { game: next } = deliver({ ...game, orders: [orderOf([item('fish', 3)]), ready, third, fourth] }, 0, NOW)
+    const more = inTokyo({ board, orders: [orderOf([item('fish', 3)]), ready, third, fourth], orderSeed: 99 })
+    const next = here(deliver(more, 0, NOW).game)
 
     expect(next.board[cell(0, 0)]).toEqual(generator('riceBasket'))
     expect(next.board[cell(1, 1)]).toBeNull()
@@ -747,6 +901,13 @@ describe('starting board', () => {
 
   test.each(['rice', 'fish'] as const)('has a level-1 %s pair to merge right away', (chain) => {
     expect(items(startingBoard).filter((piece) => piece.chain === chain && piece.level === 1).length).toBeGreaterThanOrEqual(2)
+  })
+
+  test("巴黎's board is laid out like 东京's, with its own generators and chains", () => {
+    const swap = { riceBasket: 'flourSack', fishingRod: 'milkPail', rice: 'bread', fish: 'dairy' } as const
+    const paris = startingBoard.map((piece) => piece && (piece.kind === 'item' ? item(swap[piece.chain as 'rice' | 'fish'], piece.level) : generator(swap[piece.id as 'riceBasket' | 'fishingRod'])))
+
+    expect(startingCity('paris').board).toEqual(paris)
   })
 })
 
@@ -808,7 +969,7 @@ describe('gainXp', () => {
   test('reaching a level exactly starts the next one at 0 XP and pays its gift', () => {
     const { game, levelUp } = gainXp(at(3, 50), 70, NOW)
 
-    expect(levelUp).toEqual({ level: 4, gift: { energy: 30, coins: 80 } })
+    expect(levelUp).toEqual({ level: 4, gift: { energy: 30, coins: 80 }, opened: [] })
     expect(game.player).toEqual({ level: 4, xp: 0 })
     expect(game.coins).toBe(180)
     expect(pointsAt(game.energy, NOW)).toBe(80)
@@ -822,7 +983,7 @@ describe('gainXp', () => {
     // 20 for level 2, 60 for level 3, 120 for level 4, then 5 more.
     const { game, levelUp } = gainXp(at(1, 0), 205, NOW)
 
-    expect(levelUp).toEqual({ level: 4, gift: { energy: 20 + 25 + 30, coins: 40 + 60 + 80 } })
+    expect(levelUp).toEqual({ level: 4, gift: { energy: 20 + 25 + 30, coins: 40 + 60 + 80 }, opened: [] })
     expect(game.player).toEqual({ level: 4, xp: 5 })
     expect(game.coins).toBe(100 + 180)
     expect(pointsAt(game.energy, NOW)).toBe(50 + 75)
@@ -875,7 +1036,7 @@ describe('drawOrder', () => {
   const sizes = ['easy', 'medium', 'big'] as const
   const orders = (seed: number, count: number, size: OrderSize = 'medium', levels: Levels = start) => {
     const rng = seeded(seed)
-    return Array.from({ length: count }, () => drawOrder(rng, size, levels))
+    return Array.from({ length: count }, () => drawOrder(rng, 'tokyo', size, levels))
   }
   // Every pair of generator levels, the rice basket's and the fishing rod's.
   const pairs = GENERATOR_LEVELS.flatMap((riceBasket) => GENERATOR_LEVELS.map((fishingRod): Levels => ({ riceBasket, fishingRod })))
@@ -930,7 +1091,7 @@ describe('drawOrder', () => {
     const rng = seeded(7)
 
     for (let i = 0; i < 500; i++) {
-      const order = drawOrder(rng, 'medium', start, avoid)
+      const order = drawOrder(rng, 'tokyo', 'medium', start, avoid)
       expect(avoid).not.toContainEqual(order)
       expect(order).toEqual(orderOf(order.wants))
     }
@@ -950,7 +1111,7 @@ describe('withOrders', () => {
     ['top generators', { riceBasket: 7, fishingRod: 7 }],
   ] as const)('fills the four cards with one easy, two medium, and one big order, for %s', (_, levels) => {
     for (let seed = 1; seed <= 200; seed++) {
-      const { orders } = withOrders(Array.from({ length: ORDER_COUNT }, () => null), seed, levels)
+      const { orders } = withOrders('tokyo', Array.from({ length: ORDER_COUNT }, () => null), seed, levels)
       expect(orders).toHaveLength(4)
       expect(ORDER_SLOTS).toEqual(['easy', 'medium', 'medium', 'big'])
       for (const [i, order] of orders.entries()) expect(inRange(order, ORDER_SLOTS[i], levels)).toBe(true)
@@ -963,11 +1124,12 @@ describe('starting game', () => {
   test('has no coins and four different orders, each the size of its card at level-1 generators', () => {
     expect(startingGame.coins).toBe(0)
     expect(startingGame.player).toEqual({ level: 1, xp: 0 })
-    expect(startingGame.orders).toHaveLength(4)
-    expect(new Set(startingGame.orders.map((order) => JSON.stringify(order))).size).toBe(4)
-    for (const [i, order] of startingGame.orders.entries()) {
+    const { orders, levels } = here(startingGame)
+    expect(orders).toHaveLength(4)
+    expect(new Set(orders.map((order) => JSON.stringify(order))).size).toBe(4)
+    for (const [i, order] of orders.entries()) {
       for (const want of order.wants) {
-        const { from, to } = orderLevels(ORDER_SLOTS[i], capOf(want.chain, startingGame.levels))
+        const { from, to } = orderLevels(ORDER_SLOTS[i], capOf(want.chain, levels))
         expect(want.level).toBeGreaterThanOrEqual(from)
         expect(want.level).toBeLessThanOrEqual(to)
       }

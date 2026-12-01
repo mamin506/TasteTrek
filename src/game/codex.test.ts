@@ -2,9 +2,16 @@ import { describe, expect, test } from 'vitest'
 import { codexOf, entriesOf, keyOf, record, type EntryKey } from './codex.ts'
 import { levelRow } from './content.ts'
 import { MAX_ENERGY } from './energy.ts'
-import { boardFrom, cell, discover, drop, entryState, generator, item, sell, spawn, startingGame, upgrade, type Game } from './model.ts'
+import { boardFrom, cell, discover, drop, entryState, generator, here, item, sell, spawn, startingCity, startingGame, travel, upgrade, withBoard, type CityState, type Game } from './model.ts'
 
 const NOW = 1_800_000_000_000
+
+// A new game in 东京 with `change` made to 东京's state and `rest` to the rest of the game.
+const inTokyo = (change: Partial<CityState>, rest: Partial<Game> = {}): Game => ({
+  ...startingGame,
+  ...rest,
+  cities: { ...startingGame.cities, tokyo: { ...startingGame.cities.tokyo, ...change } },
+})
 
 // Every 东京 entry but the ones named, as found.
 const allBut = (...missing: EntryKey[]): ReadonlySet<EntryKey> =>
@@ -41,20 +48,23 @@ describe('discover', () => {
       [0, 0, item('rice', 2)],
       [1, 0, item('rice', 2)],
     ])
-    const merged = drop(board, startingGame.levels, cell(0, 0), cell(1, 0))
-    const game = { ...startingGame, board: merged.board, coins: 7 }
+    const merged = drop(board, here(startingGame).levels, cell(0, 0), cell(1, 0))
+    const game = inTokyo({ board: merged.board }, { coins: 7 })
 
     const { game: next, finds } = discover(game, NOW)
 
     expect(finds).toEqual([{ kind: 'entry', entry: item('rice', 3), reward: { coins: 18, energy: 0 } }])
     expect(next.coins).toBe(7 + 18)
     expect(next.found.has('rice-3')).toBe(true)
-    expect(next.board).toBe(game.board)
+    expect(here(next).board).toBe(here(game).board)
   })
 
   test('a spawn of a new item finds it', () => {
     // A level-2 basket makes a 米粒 15% of the time, new to a game that has found only 稻穗.
-    const game: Game = { ...startingGame, board: boardFrom([[3, 4, generator('riceBasket')]]), levels: { riceBasket: 2, fishingRod: 1 }, found: new Set(['rice-1', 'riceBasket-1', 'riceBasket-2', 'fishingRod-1']) }
+    const game = inTokyo(
+      { board: boardFrom([[3, 4, generator('riceBasket')]]), levels: { riceBasket: 2, fishingRod: 1 } },
+      { found: new Set(['rice-1', 'riceBasket-1', 'riceBasket-2', 'fishingRod-1']) },
+    )
     const spawned = spawnUntil(game, 2)
 
     const { game: next, finds } = discover(spawned, NOW)
@@ -80,14 +90,14 @@ describe('discover', () => {
       [3, 4, generator('fishingRod')],
       [1, 4, generator('riceBasket')],
     ])
-    const first = discover({ ...startingGame, board }, NOW)
+    const first = discover(inTokyo({ board }), NOW)
     expect(first.finds).toHaveLength(1)
 
     expect(discover(first.game, NOW)).toEqual({ game: first.game, finds: [] })
 
     const sold = sell(first.game, cell(0, 0))
     expect(discover(sold.game, NOW).finds).toEqual([])
-    expect(discover({ ...sold.game, board }, NOW).finds).toEqual([])
+    expect(discover(withBoard(sold.game, board), NOW).finds).toEqual([])
   })
 
   test.each([
@@ -97,7 +107,7 @@ describe('discover', () => {
     [item('fish', 11), 500],
     [item('rice', 15), 2000],
   ])('finding %o pays %i coins', (found, coins) => {
-    const game = { ...startingGame, board: boardFrom([[0, 0, found]]) }
+    const game = inTokyo({ board: boardFrom([[0, 0, found]]) })
 
     expect(discover(game, NOW).finds).toEqual([{ kind: 'entry', entry: found, reward: { coins, energy: 0 } }])
   })
@@ -106,7 +116,7 @@ describe('discover', () => {
     [3, [20, 45]],
     [7, [20, 45, 80, 125, 180, 245]],
   ] as const)('reaching level %i of a generator found at level 1 pays each level on the way', (level, coins) => {
-    const game = { ...startingGame, levels: { riceBasket: level, fishingRod: 1 } as const }
+    const game = inTokyo({ levels: { riceBasket: level, fishingRod: 1 } })
 
     expect(discover(game, NOW).finds.map((find) => find.reward.coins)).toEqual(coins)
   })
@@ -118,20 +128,14 @@ describe('discover', () => {
       [2, 0, item('rice', 3)],
     ])
 
-    const { game, finds } = discover({ ...startingGame, board }, NOW)
+    const { game, finds } = discover(inTokyo({ board }), NOW)
 
     expect(finds.map((find) => find.kind === 'entry' && keyOf(find.entry))).toEqual(['rice-3', 'rice-5', 'fish-4'])
     expect(game.coins).toBe(18 + 50 + 32)
   })
 
   test('the last item of a chain also pays the chain bonus of coins and 体力, once', () => {
-    const game: Game = {
-      ...startingGame,
-      board: boardFrom([[0, 0, item('rice', 15)]]),
-      coins: 0,
-      energy: { points: 40, at: NOW },
-      found: allBut('rice-15', 'fish-15'),
-    }
+    const game = inTokyo({ board: boardFrom([[0, 0, item('rice', 15)]]) }, { coins: 0, energy: { points: 40, at: NOW }, found: allBut('rice-15', 'fish-15') })
 
     const { game: next, finds } = discover(game, NOW)
 
@@ -145,13 +149,7 @@ describe('discover', () => {
   })
 
   test('the last entry of the city pays the city bonus too, once, and 体力 may go past the max', () => {
-    const game: Game = {
-      ...startingGame,
-      board: boardFrom([[0, 0, item('fish', 15)]]),
-      coins: 0,
-      energy: { points: MAX_ENERGY, at: NOW },
-      found: allBut('fish-15'),
-    }
+    const game = inTokyo({ board: boardFrom([[0, 0, item('fish', 15)]]) }, { coins: 0, energy: { points: MAX_ENERGY, at: NOW }, found: allBut('fish-15') })
 
     const { game: next, finds } = discover(game, NOW)
 
@@ -163,7 +161,7 @@ describe('discover', () => {
   })
 
   test('a generator level that finishes the city pays the city bonus but no chain bonus', () => {
-    const game: Game = { ...startingGame, board: boardFrom([]), coins: 0, levels: { riceBasket: 7, fishingRod: 7 }, found: allBut('fishingRod-7') }
+    const game = inTokyo({ board: boardFrom([]), levels: { riceBasket: 7, fishingRod: 7 } }, { coins: 0, found: allBut('fishingRod-7') })
 
     expect(discover(game, NOW).finds.map((find) => find.kind)).toEqual(['entry', 'city'])
   })
@@ -183,7 +181,7 @@ describe('entryState', () => {
   })
 
   test('an upgrade lifts the cap, so more items are to find', () => {
-    const game = { ...startingGame, levels: { riceBasket: 2, fishingRod: 1 } as const }
+    const game = inTokyo({ levels: { riceBasket: 2, fishingRod: 1 } })
 
     expect([7, 8].map((level) => entryState(game, item('rice', level)))).toEqual(['unknown', 'locked'])
     expect(entryState(game, item('fish', 6))).toBe('locked')
@@ -194,19 +192,57 @@ describe('entryState', () => {
   })
 })
 
+describe('the 巴黎 book', () => {
+  // A game at player `level`, in 东京.
+  const at = (level: number): Game => ({ ...startingGame, player: { level, xp: 0 } })
+
+  test('has its own 44 entries: 面粉袋 and 奶桶, each with its chain', () => {
+    expect(codexOf('paris').map((section) => [section.generator, section.chain])).toEqual([
+      ['flourSack', 'bread'],
+      ['milkPail', 'dairy'],
+    ])
+    expect(entriesOf('paris')).toHaveLength(44)
+  })
+
+  test('is locked, every entry of it, until 巴黎 opens at level 11', () => {
+    for (const entry of entriesOf('paris')) expect(entryState(at(10), entry)).toBe('locked')
+  })
+
+  test('once 巴黎 opens, its items up to the level-1 cap are to find and its next generator level waits for level 12', () => {
+    expect([1, 5, 6].map((level) => entryState(at(11), item('bread', level)))).toEqual(['unknown', 'unknown', 'locked'])
+    expect(entryState(at(11), { kind: 'generator', id: 'milkPail', level: 2 })).toBe('locked')
+    expect(entryState(at(12), { kind: 'generator', id: 'milkPail', level: 2 })).toBe('unknown')
+  })
+
+  test('arriving in 巴黎 finds its starting items and generators and pays five times what 东京 pays for them', () => {
+    const arrived = travel(at(11), 'paris').game
+
+    const { game, finds } = discover(arrived, NOW)
+
+    expect(finds.map((find) => find.kind === 'entry' && keyOf(find.entry))).toEqual(['flourSack-1', 'bread-1', 'bread-2', 'milkPail-1', 'dairy-1', 'dairy-2'])
+    // 东京 pays 5 for a generator's first level and 2 and 8 for items 1 and 2.
+    expect(game.coins).toBe(arrived.coins + 5 * 2 * (5 + 2 + 8))
+    expect(here(game)).toEqual(startingCity('paris'))
+  })
+
+  test('a 巴黎 find never touches 东京', () => {
+    expect(discover(travel(at(11), 'paris').game, NOW).game.cities.tokyo).toBe(startingGame.cities.tokyo)
+  })
+})
+
 describe('record', () => {
   test('ignores keys that are not entries', () => {
     const found = new Set<EntryKey>(['rice-1'])
 
-    expect(record(found, ['rice-16', 'rice-0', 'bread-1' as EntryKey])).toEqual({ found, finds: [] })
+    expect(record(found, ['rice-16', 'rice-0', 'taco-1' as EntryKey])).toEqual({ found, finds: [] })
   })
 })
 
 // Taps the generator on `game`'s board until it makes an item of `level`, returning that game.
 function spawnUntil(game: Game, level: number): Game {
-  const at = game.board.findIndex((piece) => piece?.kind === 'generator')
+  const at = here(game).board.findIndex((piece) => piece?.kind === 'generator')
   for (let seed = 1; seed < 100; seed++) {
-    const outcome = spawn({ ...game, spawnSeed: seed }, at as ReturnType<typeof cell>, NOW)
+    const outcome = spawn({ ...game, cities: { ...game.cities, tokyo: { ...here(game), spawnSeed: seed } } }, at as ReturnType<typeof cell>, NOW)
     if (outcome.result === 'spawned' && outcome.item.level === level) return outcome.game
   }
   throw new Error(`no seed below 100 spawns level ${level}`)

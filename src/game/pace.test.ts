@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { GENERATOR_LEVELS, generators, type GeneratorId } from './content.ts'
+import { GENERATOR_LEVELS, generatorsOf } from './content.ts'
 import { PACE, playCity, quantile } from './pace.ts'
 
 // 东京's targets at the guessed pace in pace.ts: the first player levels within minutes, the
@@ -8,7 +8,7 @@ import { PACE, playCity, quantile } from './pace.ts'
 describe('东京 pace', () => {
   const runs = Array.from({ length: 50 }, (_, i) => playCity('tokyo', PACE, i + 1))
   const median = (minutes: (run: (typeof runs)[number]) => number) => quantile(runs.map(minutes), 0.5)
-  const ids = Object.keys(generators) as GeneratorId[]
+  const ids = generatorsOf('tokyo')
 
   test('level 2 comes within 3 minutes and level 3 within 10', () => {
     expect(median((run) => run.playerLevels.get(2)!)).toBeLessThanOrEqual(3)
