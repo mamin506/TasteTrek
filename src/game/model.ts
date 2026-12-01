@@ -1,6 +1,6 @@
 import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
-import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel, type Look } from './content.ts'
-import { fullEnergy, spend, type Energy } from './energy.ts'
+import { chains, generatorLevels, generators, levelGift, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel, type Gift, type Look } from './content.ts'
+import { fullEnergy, gain, spend, type Energy } from './energy.ts'
 
 export const COLS = 7
 export const ROWS = 9
@@ -20,6 +20,11 @@ export type Order = { readonly wants: readonly [Item] | readonly [Item, Item] }
 
 export const ORDER_COUNT = 3
 
+// The player's level ⭐, from 1, and the XP earned toward the next one, from 0 up to
+// xpToNext(level) - 1. Keeping the XP within the level means retuning the curve never takes a
+// level away.
+export type PlayerLevel = { readonly level: number; readonly xp: number }
+
 // Everything the merge game keeps between visits.
 export type Game = {
   readonly board: Board
@@ -37,6 +42,7 @@ export type Game = {
   readonly spawnSeed: number
   // 体力, which each generator tap that makes an item spends.
   readonly energy: Energy
+  readonly player: PlayerLevel
 }
 
 export type DropResult = 'merged' | 'moved' | 'swapped' | 'none'
@@ -144,6 +150,12 @@ export function rewardOf(order: Order): number {
   return Math.round(order.wants.reduce((sum, want) => sum + valueOf(want), 0) * 1.2)
 }
 
+// An order's XP is the number of merges its items took from level 1: 1 for a 🍚, 3 for a 🍙,
+// 7 for a 🍣. So it counts the work an order asks for, while merging itself pays nothing.
+export function xpOf(order: Order): number {
+  return order.wants.reduce((sum, want) => sum + 2 ** (want.level - 1) - 1, 0)
+}
+
 // Selling pays half an item's value, rounded up, so even a 🌾 pays 1.
 export function sellPrice(item: Item): number {
   return Math.ceil(valueOf(item) / 2)
@@ -203,17 +215,46 @@ export function withOrders(slots: readonly (Order | null)[], seed: number, avoid
   return { orders, orderSeed: nextSeed(rng) }
 }
 
-export type DeliverOutcome = { result: 'delivered'; game: Game; earned: number } | { result: 'notReady'; game: Game }
+// The level reached and the gifts of every level passed on the way, added up.
+export type LevelUp = { readonly level: number; readonly gift: Gift }
 
-// Hands over a ready order: its items leave the board, its reward joins the coins, and a new
-// order unlike the other cards, and unlike the one just delivered, takes its place.
-export function deliver(game: Game, index: number): DeliverOutcome {
+// Adds XP toward the next level. Each level passed pays its levelGift, as of `now` for the 体力.
+// `levelUp` is null when no level was passed.
+export function gainXp(game: Game, amount: number, now: number): { game: Game; levelUp: LevelUp | null } {
+  let { level, xp } = game.player
+  xp += amount
+  let energy = 0
+  let coins = 0
+  while (xp >= xpToNext(level)) {
+    xp -= xpToNext(level)
+    level++
+    energy += levelGift(level).energy
+    coins += levelGift(level).coins
+  }
+  const player = { level, xp }
+  if (level === game.player.level) return { game: { ...game, player }, levelUp: null }
+  return {
+    game: { ...game, player, coins: game.coins + coins, energy: gain(game.energy, energy, now) },
+    levelUp: { level, gift: { energy, coins } },
+  }
+}
+
+export type DeliverOutcome =
+  | { result: 'delivered'; game: Game; earned: number; xp: number; levelUp: LevelUp | null }
+  | { result: 'notReady'; game: Game }
+
+// Hands over a ready order: its items leave the board, its reward joins the coins, its XP goes
+// toward the next level, and a new order unlike the other cards, and unlike the one just
+// delivered, takes its place.
+export function deliver(game: Game, index: number, now: number): DeliverOutcome {
   const order = game.orders[index]
   const { board, held } = collect(game.board, order.wants)
   if (!held.every(Boolean)) return { result: 'notReady', game }
   const earned = rewardOf(order)
+  const xp = xpOf(order)
   const next = withOrders(game.orders.map((other, i) => (i === index ? null : other)), game.orderSeed, [order])
-  return { result: 'delivered', earned, game: { ...game, board, coins: game.coins + earned, ...next } }
+  const { game: leveled, levelUp } = gainXp({ ...game, board, coins: game.coins + earned, ...next }, xp, now)
+  return { result: 'delivered', earned, xp, levelUp, game: leveled }
 }
 
 export type SellOutcome = { result: 'sold'; game: Game; price: number } | { result: 'refused'; game: Game }
@@ -283,4 +324,5 @@ export const startingGame: Game = {
   levels: { riceBasket: 1, fishingRod: 1 },
   spawnSeed: 1,
   energy: fullEnergy,
+  player: { level: 1, xp: 0 },
 }

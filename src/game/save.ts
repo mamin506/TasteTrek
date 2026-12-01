@@ -117,6 +117,7 @@ export function parse(text: unknown, now: number): Game | null {
     levels: levelsOf(save.levels),
     spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
     energy: energyOf(energy, energyAt, now),
+    player: startingGame.player,
   }
 }
 

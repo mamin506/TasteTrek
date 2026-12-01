@@ -16,6 +16,7 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 | `npm test` | Runs the Vitest unit tests in `src/**/*.test.ts`. |
 | `npm run check` | Runs the Playwright checks in `e2e/` on WebKit, as an iPad in portrait and as an iPhone. |
 | `npm run difficulty` | Measures how hard 美食叠叠消 deals are. See [Tuning the 小游戏](#tuning-the-小游戏). |
+| `npm run levels` | Prints the XP, orders, and minutes to each player level. See [Tuning the level curve](#tuning-the-level-curve). |
 | `npm run icons` | Redraws the app icons in `public/` from `public/icon.svg`. See [The app icon](#the-app-icon). |
 
 ## The browser check
@@ -109,3 +110,13 @@ npm run difficulty
 ```
 
 The script deals 300 seeded games, plays each along its hidden order and with a greedy player that uses no tools, and prints the greedy win rate. It also prints how many tray slots the greedy player needed. To try other settings, pass `--tiles`, `--kinds`, or `--layers`. To move each setting one at a time, pass `--sweep`. To measure 困难, pass `--level hard`. `npm test` fails if the greedy win rate on 普通 leaves the 0.5% to 6% band. 困难 has no difficulty test on purpose.
+
+## Tuning the level curve
+
+Delivering an order earns XP ⭐ toward the player's level: one XP for each merge its items took from level 1, so 🍚 pays 1, 🍙 3, and 🍣 7. Merging itself pays no XP. `xpToNext` in `src/game/content.ts` sets the XP from each level to the next, 10 × level × (level + 1), and `levelGift` sets what reaching a level pays: ⚡ 10 + 5 × level, which can go past 100, and 20 × level coins. To see how long each level takes, run:
+
+```sh
+npm run levels
+```
+
+The script delivers 100,000 orders the way the cards come and measures the coins, XP, and 体力 an order takes on average. It then assumes 35 coins a minute of order play, the same guess the generator prices use, and prints the total XP, orders, minutes, and 体力 to each level, with the gifts paid so far. To try another pace, pass `--coins-per-min`. `npm test` fails if level 2 takes more than 3 minutes at that pace, level 3 more than 10, or level 10 less than 4 hours or more than 6.

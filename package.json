@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check": "playwright test",
     "difficulty": "node scripts/minigame-difficulty.ts",
-    "icons": "node scripts/render-icons.ts"
+    "icons": "node scripts/render-icons.ts",
+    "levels": "node scripts/levels.ts"
   },
   "dependencies": {
     "preact": "^11.2.0"

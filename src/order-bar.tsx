@@ -7,7 +7,7 @@ import { NUDGE, play } from './motion.ts'
 // tap hands them over for its coins. A tap on any other card gives a small nudge.
 export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
   function hand(index: number, card: HTMLElement) {
-    const outcome = deliver(game, index)
+    const outcome = deliver(game, index, Date.now())
     if (outcome.result === 'notReady') {
       play(card, NUDGE, { duration: 380, easing: 'ease-in-out' })
       return

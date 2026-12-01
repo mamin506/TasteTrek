@@ -45,3 +45,19 @@ export const generatorLevels = {
 } as const satisfies Record<number, { readonly odds: readonly number[]; readonly upgrade: number | null }>
 
 export type GeneratorLevel = keyof typeof generatorLevels
+
+// The player's level ⭐. Delivering an order earns XP, and xpToNext(level) XP takes the player
+// from `level` to the next: 20, 60, 120, 200, ... so reaching level n takes 10(n-1)n(n+1)/3 XP
+// in all. At the same pace as the generator prices that is about 2 minutes to level 2, 8 to
+// level 3, and 5 hours to level 10. `npm run levels` prints the whole table.
+export function xpToNext(level: number): number {
+  return 10 * level * (level + 1)
+}
+
+// What reaching a level pays: 体力, which may go past the max, and coins. Level 2 pays ⚡20
+// and 40 coins, and each level after pays ⚡5 and 20 coins more.
+export type Gift = { readonly energy: number; readonly coins: number }
+
+export function levelGift(level: number): Gift {
+  return { energy: 10 + 5 * level, coins: 20 * level }
+}

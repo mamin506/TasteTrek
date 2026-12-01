@@ -9,6 +9,7 @@ import {
   deliver,
   drawOrder,
   drop,
+  gainXp,
   generator,
   isReady,
   item,
@@ -21,13 +22,15 @@ import {
   startingBoard,
   startingGame,
   upgrade,
+  xpOf,
   type Board,
   type Game,
   type Piece,
 } from './model.ts'
-import { chains, generatorLevels, generators, type GeneratorLevel } from './content.ts'
+import { chains, generatorLevels, generators, levelGift, xpToNext, type GeneratorLevel } from './content.ts'
 import { MAX_ENERGY, pointsAt } from './energy.ts'
 
+const NOW = 1_800_000_000_000
 const a = cell(0, 0)
 const b = cell(3, 4)
 
@@ -485,7 +488,7 @@ describe('deliver', () => {
   const game: Game = { ...startingGame, board, coins: 5, orders: [other, ready, third], orderSeed: 99 }
 
   test('takes the first wanted items in reading order and pays the reward', () => {
-    const outcome = deliver(game, 1)
+    const outcome = deliver(game, 1, NOW)
 
     expect(outcome).toMatchObject({ result: 'delivered', earned: rewardOf(ready) })
     expect(rewardOf(ready)).toBe(7)
@@ -501,7 +504,7 @@ describe('deliver', () => {
   })
 
   test('a new order takes the delivered one\'s place, unlike every order before it', () => {
-    const { game: next } = deliver(game, 1)
+    const { game: next } = deliver(game, 1, NOW)
 
     expect(next.orders).toHaveLength(3)
     expect(next.orders[0]).toEqual(other)
@@ -511,21 +514,38 @@ describe('deliver', () => {
   })
 
   test('delivering is reproducible from the same game', () => {
-    expect(deliver(game, 1)).toEqual(deliver(game, 1))
+    expect(deliver(game, 1, NOW)).toEqual(deliver(game, 1, NOW))
   })
 
   test('an order the board cannot fill is not ready and changes nothing', () => {
-    expect(deliver(game, 2)).toEqual({ result: 'notReady', game })
+    expect(deliver(game, 2, NOW)).toEqual({ result: 'notReady', game })
   })
 
   test('an order wanting two of an item the board holds once is not ready', () => {
     const one = { ...game, board: boardFrom([[0, 0, item('rice', 2)]]) }
 
-    expect(deliver(one, 1)).toEqual({ result: 'notReady', game: one })
+    expect(deliver(one, 1, NOW)).toEqual({ result: 'notReady', game: one })
+  })
+
+  test('pays the order\'s XP toward the next level', () => {
+    const outcome = deliver({ ...game, player: { level: 2, xp: 10 } }, 1, NOW)
+
+    // Two 🍚 took one merge each.
+    expect(outcome).toMatchObject({ result: 'delivered', xp: 2, levelUp: null })
+    expect(outcome.game.player).toEqual({ level: 2, xp: 12 })
+  })
+
+  test('an order that finishes a level levels up and pays the gift on top of the reward', () => {
+    const outcome = deliver({ ...game, player: { level: 1, xp: 19 } }, 1, NOW)
+
+    expect(outcome).toMatchObject({ result: 'delivered', levelUp: { level: 2, gift: { energy: 20, coins: 40 } } })
+    expect(outcome.game.player).toEqual({ level: 2, xp: 1 })
+    expect(outcome.game.coins).toBe(5 + 7 + 40)
+    expect(pointsAt(outcome.game.energy, NOW)).toBe(MAX_ENERGY + 20)
   })
 
   test('generators are never handed over', () => {
-    const { game: next } = deliver(game, 0)
+    const { game: next } = deliver(game, 0, NOW)
 
     expect(next.board[cell(0, 0)]).toEqual(generator('riceBasket'))
     expect(next.board[cell(1, 1)]).toBeNull()
@@ -560,6 +580,83 @@ describe('coin values', () => {
 
   test('selling pays half the value rounded up, so every item pays at least 1', () => {
     expect([1, 2, 3, 4, 5].map((level) => sellPrice(item('rice', level)))).toEqual([1, 2, 4, 10, 25])
+  })
+})
+
+describe('order XP', () => {
+  test('is the merges its items took from level 1', () => {
+    // 🍚 1, 🍥 1, 🍙 3, 🍜 3, 🍣 7, 🍱 15.
+    expect(xpOf(orderOf([item('rice', 2)]))).toBe(1)
+    expect(xpOf(orderOf([item('fish', 2)]))).toBe(1)
+    expect(xpOf(orderOf([item('rice', 3)]))).toBe(3)
+    expect(xpOf(orderOf([item('fish', 3), item('rice', 4)]))).toBe(10)
+    expect(xpOf(orderOf([item('rice', 5)]))).toBe(15)
+  })
+})
+
+describe('level curve', () => {
+  test('each level takes ten times the level times the next level in XP', () => {
+    expect([1, 2, 3, 4, 5, 9].map(xpToNext)).toEqual([20, 60, 120, 200, 300, 900])
+  })
+
+  test('reaching level 10 takes 3300 XP in all', () => {
+    let total = 0
+    for (let level = 1; level < 10; level++) total += xpToNext(level)
+    expect(total).toBe(3300)
+  })
+
+  test('each level gift pays 5 more 体力 and 20 more coins than the one before', () => {
+    expect(levelGift(2)).toEqual({ energy: 20, coins: 40 })
+    expect(levelGift(3)).toEqual({ energy: 25, coins: 60 })
+    expect(levelGift(10)).toEqual({ energy: 60, coins: 200 })
+  })
+})
+
+describe('gainXp', () => {
+  const at = (level: number, xp: number): Game => ({ ...startingGame, coins: 100, energy: { points: 50, at: NOW }, player: { level, xp } })
+
+  test('XP short of the next level adds up and pays nothing', () => {
+    const { game, levelUp } = gainXp(at(3, 50), 69, NOW)
+
+    expect(levelUp).toBeNull()
+    expect(game.player).toEqual({ level: 3, xp: 119 })
+    expect(game.coins).toBe(100)
+    expect(pointsAt(game.energy, NOW)).toBe(50)
+  })
+
+  test('reaching a level exactly starts the next one at 0 XP and pays its gift', () => {
+    const { game, levelUp } = gainXp(at(3, 50), 70, NOW)
+
+    expect(levelUp).toEqual({ level: 4, gift: { energy: 30, coins: 80 } })
+    expect(game.player).toEqual({ level: 4, xp: 0 })
+    expect(game.coins).toBe(180)
+    expect(pointsAt(game.energy, NOW)).toBe(80)
+  })
+
+  test('XP past the level carries over into the next', () => {
+    expect(gainXp(at(1, 15), 12, NOW).game.player).toEqual({ level: 2, xp: 7 })
+  })
+
+  test('XP for several levels at once reports the last level and the gifts of every level passed', () => {
+    // 20 for level 2, 60 for level 3, 120 for level 4, then 5 more.
+    const { game, levelUp } = gainXp(at(1, 0), 205, NOW)
+
+    expect(levelUp).toEqual({ level: 4, gift: { energy: 20 + 25 + 30, coins: 40 + 60 + 80 } })
+    expect(game.player).toEqual({ level: 4, xp: 5 })
+    expect(game.coins).toBe(100 + 180)
+    expect(pointsAt(game.energy, NOW)).toBe(50 + 75)
+  })
+
+  test('the 体力 gift can go past the max', () => {
+    const full = { ...at(1, 19), energy: { points: MAX_ENERGY, at: 0 } }
+
+    expect(pointsAt(gainXp(full, 1, NOW).game.energy, NOW)).toBe(MAX_ENERGY + 20)
+  })
+
+  test('the 体力 gift counts in what came back since it was last counted', () => {
+    const resting = { ...at(1, 19), energy: { points: 50, at: NOW - 3 * 60_000 } }
+
+    expect(pointsAt(gainXp(resting, 1, NOW).game.energy, NOW)).toBe(50 + 3 + 20)
   })
 })
 
@@ -636,6 +733,7 @@ describe('drawOrder', () => {
 describe('starting game', () => {
   test('has no coins and three different orders, none wanting a level-1 item', () => {
     expect(startingGame.coins).toBe(0)
+    expect(startingGame.player).toEqual({ level: 1, xp: 0 })
     expect(startingGame.orders).toHaveLength(3)
     expect(new Set(startingGame.orders.map((order) => JSON.stringify(order))).size).toBe(3)
     expect(startingGame.orders.flatMap((order) => order.wants).every((want) => want.level >= 2)).toBe(true)

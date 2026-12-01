@@ -26,6 +26,7 @@ const game: Game = {
   levels: { riceBasket: 3, fishingRod: 2 },
   spawnSeed: 31337,
   energy: { points: 37, at: NOW - 250_000 },
+  player: { level: 1, xp: 0 },
 }
 
 // The stored JSON of `game`, as a plain object to break on purpose.
