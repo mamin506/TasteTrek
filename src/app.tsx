@@ -3,12 +3,13 @@ import { BoardView } from './board-view.tsx'
 import { CoinCounter } from './coins.tsx'
 import { EnergyCounter, EnergyEmpty } from './energy.tsx'
 import { gain } from './game/energy.ts'
-import { startingGame, type Game } from './game/model.ts'
+import { startingGame, type Game, type LevelUp } from './game/model.ts'
 import { loadGame, saveGame } from './game/save.ts'
 import { KitchenView } from './kitchen-view.tsx'
 import { LEVELS, type LevelId } from './minigame/deal.ts'
 import { MinigameView } from './minigame-view.tsx'
 import { OrderBar } from './order-bar.tsx'
+import { LevelBadge, LevelUpCard } from './player-level.tsx'
 
 // The 小游戏 button first asks for a level, then opens that game.
 type Minigame = { readonly step: 'closed' } | { readonly step: 'choosing' } | { readonly step: 'playing'; readonly level: LevelId }
@@ -22,6 +23,7 @@ export function App() {
   const close = () => setMinigame({ step: 'closed' })
   const [kitchen, setKitchen] = useState(false)
   const [noEnergy, setNoEnergy] = useState(false)
+  const [levelUp, setLevelUp] = useState<LevelUp | null>(null)
   return (
     <main class="game">
       <header class="masthead">
@@ -42,10 +44,11 @@ export function App() {
             <span class="head-label">厨房</span> 🧑‍🍳
           </button>
         </div>
+        <LevelBadge player={game.player} />
       </header>
       <div class="play-area">
         <div class="table">
-          <OrderBar game={game} onChange={setGame} />
+          <OrderBar game={game} onChange={setGame} onLevelUp={setLevelUp} />
           <BoardView game={game} onChange={setGame} onNoEnergy={() => setNoEnergy(true)} />
         </div>
       </div>
@@ -76,6 +79,7 @@ export function App() {
           onClose={() => setNoEnergy(false)}
         />
       )}
+      {levelUp && <LevelUpCard levelUp={levelUp} onClose={() => setLevelUp(null)} />}
       {kitchen && <KitchenView game={game} onChange={setGame} onClose={() => setKitchen(false)} />}
       {minigame.step === 'playing' && (
         <MinigameView

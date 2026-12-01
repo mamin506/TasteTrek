@@ -40,6 +40,9 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 500 on a disabled 升级 button.
 - With enough coins, 升级 does not take exactly its price, show the new level and odds on the card and as a Lv badge on the board's generator, and keep them after a reload, or the top level does not show 已满级 ✨.
 - The coins, 体力 with its countdown, the title, 小游戏, and 厨房 do not fit in one header row.
+- A fresh game does not show Lv1 with ⭐0/20, or the level row does not fit between the header row and the order cards, even at level 23.
+- An order card does not show its XP ⭐ next to its coins, or delivering it does not raise the XP by that much.
+- An order that finishes a level does not open 升级啦！ with the new level and its gifts (⚡+20 and 40 coins for Lv2), pay them into the 体力 and coins, and keep the new level after a reload.
 - A fresh game does not show ⚡100, a generator tap that makes an item does not spend one 体力, or the spent 体力 does not survive a reload.
 - A minute after a spend (on Playwright's fake clock) the point does not come back, or the countdown does not go away at 100.
 - With 0 体力, a generator tap makes an item, or does not open 体力用完啦 with a countdown to the next point, 等一会儿 to close it, and 玩小游戏赚体力 to open the level picker. On a full board the full-board hint shows instead.
@@ -62,7 +65,7 @@ To check a live deploy, set `BASE_URL`. The check then skips the local build and
 BASE_URL=https://your-deploy.vercel.app npm run check
 ```
 
-Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a save surviving a reload, opening the 小游戏, and opening 厨房. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
+Against `BASE_URL`, the check runs only the tests tagged `@live`: the title, one merge, one delivered order, a fresh game at Lv1, a save surviving a reload, opening the 小游戏, and opening 厨房. The full suite opens the site over 100 times in a few minutes, and Vercel's bot protection then answers this machine with a 403 security checkpoint. The full suite already runs locally before each push. Set `FULL=1` to run it against `BASE_URL` anyway.
 
 To add a check, write a spec in `e2e/` and import `test` and `expect` from `./fixtures.ts`. That fixture fails the test on any console error or page error.
 

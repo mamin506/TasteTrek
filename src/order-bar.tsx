@@ -1,11 +1,11 @@
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
-import { collect, deliver, lookOf, rewardOf, type Game, type Order } from './game/model.ts'
+import { collect, deliver, lookOf, rewardOf, xpOf, type Game, type LevelUp, type Order } from './game/model.ts'
 import { NUDGE, play } from './motion.ts'
 
 // The order cards above the board. A card whose items are all on the board shows ✓, and a
-// tap hands them over for its coins. A tap on any other card gives a small nudge.
-export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game) => void }) {
+// tap hands them over for its coins and XP ⭐. A tap on any other card gives a small nudge.
+export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: (game: Game) => void; onLevelUp: (levelUp: LevelUp) => void }) {
   function hand(index: number, card: HTMLElement) {
     const outcome = deliver(game, index, Date.now())
     if (outcome.result === 'notReady') {
@@ -14,6 +14,7 @@ export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game
     }
     flyCoins(card, outcome.earned)
     onChange(outcome.game)
+    if (outcome.levelUp) onLevelUp(outcome.levelUp)
   }
 
   return (
@@ -22,6 +23,7 @@ export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game
         const { held } = collect(game.board, order.wants)
         const ready = held.every(Boolean)
         const reward = rewardOf(order)
+        const xp = xpOf(order)
         return (
           <button
             type="button"
@@ -31,7 +33,8 @@ export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game
             data-order={index}
             data-ready={String(ready)}
             data-reward={reward}
-            aria-label={`订单：${order.wants.map((want) => lookOf(want).name).join('和')}，${reward} 金币${ready ? '，可以交付' : ''}`}
+            data-order-xp={xp}
+            aria-label={`订单：${order.wants.map((want) => lookOf(want).name).join('和')}，${reward} 金币，${xp} 经验${ready ? '，可以交付' : ''}`}
             onClick={(e) => hand(index, e.currentTarget)}
           >
             <span class="order-wants">
@@ -43,6 +46,7 @@ export function OrderBar({ game, onChange }: { game: Game; onChange: (game: Game
             </span>
             <span class="order-reward">
               <Coin /> {reward}
+              <span class="order-xp">⭐{xp}</span>
             </span>
             {ready && (
               <span class="order-check" aria-hidden="true">

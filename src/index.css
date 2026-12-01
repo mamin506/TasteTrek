@@ -38,13 +38,64 @@ body {
     max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-/* The coins and 体力 sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at the right. */
+/* The coins and 体力 sit at the left, the title stays centred, and the 小游戏 and 厨房 buttons sit at
+   the right. The player level gets a slim row of its own underneath. */
 .masthead {
   width: 100%;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   column-gap: 0.5rem;
+  row-gap: 0.4rem;
   align-items: center;
+}
+
+.player-level {
+  grid-column: 1 / -1;
+  justify-self: center;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.7rem 0 0.2rem;
+  border-radius: 0.75rem;
+  background: rgb(255 250 242 / 0.7);
+  box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.player-lv {
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  padding: 0 0.45rem;
+  border-radius: 0.575rem;
+  background: linear-gradient(180deg, #ffd978, #f5b53c);
+  color: #6b4310;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.player-bar {
+  width: 7rem;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: rgb(214 168 128 / 0.3);
+  overflow: hidden;
+}
+
+.player-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffcf5c, #f0a52c);
+  transition: width 400ms ease-out;
+}
+
+.player-xp {
+  color: var(--ink-soft);
+  font-weight: 600;
 }
 
 .title {
@@ -528,6 +579,12 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.order-xp {
+  margin-left: 0.35em;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+}
+
 .order-check {
   position: absolute;
   top: -0.45rem;
@@ -637,6 +694,64 @@ h1 {
   background: #f6e6d4;
   color: var(--ink);
   font: inherit;
+}
+
+/* 升级啦: a calm card with the new level and its gifts. */
+.level-up-star {
+  margin: 0;
+  font-size: 2.75rem;
+  line-height: 1.1;
+  animation: level-up-star 900ms ease-out;
+}
+
+@keyframes level-up-star {
+  from {
+    scale: 0.4;
+    rotate: -20deg;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.15;
+    rotate: 6deg;
+    opacity: 1;
+  }
+}
+
+.level-card .level-up-level {
+  color: #b9781a;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.level-card .level-up-gifts {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-up-gift {
+  padding: 0.35rem 0.8rem;
+  border-radius: 1rem;
+  background: rgb(255 238 196 / 0.85);
+}
+
+.level-up-ok {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-up-star {
+    animation: none;
+  }
+
+  .player-bar-fill {
+    transition: none;
+  }
 }
 
 /* 厨房: a full-screen sheet over the merge board, which stays mounted underneath. */
