@@ -33,7 +33,7 @@ export const cities = {
     badge: '🥐',
     story: '环球食谱自己翻到了新的一页，可颂、奶酪和马卡龙的香味从纸上飘出来。巴黎的厨房在等你！',
     levels: 10,
-    scale: 5,
+    scale: 6,
   },
 } as const satisfies Record<string, City>
 
@@ -151,16 +151,18 @@ const TOKYO_STEPS: Seven<GeneratorStep> = [
   { odds: [35, 35, 20, 10], upgradePrice: 4_500, unlockAt: 0.8, itemCap: 15 },
 ]
 
-// 巴黎's steps: the same odds, caps, and unlock points as 东京, at prices that grow with its
-// items' scale. She arrives with what is left from 东京, so the first upgrades come soon.
+// 巴黎's steps: the same odds, caps, and unlock points as 东京, at 东京's prices times 巴黎's
+// scale, since its items pay that much more. She arrives with what is left from 东京 (about
+// 7,000 coins), so each early level is bought the moment it unlocks, and the last Lv7 still
+// comes in the city's last fifth. Tuned with `npm run economy -- --city paris`.
 const PARIS_STEPS: Seven<GeneratorStep> = [
   { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
-  { odds: [85, 15], upgradePrice: 750, unlockAt: 0.1, itemCap: 7 },
-  { odds: [70, 25, 5], upgradePrice: 2_000, unlockAt: 0.2, itemCap: 9 },
-  { odds: [60, 30, 10], upgradePrice: 5_000, unlockAt: 0.4, itemCap: 11 },
-  { odds: [50, 32, 14, 4], upgradePrice: 10_000, unlockAt: 0.5, itemCap: 13 },
-  { odds: [42, 35, 17, 6], upgradePrice: 17_500, unlockAt: 0.7, itemCap: 14 },
-  { odds: [35, 35, 20, 10], upgradePrice: 22_500, unlockAt: 0.8, itemCap: 15 },
+  { odds: [85, 15], upgradePrice: 900, unlockAt: 0.1, itemCap: 7 },
+  { odds: [70, 25, 5], upgradePrice: 2_400, unlockAt: 0.2, itemCap: 9 },
+  { odds: [60, 30, 10], upgradePrice: 6_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 12_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 21_000, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 27_000, unlockAt: 0.8, itemCap: 15 },
 ]
 
 // Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose

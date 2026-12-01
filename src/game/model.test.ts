@@ -631,11 +631,12 @@ describe('cities', () => {
     expect(upgrade(at(12), 'flourSack')).toMatchObject({ result: 'upgraded', price: levelRow('flourSack', 2).upgradePrice })
   })
 
-  test('a 巴黎 order pays five times the coins and XP of the same 东京 order', () => {
-    expect(cities.paris.scale).toBe(5)
-    expect(valueOf(item('bread', 3))).toBe(5 * valueOf(item('rice', 3)))
-    expect(rewardOf(orderOf([item('dairy', 4)]))).toBe(5 * rewardOf(orderOf([item('fish', 4)])))
-    expect(xpOf(orderOf([item('bread', 3)]))).toBe(15)
+  test("a 巴黎 order pays its scale times the coins and XP of the same 东京 order", () => {
+    const { scale } = cities.paris
+    expect(scale).toBeGreaterThan(1)
+    expect(valueOf(item('bread', 3))).toBe(scale * 8)
+    expect(rewardOf(orderOf([item('dairy', 4)]))).toBe(scale * rewardOf(orderOf([item('fish', 4)])))
+    expect(xpOf(orderOf([item('bread', 3)]))).toBe(scale * 3)
   })
 
   test('reaching level 11 opens 巴黎, and no other level up opens anything', () => {

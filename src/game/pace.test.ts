@@ -32,3 +32,32 @@ describe('东京 pace', () => {
     expect(median((run) => Math.max(...ids.map((id) => run.upgrades[id].get(7)!)) / run.end)).toBeGreaterThanOrEqual(0.75)
   })
 })
+
+// 巴黎's targets, played after 东京 with the coins left from it: about as long as 东京 or a bit
+// longer, every generator level bought, and the last level 7 again a long goal.
+describe('巴黎 pace', () => {
+  const tokyo = quantile(Array.from({ length: 20 }, (_, i) => playCity('tokyo', PACE, i + 1).end), 0.5)
+  const runs = Array.from({ length: 20 }, (_, i) => playCity('paris', PACE, i + 1))
+  const median = (minutes: (run: (typeof runs)[number]) => number) => quantile(runs.map(minutes), 0.5)
+  const ids = generatorsOf('paris')
+
+  test('the city takes as long as 东京 to a third longer, and 4.5 to 6.5 hours', () => {
+    expect(median((run) => run.end)).toBeGreaterThanOrEqual(tokyo)
+    expect(median((run) => run.end)).toBeLessThanOrEqual(tokyo * 4 / 3)
+    expect(median((run) => run.end)).toBeGreaterThanOrEqual(4.5 * 60)
+    expect(median((run) => run.end)).toBeLessThanOrEqual(6.5 * 60)
+  })
+
+  test('the first level and upgrade in 巴黎 come within 40 minutes', () => {
+    expect(median((run) => run.playerLevels.get(12)!)).toBeLessThanOrEqual(40)
+    expect(median((run) => Math.min(...ids.map((id) => run.upgrades[id].get(2)!)))).toBeLessThanOrEqual(40)
+  })
+
+  test('every run buys every generator level before the city ends', () => {
+    for (const run of runs) for (const id of ids) for (const level of GENERATOR_LEVELS.slice(1)) expect(run.upgrades[id].has(level)).toBe(true)
+  })
+
+  test('the last level-7 upgrade is a long goal, in the last quarter of the city', () => {
+    expect(median((run) => Math.max(...ids.map((id) => run.upgrades[id].get(7)!)) / run.end)).toBeGreaterThanOrEqual(0.75)
+  })
+})

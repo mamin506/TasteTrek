@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { codexOf, entriesOf, keyOf, record, type EntryKey } from './codex.ts'
-import { levelRow } from './content.ts'
+import { cities, levelRow } from './content.ts'
 import { MAX_ENERGY } from './energy.ts'
 import { boardFrom, cell, discover, drop, entryState, generator, here, item, sell, spawn, startingCity, startingGame, travel, upgrade, withBoard, type CityState, type Game } from './model.ts'
 
@@ -214,14 +214,14 @@ describe('the 巴黎 book', () => {
     expect(entryState(at(12), { kind: 'generator', id: 'milkPail', level: 2 })).toBe('unknown')
   })
 
-  test('arriving in 巴黎 finds its starting items and generators and pays five times what 东京 pays for them', () => {
+  test("arriving in 巴黎 finds its starting items and generators and pays its scale times what 东京 pays for them", () => {
     const arrived = travel(at(11), 'paris').game
 
     const { game, finds } = discover(arrived, NOW)
 
     expect(finds.map((find) => find.kind === 'entry' && keyOf(find.entry))).toEqual(['flourSack-1', 'bread-1', 'bread-2', 'milkPail-1', 'dairy-1', 'dairy-2'])
     // 东京 pays 5 for a generator's first level and 2 and 8 for items 1 and 2.
-    expect(game.coins).toBe(arrived.coins + 5 * 2 * (5 + 2 + 8))
+    expect(game.coins).toBe(arrived.coins + cities.paris.scale * 2 * (5 + 2 + 8))
     expect(here(game)).toEqual(startingCity('paris'))
   })
 
