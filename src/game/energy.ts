@@ -1,8 +1,8 @@
-// 体力 ⚡: each generator tap that makes an item spends one point. Points come back one a
-// minute up to MAX_ENERGY, and a won 小游戏 pays more, even past the max.
+// 体力 ⚡: each generator tap that makes an item spends one point. Points come back one every
+// REGEN_MS up to MAX_ENERGY, and a won 小游戏 pays more, even past the max.
 
-export const MAX_ENERGY = 100
-export const REGEN_MS = 60_000
+export const MAX_ENERGY = 150
+export const REGEN_MS = 20_000
 
 // `points` was the energy at `at`, in milliseconds since the epoch. Below MAX_ENERGY it grows
 // by one every REGEN_MS after `at`, so it keeps growing while the app is closed. At or above

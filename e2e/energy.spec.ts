@@ -17,12 +17,12 @@ async function withEnergy(page: Page, points: number, url = '/') {
   await page.reload()
 }
 
-test('a fresh game shows ⚡100 in the header', { tag: '@live' }, async ({ page }) => {
+test('a fresh game shows a full ⚡150 in the header', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
 
-  await expect(energy(page)).toHaveAttribute('data-energy', '100')
+  await expect(energy(page)).toHaveAttribute('data-energy', '150')
   await expect(energy(page)).toContainText('⚡')
-  await expect(energy(page)).toContainText('100')
+  await expect(energy(page)).toContainText('150')
   await expect(energy(page).locator('.energy-timer')).toHaveCount(0)
   await expect(energy(page)).toBeInViewport({ ratio: 1 })
 })
@@ -34,26 +34,26 @@ test('a generator tap spends one 体力, which counts down to the next point and
   await basket(page).tap()
 
   await expect(items(page)).toHaveCount(before + 1)
-  await expect(energy(page)).toHaveAttribute('data-energy', '99')
-  await expect(energy(page).locator('.energy-timer')).toHaveText(/^[01]:\d\d$/)
+  await expect(energy(page)).toHaveAttribute('data-energy', '149')
+  await expect(energy(page).locator('.energy-timer')).toHaveText(/^0:[0-2]\d$/)
 
   await page.reload()
 
-  await expect(energy(page)).toHaveAttribute('data-energy', '99')
+  await expect(energy(page)).toHaveAttribute('data-energy', '149')
 })
 
-test('a minute after a tap the point comes back, and the countdown goes away at 100', async ({ page }) => {
+test('20 seconds after a tap the point comes back, and the countdown goes away at 150', async ({ page }) => {
   await page.clock.install()
   await page.goto('/')
   await basket(page).tap()
-  await expect(energy(page)).toHaveAttribute('data-energy', '99')
+  await expect(energy(page)).toHaveAttribute('data-energy', '149')
 
-  await page.clock.fastForward(30_000)
-  await expect(energy(page)).toHaveAttribute('data-energy', '99')
-  await expect(energy(page).locator('.energy-timer')).toHaveText(/^0:[23]\d$/)
+  await page.clock.fastForward(10_000)
+  await expect(energy(page)).toHaveAttribute('data-energy', '149')
+  await expect(energy(page).locator('.energy-timer')).toHaveText(/^0:(0\d|10)$/)
 
-  await page.clock.fastForward(31_000)
-  await expect(energy(page)).toHaveAttribute('data-energy', '100')
+  await page.clock.fastForward(11_000)
+  await expect(energy(page)).toHaveAttribute('data-energy', '150')
   await expect(energy(page).locator('.energy-timer')).toHaveCount(0)
 })
 
@@ -66,7 +66,7 @@ test('with no 体力 a tap makes nothing and opens a card with a countdown, a wa
 
   await expect(emptyCard(page)).toBeVisible()
   await expect(emptyCard(page)).toContainText('体力用完啦')
-  await expect(emptyCard(page).locator('[data-energy-wait]')).toHaveText(/^[01]:\d\d 后 \+1 ⚡$/)
+  await expect(emptyCard(page).locator('[data-energy-wait]')).toHaveText(/^0:[0-2]\d 后 \+1 ⚡$/)
   await expect(items(page)).toHaveCount(before)
   await expect(emptyCard(page).locator('.level-card')).toBeInViewport({ ratio: 1 })
 
@@ -118,7 +118,7 @@ test('out of 体力, winning a 普通 小游戏 pays ⚡+10, and the generator w
   await expect(energy(page)).toHaveAttribute('data-energy', '9')
 })
 
-test('winning 困难 pays ⚡+30, past 100, and nothing counts down above the max', async ({ page }) => {
+test('winning 困难 pays ⚡+30, past 150, and nothing counts down above the max', async ({ page }) => {
   await page.goto('/?seed=7')
   await page.getByRole('button', { name: '小游戏 🎮' }).tap()
   await page.locator('[data-pick-level="hard"]').tap()
@@ -127,6 +127,6 @@ test('winning 困难 pays ⚡+30, past 100, and nothing counts down above the ma
 
   await expect(page.locator('[data-result="won"]')).toContainText('获得 ⚡+30')
   await page.locator('[data-result="won"]').getByRole('button', { name: '返回' }).tap()
-  await expect(energy(page)).toHaveAttribute('data-energy', '130')
+  await expect(energy(page)).toHaveAttribute('data-energy', '180')
   await expect(energy(page).locator('.energy-timer')).toHaveCount(0)
 })

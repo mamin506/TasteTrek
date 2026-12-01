@@ -4,6 +4,7 @@
 //   npm run levels                         levels 2 to 15 at 35 coins a minute
 //   npm run levels -- --coins-per-min 20   a slower player
 //   npm run levels -- --top 30 --orders 200000 --seed 5
+import { MAX_ENERGY, REGEN_MS } from '../src/game/energy.ts'
 import { parseArgs } from 'node:util'
 import { levelTable, measureOrders } from '../src/game/pace.ts'
 
@@ -29,7 +30,7 @@ console.log(`  coins per order  ${means.coins.toFixed(2)}  (${again.coins.toFixe
 console.log(`  XP per order     ${means.xp.toFixed(2)}  (${again.xp.toFixed(2)})`)
 console.log(`  体力 per order   ${means.energy.toFixed(2)}  (${again.energy.toFixed(2)})  with level-1 generators`)
 console.log(`Guessed: ${coinsPerMinute} coins a minute of order play, so ${ordersPerMinute.toFixed(2)} orders, ${(ordersPerMinute * means.xp).toFixed(1)} XP, and ${(ordersPerMinute * means.energy).toFixed(1)} 体力 a minute.`)
-console.log(`体力 comes back 1 a minute, so past the first 100 this pace needs 小游戏 wins, gifts, or upgraded generators.\n`)
+console.log(`体力 comes back 1 every ${REGEN_MS / 1000}s (${60_000 / REGEN_MS} a minute), so past the first ${MAX_ENERGY} this pace needs 小游戏 wins, gifts, or upgraded generators.\n`)
 
 // 体力 used is what the orders take from level-1 generators. The gift columns add up every level-up gift so far.
 const header = ['level', 'total XP', 'orders', 'minutes', 'hours', 'energy used', 'gift energy', 'gift coins']

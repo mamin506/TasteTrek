@@ -140,7 +140,7 @@ test('a full tray asks to rescue with a tool, giving up ends the run, and 再来
   await expect(minigame).toHaveAttribute('data-status', 'lost')
   await expect(page.locator(trayTiles)).toHaveCount(5)
   await expect(minigame.locator('[data-reward]')).toHaveCount(0)
-  await expect(page.locator('.masthead [data-energy]')).toHaveAttribute('data-energy', '100')
+  await expect(page.locator('.masthead [data-energy]')).toHaveAttribute('data-energy', '150')
   await expect(page.getByRole('button', { name: '再来一局' })).toBeVisible()
   expect(await overflow(page)).toEqual({ x: 0, y: 0 })
 

@@ -68,7 +68,7 @@ test('an order that finishes level 1 shows 升级啦 with the Lv2 gifts, pays th
   await expect(levelUp(page).locator('[data-gift-coins] svg.coin')).toBeVisible()
   await expect(levelUp(page).locator('.level-card')).toBeInViewport({ ratio: 1 })
   await expect(coins(page)).toHaveAttribute('data-coins', String(4 + 40))
-  await expect(energy(page)).toHaveAttribute('data-energy', String(100 + 20))
+  await expect(energy(page)).toHaveAttribute('data-energy', String(150 + 20))
   await expect(badge(page)).toHaveAttribute('data-player-level', '2')
   await expect(badge(page)).toHaveAttribute('data-xp', '0')
 
@@ -82,7 +82,7 @@ test('an order that finishes level 1 shows 升级啦 with the Lv2 gifts, pays th
   await expect(badge(page)).toHaveAttribute('data-player-level', '2')
   await expect(badge(page)).toHaveAttribute('data-xp', '0')
   await expect(coins(page)).toHaveAttribute('data-coins', '44')
-  await expect(energy(page)).toHaveAttribute('data-energy', '120')
+  await expect(energy(page)).toHaveAttribute('data-energy', '170')
   await expect(levelUp(page)).toHaveCount(0)
 })
 

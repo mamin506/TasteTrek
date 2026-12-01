@@ -28,7 +28,7 @@ import {
   type Piece,
 } from './model.ts'
 import { chains, generatorLevels, generators, levelGift, xpToNext, type GeneratorLevel } from './content.ts'
-import { MAX_ENERGY, pointsAt } from './energy.ts'
+import { MAX_ENERGY, REGEN_MS, pointsAt } from './energy.ts'
 
 const NOW = 1_800_000_000_000
 const a = cell(0, 0)
@@ -253,7 +253,7 @@ describe('spawn', () => {
   test('with no 体力 a tap makes nothing and changes nothing', () => {
     const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), energy: { points: 0, at: T } }
 
-    const outcome = spawn(game, b, T + 59_999)
+    const outcome = spawn(game, b, T + REGEN_MS - 1)
 
     expect(outcome.result).toBe('noEnergy')
     expect(outcome.game).toEqual(game)
@@ -262,10 +262,10 @@ describe('spawn', () => {
   test('with no 体力, a point that came back makes an item', () => {
     const game: Game = { ...gameOn(boardFrom([[3, 4, generator('riceBasket')]])), energy: { points: 0, at: T } }
 
-    const outcome = spawn(game, b, T + 60_000)
+    const outcome = spawn(game, b, T + REGEN_MS)
 
     expect(outcome.result).toBe('spawned')
-    expect(pointsAt(outcome.game.energy, T + 60_000)).toBe(0)
+    expect(pointsAt(outcome.game.energy, T + REGEN_MS)).toBe(0)
   })
 
   test('spawning leaves the input game as it was', () => {
@@ -654,7 +654,7 @@ describe('gainXp', () => {
   })
 
   test('the 体力 gift counts in what came back since it was last counted', () => {
-    const resting = { ...at(1, 19), energy: { points: 50, at: NOW - 3 * 60_000 } }
+    const resting = { ...at(1, 19), energy: { points: 50, at: NOW - 3 * REGEN_MS } }
 
     expect(pointsAt(gainXp(resting, 1, NOW).game.energy, NOW)).toBe(50 + 3 + 20)
   })
