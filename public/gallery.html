@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fff4e4" />
-    <title>东京图鉴预览</title>
+    <title>图鉴预览</title>
     <style>
       :root {
         --ink: #5a3a28;
@@ -59,6 +59,13 @@
       }
 
       h2 {
+        margin: 2rem 0 0.75rem;
+        font-size: 1.5rem;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+
+      h3 {
         margin: 0 0 0.25rem;
         font-size: 1.25rem;
         letter-spacing: 0.08em;
@@ -167,37 +174,63 @@
   </head>
   <body>
     <main>
-      <h1>东京图鉴预览</h1>
-      <p class="lead">东京的两个生产器和它们做出的美食。<br />每一级都要比上一级更特别，在小格子里也要看得清。</p>
+      <h1>图鉴预览</h1>
+      <p class="lead">每座城市的两个生产器和它们做出的美食。<br />每一级都要比上一级更特别，在小格子里也要看得清。</p>
       <div id="gallery"></div>
     </main>
     <script>
-      // Names and ids follow docs/content-tokyo.md; scripts/shoot-gallery.ts checks that they still match.
-      const generators = [
+      // Names and ids follow docs/content-tokyo.md and docs/content-paris.md; scripts/shoot-gallery.ts checks that they still match.
+      const cities = [
         {
-          id: 'riceBasket',
-          name: '米篮',
-          chain: 'rice',
-          levels: ['草编小篮', '竹篮', '木米桶', '陶瓷米缸', '铜釜', '电饭煲', '智能料理机'],
-          items: ['稻穗', '米粒', '米饭', '饭团', '细卷', '手卷', '寿司', '军舰寿司', '寿司拼盘', '便当', '鳗鱼饭', '亲子丼', '樱花便当', '寿司船', '怀石料理'],
+          id: 'tokyo',
+          name: '东京',
+          generators: [
+            {
+              id: 'riceBasket',
+              name: '米篮',
+              chain: 'rice',
+              levels: ['草编小篮', '竹篮', '木米桶', '陶瓷米缸', '铜釜', '电饭煲', '智能料理机'],
+              items: ['稻穗', '米粒', '米饭', '饭团', '细卷', '手卷', '寿司', '军舰寿司', '寿司拼盘', '便当', '鳗鱼饭', '亲子丼', '樱花便当', '寿司船', '怀石料理'],
+            },
+            {
+              id: 'fishingRod',
+              name: '鱼竿',
+              chain: 'fish',
+              levels: ['竹竿', '木钓竿', '卷线钓竿', '碳纤维竿', '渔网', '小渔船', '声呐渔船'],
+              items: ['小鱼', '鱼片', '鱼板', '鱼丸', '天妇罗', '烤秋刀鱼', '味噌汤', '乌冬面', '拉面', '豚骨拉面', '海鲜丼', '关东煮', '寿喜烧', '刺身拼盘', '豪华刺身船'],
+            },
+          ],
         },
         {
-          id: 'fishingRod',
-          name: '鱼竿',
-          chain: 'fish',
-          levels: ['竹竿', '木钓竿', '卷线钓竿', '碳纤维竿', '渔网', '小渔船', '声呐渔船'],
-          items: ['小鱼', '鱼片', '鱼板', '鱼丸', '天妇罗', '烤秋刀鱼', '味噌汤', '乌冬面', '拉面', '豚骨拉面', '海鲜丼', '关东煮', '寿喜烧', '刺身拼盘', '豪华刺身船'],
+          id: 'paris',
+          name: '巴黎',
+          generators: [
+            {
+              id: 'flourSack',
+              name: '面粉袋',
+              chain: 'bread',
+              levels: ['面粉小袋', '面包篮', '石磨', '揉面台', '砖窑烤炉', '电烤箱', '智能烘焙机'],
+              items: ['麦穗', '面粉', '面团', '小圆面包', '法棍', '可颂', '巧克力可颂', '苹果派', '闪电泡芙', '马卡龙', '歌剧院蛋糕', '圣奥诺雷挞', '马卡龙塔', '泡芙塔', '凡尔赛甜点宴'],
+            },
+            {
+              id: 'milkPail',
+              name: '奶桶',
+              chain: 'dairy',
+              levels: ['小奶桶', '木奶桶', '搅乳器', '奶酪模具', '奶酪地窖', '冷藏柜', '智能奶酪工坊'],
+              items: ['牛奶', '奶油', '黄油', '奶酪', '法式吐司', '可丽饼', '洋葱汤', '舒芙蕾', '法式咸派', '焗蜗牛', '红酒炖牛肉', '香煎鸭胸', '马赛鱼汤', '法式大餐拼盘', '米其林套餐'],
+            },
+          ],
         },
       ]
 
-      const tile = (file, name, level, generator, named) =>
+      const tile = (city, file, name, level, generator, named) =>
         `<div class="cell"><div class="tile${generator ? ' generator' : ''}">` +
-        `<img src="art/tokyo/${file}.svg" alt="${name}" data-level="${level}" onerror="this.parentNode.classList.add('missing')" /></div>` +
+        `<img src="art/${city}/${file}.svg" alt="${name}" data-level="${level}" onerror="this.parentNode.classList.add('missing')" /></div>` +
         (named ? `<span class="level">Lv${level}</span><span class="name">${name}</span>` : '') +
         `</div>`
 
-      const levelTiles = (g, named) => g.levels.map((name, i) => tile(`${g.id}-${i + 1}`, name, i + 1, true, named))
-      const itemTiles = (g, named) => g.items.map((name, i) => tile(`${g.chain}-${i + 1}`, name, i + 1, false, named))
+      const levelTiles = (city, g, named) => g.levels.map((name, i) => tile(city, `${g.id}-${i + 1}`, name, i + 1, true, named))
+      const itemTiles = (city, g, named) => g.items.map((name, i) => tile(city, `${g.chain}-${i + 1}`, name, i + 1, false, named))
 
       const rowsOf = (tiles, size) => {
         const rows = []
@@ -205,19 +238,19 @@
         return rows
       }
 
-      document.getElementById('gallery').innerHTML = generators
-        .map(
-          (g) =>
-            `<section data-generator="${g.id}"><h2>${g.name} → ${g.items[0]}一族</h2>` +
-            `<p class="size">生产器 Lv1–7</p><div class="row generators">${levelTiles(g, true).join('')}</div>` +
-            `<p class="size">合成链 Lv1–15</p>` +
-            rowsOf(itemTiles(g, true), 5)
-              .map((row) => `<div class="row chain">${row.join('<span class="arrow">›</span>')}</div>`)
-              .join('') +
-            `<p class="size">小格子 44px</p>` +
-            `<div class="strip small">${levelTiles(g, false).join('')}</div>` +
-            `<div class="strip small">${itemTiles(g, false).join('')}</div></section>`,
-        )
+      const section = (city, g) =>
+        `<section data-city="${city}" data-generator="${g.id}"><h3>${g.name} → ${g.items[0]}一族</h3>` +
+        `<p class="size">生产器 Lv1–7</p><div class="row generators">${levelTiles(city, g, true).join('')}</div>` +
+        `<p class="size">合成链 Lv1–15</p>` +
+        rowsOf(itemTiles(city, g, true), 5)
+          .map((row) => `<div class="row chain">${row.join('<span class="arrow">›</span>')}</div>`)
+          .join('') +
+        `<p class="size">小格子 44px</p>` +
+        `<div class="strip small">${levelTiles(city, g, false).join('')}</div>` +
+        `<div class="strip small">${itemTiles(city, g, false).join('')}</div></section>`
+
+      document.getElementById('gallery').innerHTML = cities
+        .map((c) => `<h2>${c.name}</h2>` + c.generators.map((g) => section(c.id, g)).join(''))
         .join('')
     </script>
   </body>

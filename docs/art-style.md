@@ -1,6 +1,6 @@
 # Art style: Q1 圆一点
 
-Every item and generator icon follows these rules. The game's icons live in `public/art/tokyo/`, one folder per city, and `docs/content-tokyo.md` names each one. Copy the nearest icon of the same kind when you start a new one: a bowl from `fish-7.svg`, a boat from `rice-14.svg`, a rod from `fishingRod-2.svg`. The first samples are in `public/art/styles/q1/`.
+Every item and generator icon follows these rules. The game's icons live in one folder per city, `public/art/tokyo/` and `public/art/paris/`, and each city's content doc (`docs/content-tokyo.md`, `docs/content-paris.md`) names its icons. Copy the nearest icon of the same kind when you start a new one: a bowl from `fish-7.svg`, a boat from `rice-14.svg`, a rod from `fishingRod-2.svg`. The first samples are in `public/art/styles/q1/`.
 
 ## File
 
@@ -13,7 +13,7 @@ Every item and generator icon follows these rules. The game's icons live in `pub
 - Prefix every `id` with the folder and file name, as in `tokyo-rice-3-leaf`. Many icons share one page.
 - Name an item `<chain>-<level>.svg`, as in `rice-3.svg`, and a generator `<generator>-<level>.svg`, as in `riceBasket-2.svg`.
 
-Run `node scripts/shoot-gallery.ts <out-dir>` after every change. It fails on a file the content doc does not list, a wrong viewBox, text, emoji, an id without its prefix or used twice, XML an `img` tag cannot draw, a colour not in the palette below, a file over 5 KB, a drawing outside the box, a fill under 72%, or a centre more than 10 units off. It then screenshots `public/gallery.html` (东京图鉴预览) on an iPad and an iPhone, with every level at 85px and in a 44px strip. Look at the screenshots: the checks cannot tell a fish from a bowl. `node scripts/shoot-styles.ts <out-dir>` does the same for the style samples.
+Run `node scripts/shoot-gallery.ts <out-dir>` after every change. It fails on a file the content doc does not list, a wrong viewBox, text, emoji, an id without its prefix or used twice, XML an `img` tag cannot draw, a colour not in the palette below, a file over 5 KB, a drawing outside the box, a fill under 72%, or a centre more than 10 units off. It then screenshots `public/gallery.html` (图鉴预览) on an iPad and an iPhone, with every level of every city at 85px and in a 44px strip, and each generator's section on its own as `gallery-<city>-<device>-<generator>.png`. Look at the screenshots: the checks cannot tell a fish from a bowl. `node scripts/shoot-styles.ts <out-dir>` does the same for the style samples.
 
 ## Palette
 

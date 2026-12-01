@@ -1,6 +1,6 @@
-// Checks every 东京 icon in public/art/tokyo against the list in docs/content-tokyo.md and the file rules and
+// Checks every city's icons in public/art/<city> against its list in docs/content-<city>.md and the file rules and
 // palette in docs/art-style.md, then screenshots public/gallery.html in WebKit, on an iPad in portrait and on an iPhone,
-// into the given folder: the whole page, and each generator's section on its own.
+// into the given folder: the whole page, and each generator's section on its own as gallery-<city>-<device>-<generator>.png.
 //
 //   node scripts/shoot-gallery.ts <out-dir>
 import { readdir, readFile } from 'node:fs/promises'
@@ -13,39 +13,51 @@ if (!outDir) throw new Error('usage: node scripts/shoot-gallery.ts <out-dir>')
 
 const root = new URL('../', import.meta.url).pathname
 const publicDir = join(root, 'public')
-const artDir = join(publicDir, 'art/tokyo')
 // A level 13 to 15 showpiece carries more detail than the 3 KB a plain icon needs.
 const MAX_BYTES = 5 * 1024
 
-// Each generator section of the content doc holds two tables: the generator's levels, then its chain's items.
-const expected: { file: string; name: string }[] = []
-const doc = await readFile(join(root, 'docs/content-tokyo.md'), 'utf8')
-for (const [, generator, chain, body] of doc.matchAll(/^## .*?\(`(\w+)`\) makes the `(\w+)` chain\n([\s\S]*?)(?=^## )/gm)) {
-  const tables = body.split(/\n\s*\n/).filter((block) => block.trimStart().startsWith('|'))
-  const rows = (table: string) => [...table.matchAll(/^\| (\d+) \| ([^|]+?) \|/gm)].map(([, level, name]) => ({ level, name }))
-  for (const { level, name } of rows(tables[0])) expected.push({ file: `${generator}-${level}`, name })
-  for (const { level, name } of rows(tables[1])) expected.push({ file: `${chain}-${level}`, name })
-}
-if (expected.length !== 44) throw new Error(`docs/content-tokyo.md lists ${expected.length} icons, not 44`)
+// Each city's icons live in public/art/<city>/ and its content doc names them, in the order the gallery shows them.
+const cities = [
+  { id: 'tokyo', doc: 'docs/content-tokyo.md' },
+  { id: 'paris', doc: 'docs/content-paris.md' },
+]
 
 // Icons use only the colours the style guide names, so a new colour gets added there first.
 const palette = new Set((await readFile(join(root, 'docs/art-style.md'), 'utf8')).toLowerCase().match(/#[0-9a-f]{6}\b/g))
 
+const expected: { src: string; name: string }[] = []
+const missing: string[] = []
 const problems: string[] = []
 const icons: Icon[] = []
-const drawn = (await readdir(artDir).catch(() => [])).filter((file) => file.endsWith('.svg'))
-for (const file of drawn) {
-  const base = file.replace(/\.svg$/, '')
-  if (!expected.some((icon) => icon.file === base)) problems.push(`tokyo/${file}: not in docs/content-tokyo.md`)
-  const svg = await readFile(join(artDir, file), 'utf8')
-  for (const colour of new Set(svg.toLowerCase().match(/#[0-9a-f]{3,6}\b/g))) {
-    if (!palette.has(colour)) problems.push(`tokyo/${file}: colour ${colour} is not in the docs/art-style.md palette`)
+for (const city of cities) {
+  // Each generator section of the content doc holds two tables: the generator's levels, then its chain's items.
+  const listed: { file: string; name: string }[] = []
+  const doc = await readFile(join(root, city.doc), 'utf8')
+  for (const [, generator, chain, body] of doc.matchAll(/^## .*?\(`(\w+)`\) makes the `(\w+)` chain\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)) {
+    const tables = body.split(/\n\s*\n/).filter((block) => block.trimStart().startsWith('|'))
+    const rows = (table: string) => [...table.matchAll(/^\| (\d+) \| ([^|]+?) \|/gm)].map(([, level, name]) => ({ level, name }))
+    for (const { level, name } of rows(tables[0])) listed.push({ file: `${generator}-${level}`, name })
+    for (const { level, name } of rows(tables[1])) listed.push({ file: `${chain}-${level}`, name })
   }
-  if (svg.length > MAX_BYTES) problems.push(`tokyo/${file}: ${svg.length} bytes, over ${MAX_BYTES}`)
-  icons.push({ name: `tokyo/${file}`, idPrefix: `tokyo-${base}-`, svg })
+  if (listed.length !== 44) throw new Error(`${city.doc} lists ${listed.length} icons, not 44`)
+  expected.push(...listed.map(({ file, name }) => ({ src: `art/${city.id}/${file}.svg`, name })))
+
+  const artDir = join(publicDir, 'art', city.id)
+  const drawn = (await readdir(artDir).catch(() => [])).filter((file) => file.endsWith('.svg'))
+  for (const file of drawn) {
+    const base = file.replace(/\.svg$/, '')
+    if (!listed.some((icon) => icon.file === base)) problems.push(`${city.id}/${file}: not in ${city.doc}`)
+    const svg = await readFile(join(artDir, file), 'utf8')
+    for (const colour of new Set(svg.toLowerCase().match(/#[0-9a-f]{3,6}\b/g))) {
+      if (!palette.has(colour)) problems.push(`${city.id}/${file}: colour ${colour} is not in the docs/art-style.md palette`)
+    }
+    if (svg.length > MAX_BYTES) problems.push(`${city.id}/${file}: ${svg.length} bytes, over ${MAX_BYTES}`)
+    icons.push({ name: `${city.id}/${file}`, idPrefix: `${city.id}-${base}-`, svg })
+  }
+  const notYet = listed.filter((icon) => !drawn.includes(`${icon.file}.svg`))
+  missing.push(...notYet.map((icon) => `art/${city.id}/${icon.file}.svg`))
+  console.log(`${city.id}: ${drawn.length} of ${listed.length} icons drawn${notYet.length ? `; not yet: ${notYet.map((icon) => icon.file).join(', ')}` : ''}`)
 }
-const missing = expected.filter((icon) => !drawn.includes(`${icon.file}.svg`))
-console.log(`${drawn.length} of ${expected.length} icons drawn${missing.length ? `; not yet: ${missing.map((icon) => icon.file).join(', ')}` : ''}`)
 
 const browser = await webkit.launch()
 try {
@@ -59,23 +71,21 @@ try {
     await page.waitForFunction(() => [...document.images].every((image) => image.complete))
     // The page shows each icon twice, big with its name and in the 44px strip; the named ones must match the doc.
     const shown = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLImageElement>('.cell:has(.name) img')].map((image) => ({
-        file: image.getAttribute('src')!.replace(/^art\/tokyo\/|\.svg$/g, ''),
-        name: image.alt,
-      })),
+      [...document.querySelectorAll<HTMLImageElement>('.cell:has(.name) img')].map((image) => ({ src: image.getAttribute('src')!, name: image.alt })),
     )
     const broken = await page.evaluate(() => [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src')!))
-    const unexpected = broken.filter((src) => !missing.some((icon) => src === `art/tokyo/${icon.file}.svg`))
+    const unexpected = broken.filter((src) => !missing.includes(src))
     if (unexpected.length) throw new Error(`${device}: gallery.html cannot show ${[...new Set(unexpected)].join(', ')}`)
-    const sameOrder = shown.length === expected.length && shown.every((icon, i) => icon.file === expected[i].file && icon.name === expected[i].name)
-    if (!sameOrder) throw new Error(`${device}: gallery.html does not list the icons in docs/content-tokyo.md`)
+    const sameOrder = shown.length === expected.length && shown.every((icon, i) => icon.src === expected[i].src && icon.name === expected[i].name)
+    if (!sameOrder) throw new Error(`${device}: gallery.html does not list the icons in the content docs, in order`)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (overflow > 0) throw new Error(`${device}: the page scrolls sideways by ${overflow}px`)
     const path = join(outDir, `gallery-${device}.png`)
     await page.screenshot({ path, fullPage: true })
     console.log(path)
     for (const section of await page.locator('section[data-generator]').all()) {
-      const sectionPath = join(outDir, `gallery-${device}-${await section.getAttribute('data-generator')}.png`)
+      const [city, generator] = await Promise.all([section.getAttribute('data-city'), section.getAttribute('data-generator')])
+      const sectionPath = join(outDir, `gallery-${city}-${device}-${generator}.png`)
       await section.screenshot({ path: sectionPath })
       console.log(sectionPath)
     }
