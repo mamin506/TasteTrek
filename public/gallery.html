@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff4e4" />
+    <title>东京图鉴预览</title>
+    <style>
+      :root {
+        --ink: #5a3a28;
+        --ink-soft: #8a6450;
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+        color: var(--ink);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(170deg, #fff4e4 0%, #fbe3c8 55%, #f6cfb4 100%);
+        background-attachment: fixed;
+      }
+
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 3rem
+          max(1rem, env(safe-area-inset-left));
+      }
+
+      h1 {
+        margin: 0.5rem 0 0.25rem;
+        font-size: 1.75rem;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+
+      .lead {
+        margin: 0 0 1.5rem;
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      section {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1rem 1.25rem;
+        border-radius: 1.5rem;
+        background: rgb(255 250 242 / 0.6);
+        box-shadow: 0 1px 0 rgb(214 168 128 / 0.45);
+      }
+
+      h2 {
+        margin: 0 0 0.25rem;
+        font-size: 1.25rem;
+        letter-spacing: 0.08em;
+      }
+
+      .size {
+        margin: 1rem 0 0.35rem;
+        color: var(--ink-soft);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+      }
+
+      .row {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 0.35rem;
+      }
+
+      .strip {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .arrow {
+        width: 14px;
+        height: var(--cell);
+        display: grid;
+        place-items: center;
+        color: #d9a27e;
+        font-size: calc(var(--cell) * 0.3);
+        line-height: 1;
+      }
+
+      /* The same cell, tile and item sizes as the game board. */
+      .cell {
+        width: var(--cell);
+        display: grid;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .tile {
+        position: relative;
+        width: calc(var(--cell) * 0.88);
+        height: calc(var(--cell) * 0.88);
+        margin: calc(var(--cell) * 0.06);
+        display: grid;
+        place-items: center;
+        border-radius: 24%;
+        background: linear-gradient(170deg, #fffdf8 0%, #fff1dc 100%);
+        box-shadow: 0 2px 0 rgb(214 168 128 / 0.55), 0 3px 8px rgb(150 90 50 / 0.15);
+      }
+
+      .tile img {
+        width: calc(var(--cell) * 0.72);
+        height: calc(var(--cell) * 0.72);
+      }
+
+      .tile.missing {
+        box-shadow: none;
+        outline: 2px dashed #d9a27e;
+      }
+
+      .tile.missing img {
+        visibility: hidden;
+      }
+
+      .tile.generator {
+        background: linear-gradient(170deg, #f4fff4 0%, #d6f2dc 100%);
+        box-shadow: 0 2px 0 rgb(126 184 140 / 0.6), 0 3px 8px rgb(70 130 90 / 0.18);
+      }
+
+      .tile.generator::after {
+        content: '✨';
+        position: absolute;
+        top: -6%;
+        right: -6%;
+        font-size: calc(var(--cell) * 0.24);
+      }
+
+      .level {
+        font-size: 0.65rem;
+        color: #c48a66;
+        letter-spacing: 0.04em;
+      }
+
+      .name {
+        font-size: 0.75rem;
+        line-height: 1.25;
+        color: var(--ink-soft);
+      }
+
+      /* Board size on an iPad, shrunk only when a row can't fit across a phone. */
+      .generators {
+        --cell: min(85px, calc((100vw - 4rem) / 7));
+      }
+
+      .chain {
+        --cell: min(85px, calc((100vw - 4rem - 56px) / 5));
+      }
+
+      .small {
+        --cell: 44px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>东京图鉴预览</h1>
+      <p class="lead">东京的两个生产器和它们做出的美食。<br />每一级都要比上一级更特别，在小格子里也要看得清。</p>
+      <div id="gallery"></div>
+    </main>
+    <script>
+      // Names and ids follow docs/content-tokyo.md; scripts/shoot-gallery.ts checks that they still match.
+      const generators = [
+        {
+          id: 'riceBasket',
+          name: '米篮',
+          chain: 'rice',
+          levels: ['草编小篮', '竹篮', '木米桶', '陶瓷米缸', '铜釜', '电饭煲', '智能料理机'],
+          items: ['稻穗', '米粒', '米饭', '饭团', '细卷', '手卷', '寿司', '军舰寿司', '寿司拼盘', '便当', '鳗鱼饭', '亲子丼', '樱花便当', '寿司船', '怀石料理'],
+        },
+        {
+          id: 'fishingRod',
+          name: '鱼竿',
+          chain: 'fish',
+          levels: ['竹竿', '木钓竿', '卷线钓竿', '碳纤维竿', '渔网', '小渔船', '声呐渔船'],
+          items: ['小鱼', '鱼片', '鱼板', '鱼丸', '天妇罗', '烤秋刀鱼', '味噌汤', '乌冬面', '拉面', '豚骨拉面', '海鲜丼', '关东煮', '寿喜烧', '刺身拼盘', '豪华刺身船'],
+        },
+      ]
+
+      const tile = (file, name, level, generator, named) =>
+        `<div class="cell"><div class="tile${generator ? ' generator' : ''}">` +
+        `<img src="art/tokyo/${file}.svg" alt="${name}" data-level="${level}" onerror="this.parentNode.classList.add('missing')" /></div>` +
+        (named ? `<span class="level">Lv${level}</span><span class="name">${name}</span>` : '') +
+        `</div>`
+
+      const levelTiles = (g, named) => g.levels.map((name, i) => tile(`${g.id}-${i + 1}`, name, i + 1, true, named))
+      const itemTiles = (g, named) => g.items.map((name, i) => tile(`${g.chain}-${i + 1}`, name, i + 1, false, named))
+
+      const rowsOf = (tiles, size) => {
+        const rows = []
+        for (let i = 0; i < tiles.length; i += size) rows.push(tiles.slice(i, i + size))
+        return rows
+      }
+
+      document.getElementById('gallery').innerHTML = generators
+        .map(
+          (g) =>
+            `<section data-generator="${g.id}"><h2>${g.name} → ${g.items[0]}一族</h2>` +
+            `<p class="size">生产器 Lv1–7</p><div class="row generators">${levelTiles(g, true).join('')}</div>` +
+            `<p class="size">合成链 Lv1–15</p>` +
+            rowsOf(itemTiles(g, true), 5)
+              .map((row) => `<div class="row chain">${row.join('<span class="arrow">›</span>')}</div>`)
+              .join('') +
+            `<p class="size">小格子 44px</p>` +
+            `<div class="strip small">${levelTiles(g, false).join('')}</div>` +
+            `<div class="strip small">${itemTiles(g, false).join('')}</div></section>`,
+        )
+        .join('')
+    </script>
+  </body>
+</html>
