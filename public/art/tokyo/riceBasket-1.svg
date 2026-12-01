@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 草编小篮 Gen Lv1: a small woven straw basket holding two ears of rice; calm face -->
+
+  <g transform="translate(38 34) rotate(-16) scale(1.2)">
+    <path d="M0 10 V26" fill="none" stroke="#a0684c" stroke-width="6.7" stroke-linecap="round" />
+    <path d="M0 10 V26" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M0 -21 C4 -21 5 -18 6 -15 C10 -14 10 -8 8 -6 C12 -4 11 2 8 4 C10 7 7 12 4 12 C3 15 1 17 0 18 C-1 17 -3 15 -4 12 C-7 12 -10 7 -8 4 C-11 2 -12 -4 -8 -6 C-10 -8 -10 -14 -6 -15 C-5 -18 -4 -21 0 -21 Z" fill="#ffd668" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M0 -13 V12" fill="none" stroke="#f5bd4a" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+  <g transform="translate(62 32) rotate(18) scale(1.2)">
+    <path d="M0 10 V26" fill="none" stroke="#a0684c" stroke-width="6.7" stroke-linecap="round" />
+    <path d="M0 10 V26" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M0 -21 C4 -21 5 -18 6 -15 C10 -14 10 -8 8 -6 C12 -4 11 2 8 4 C10 7 7 12 4 12 C3 15 1 17 0 18 C-1 17 -3 15 -4 12 C-7 12 -10 7 -8 4 C-11 2 -12 -4 -8 -6 C-10 -8 -10 -14 -6 -15 C-5 -18 -4 -21 0 -21 Z" fill="#ffd668" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M0 -13 V12" fill="none" stroke="#f5bd4a" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+  <path d="M17 56 H83 C83 76 70 89 50 89 C30 89 17 76 17 56 Z" fill="#f0cf86" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="none" stroke="#d9ad5c" stroke-width="2.5" stroke-linecap="round">
+    <path d="M22 67 Q50 73 78 67" /><path d="M27 78 Q50 84 73 78" />
+    <path d="M34 60 L36 85 M50 60 V88 M66 60 L64 85" stroke-dasharray="4 5" />
+  </g>
+  <rect x="13" y="49" width="74" height="10" rx="5" fill="#e3b867" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="41" cy="69" rx="4.4" ry="5.2" />
+    <ellipse cx="59" cy="69" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="42.4" cy="67.2" r="1.7" />
+    <circle cx="60.4" cy="67.2" r="1.7" />
+  </g>
+  <path d="M46 75.5 Q50 79.5 54 75.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="35.5" cy="75.5" rx="4.4" ry="3" />
+    <ellipse cx="64.5" cy="75.5" rx="4.4" ry="3" />
+  </g>
+</svg>

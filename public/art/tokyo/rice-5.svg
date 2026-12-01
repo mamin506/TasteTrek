@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 细卷 Lv5: three thin nori rolls on a wooden board; the middle roll smiles open -->
+
+  <rect x="6" y="76" width="88" height="13" rx="6.5" fill="#e0a66a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="12" y="79" width="76" height="3.5" rx="1.75" fill="#efc28c" />
+  <circle cx="19" cy="64" r="14" fill="#34493c" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <circle cx="19" cy="64" r="9.5" fill="#fffdf8" />
+  <rect x="15.5" y="60.5" width="7" height="7" rx="2" fill="#8fd07a" />
+  <circle cx="81" cy="64" r="14" fill="#34493c" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <circle cx="81" cy="64" r="9.5" fill="#fffdf8" />
+  <circle cx="81" cy="64" r="4" fill="#ff9566" />
+  <circle cx="50" cy="46" r="32" fill="#34493c" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M25 34 A27 27 0 0 1 37 20" fill="none" stroke="#53705f" stroke-width="3" stroke-linecap="round" />
+  <circle cx="50" cy="46" r="26" fill="#fffdf8" />
+  <rect x="44.5" y="25" width="11" height="8" rx="2.5" fill="#8fd07a" />
+  <g fill="#5a3a28">
+    <ellipse cx="41" cy="47" rx="4.4" ry="5.2" />
+    <ellipse cx="59" cy="47" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="42.4" cy="45.2" r="1.7" />
+    <circle cx="60.4" cy="45.2" r="1.7" />
+  </g>
+  <path d="M44.5 53 H55.5 Q55 60.5 50 60.5 Q45 60.5 44.5 53 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="58.3" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="35.5" cy="53.5" rx="4.4" ry="3" />
+    <ellipse cx="64.5" cy="53.5" rx="4.4" ry="3" />
+  </g>
+</svg>

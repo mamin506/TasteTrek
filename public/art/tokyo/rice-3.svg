@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 米饭 Lv3: a round red bowl heaped with fluffy rice; the bowl smiles open -->
+  <g stroke="#a0684c" stroke-width="3" stroke-linejoin="round">
+    <rect x="35" y="80" width="30" height="11" rx="5.5" fill="#dc5442" />
+    <path d="M15 50 C10 38 21 29 31 33 C34 19 52 13 59 23 C69 15 85 23 81 35 C91 37 92 49 86 50 Z" fill="#fffdf6" />
+  </g>
+  <g fill="#efe2cf">
+    <ellipse cx="29" cy="42" rx="2.4" ry="3.8" transform="rotate(-35 29 42)" />
+    <ellipse cx="46" cy="29" rx="2.4" ry="3.8" transform="rotate(20 46 29)" />
+    <ellipse cx="65" cy="31" rx="2.4" ry="3.8" transform="rotate(-25 65 31)" />
+    <ellipse cx="74" cy="42" rx="2.4" ry="3.8" transform="rotate(40 74 42)" />
+    <ellipse cx="54" cy="41" rx="2.4" ry="3.8" transform="rotate(-60 54 41)" />
+  </g>
+  <path d="M12 52 C12 75 28 88 50 88 C72 88 88 75 88 52 Z" fill="#f27a5e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="9" y="46" width="82" height="10" rx="5" fill="#f68f74" stroke="#a0684c" stroke-width="3" />
+  <path d="M20 62 Q23 73 33 80" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="66" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="66" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="64.2" r="1.7" />
+    <circle cx="61.4" cy="64.2" r="1.7" />
+  </g>
+  <path d="M45.5 72 H54.5 Q54 78.5 50 78.5 Q46 78.5 45.5 72 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="76.5" rx="2.4" ry="1.4" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="72.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="72.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

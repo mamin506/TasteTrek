@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 稻穗 Lv1: a plump ear of rice hanging from its arched stem, with a leaf; content face -->
+  <path d="M39 85 C22 85 11 73 12 56 C25 62 33 70 40 78 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M41 92 C36 72 36 46 43 33 C46 27 49 24 53 23" fill="none" stroke="#a0684c" stroke-width="9" stroke-linecap="round" />
+  <path d="M41 92 C36 72 36 46 43 33 C46 27 49 24 53 23" fill="none" stroke="#79b862" stroke-width="3.5" stroke-linecap="round" />
+  <g transform="translate(61 50) rotate(-22)">
+    <g fill="#a0684c" stroke="#a0684c" stroke-width="6">
+      <ellipse cx="0" cy="-25" rx="6" ry="7" />
+      <ellipse cx="-12" cy="-18" rx="6.5" ry="8.5" transform="rotate(-40 -12 -18)" />
+      <ellipse cx="12" cy="-18" rx="6.5" ry="8.5" transform="rotate(40 12 -18)" />
+      <ellipse cx="-18" cy="-3" rx="6.5" ry="9" transform="rotate(-12 -18 -3)" />
+      <ellipse cx="18" cy="-3" rx="6.5" ry="9" transform="rotate(12 18 -3)" />
+      <ellipse cx="-14" cy="12" rx="6" ry="8.5" transform="rotate(-28 -14 12)" />
+      <ellipse cx="14" cy="12" rx="6" ry="8.5" transform="rotate(28 14 12)" />
+      <ellipse cx="-7" cy="23" rx="5" ry="7" transform="rotate(-35 -7 23)" />
+      <ellipse cx="7" cy="23" rx="5" ry="7" transform="rotate(35 7 23)" />
+      <ellipse cx="0" cy="31" rx="4" ry="5.5" />
+    </g>
+    <g fill="#f5bd4a">
+      <ellipse cx="0" cy="-25" rx="6" ry="7" />
+      <ellipse cx="-12" cy="-18" rx="6.5" ry="8.5" transform="rotate(-40 -12 -18)" />
+      <ellipse cx="12" cy="-18" rx="6.5" ry="8.5" transform="rotate(40 12 -18)" />
+      <ellipse cx="-18" cy="-3" rx="6.5" ry="9" transform="rotate(-12 -18 -3)" />
+      <ellipse cx="18" cy="-3" rx="6.5" ry="9" transform="rotate(12 18 -3)" />
+      <ellipse cx="-14" cy="12" rx="6" ry="8.5" transform="rotate(-28 -14 12)" />
+      <ellipse cx="14" cy="12" rx="6" ry="8.5" transform="rotate(28 14 12)" />
+      <ellipse cx="-7" cy="23" rx="5" ry="7" transform="rotate(-35 -7 23)" />
+      <ellipse cx="7" cy="23" rx="5" ry="7" transform="rotate(35 7 23)" />
+      <ellipse cx="0" cy="31" rx="4" ry="5.5" />
+    </g>
+    <path d="M0 -23 C13 -23 19 -13 18 -1 C17 12 9 22 0 28 C-9 22 -17 12 -18 -1 C-19 -13 -13 -23 0 -23 Z" fill="#ffd668" />
+    <ellipse cx="-9" cy="-13" rx="3.2" ry="5.5" fill="#fff4cc" transform="rotate(30 -9 -13)" />
+    <g fill="#5a3a28">
+      <ellipse cx="-7" cy="0" rx="4.4" ry="5.2" />
+      <ellipse cx="7" cy="0" rx="4.4" ry="5.2" />
+    </g>
+    <g fill="#fffaf2">
+      <circle cx="-5.6" cy="-1.8" r="1.7" />
+      <circle cx="8.4" cy="-1.8" r="1.7" />
+    </g>
+    <path d="M-3 7 Q0 9.5 3 7" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+    <g fill="#ff9e8a" opacity="0.8">
+      <ellipse cx="-12.5" cy="7" rx="4.4" ry="3" />
+      <ellipse cx="12.5" cy="7" rx="4.4" ry="3" />
+    </g>
+  </g>
+</svg>

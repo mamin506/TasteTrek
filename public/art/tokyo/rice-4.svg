@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 饭团 Lv4: a puffy rice ball in a nori wrap with a pickled plum on top, on a bamboo leaf; open smile -->
+  <path d="M7 84 C28 72 72 72 93 82 C72 95 28 96 7 84 Z" fill="#8fd07a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M8 84 C36 80 64 80 92 82" fill="none" stroke="#6cb35c" stroke-width="2" stroke-linecap="round" />
+  <path d="M50 17 C59 17 64 23 71 34 L83 54 C91 67 87 85 69 85 L31 85 C13 85 9 67 17 54 L29 34 C36 23 41 17 50 17 Z" fill="#fffdf8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M33 61 H67 Q71 61 71 65 V87 H29 V65 Q29 61 33 61 Z" fill="#34493c" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M35 67 V82" stroke="#53705f" stroke-width="3" stroke-linecap="round" />
+  <circle cx="50" cy="20" r="7" fill="#e8475f" stroke="#a0684c" stroke-width="3" />
+  <circle cx="47.6" cy="17.6" r="2" fill="#ffffff" opacity="0.7" />
+
+  <g fill="#5a3a28">
+    <ellipse cx="41" cy="43" rx="4.4" ry="5.2" />
+    <ellipse cx="59" cy="43" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="42.4" cy="41.2" r="1.7" />
+    <circle cx="60.4" cy="41.2" r="1.7" />
+  </g>
+  <path d="M44.5 49 H55.5 Q55 56.5 50 56.5 Q45 56.5 44.5 49 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="54.3" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="31" cy="49.5" rx="5.5" ry="3.5" />
+    <ellipse cx="69" cy="49.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

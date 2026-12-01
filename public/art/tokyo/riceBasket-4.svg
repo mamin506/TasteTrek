@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 陶瓷米缸 Gen Lv4: a round celadon rice jar with a blue wave band and a wooden lid, an ear peeking out; calm face -->
+
+  <g transform="translate(70 28) rotate(28) scale(1.1)">
+    <path d="M0 10 V26" fill="none" stroke="#a0684c" stroke-width="6.7" stroke-linecap="round" />
+    <path d="M0 10 V26" fill="none" stroke="#79b862" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M0 -21 C4 -21 5 -18 6 -15 C10 -14 10 -8 8 -6 C12 -4 11 2 8 4 C10 7 7 12 4 12 C3 15 1 17 0 18 C-1 17 -3 15 -4 12 C-7 12 -10 7 -8 4 C-11 2 -12 -4 -8 -6 C-10 -8 -10 -14 -6 -15 C-5 -18 -4 -21 0 -21 Z" fill="#ffd668" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+    <path d="M0 -13 V12" fill="none" stroke="#f5bd4a" stroke-width="1.8" stroke-linecap="round" />
+  </g>
+  <rect x="26" y="20" width="48" height="12" rx="6" fill="#d48f4e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="44" y="13" width="12" height="8" rx="4" fill="#c98a4a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M30 30 H70 C88 36 92 56 88 72 C85 85 74 91 62 91 H38 C26 91 15 85 12 72 C8 56 12 36 30 30 Z" fill="#d7ece6" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M24 39 H76" stroke="#5b7fbf" stroke-width="3" stroke-linecap="round" />
+  <g fill="none" stroke="#5b7fbf" stroke-width="2.5" stroke-linecap="round">
+    <path d="M18 80 Q24 73 30 80 Q36 73 42 80 Q48 73 54 80 Q60 73 66 80 Q72 73 78 80 Q81 76 84 78" />
+  </g>
+  <path d="M20 50 Q18 60 21 68" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.7" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="57" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="57" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="55.2" r="1.7" />
+    <circle cx="61.4" cy="55.2" r="1.7" />
+  </g>
+  <path d="M46 63.5 Q50 67.5 54 63.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="63.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="63.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>
