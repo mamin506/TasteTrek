@@ -1,4 +1,5 @@
 import { GENERATOR_LEVELS, chains, generators, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { ENTRIES, type EntryKey } from './codex.ts'
 import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
   COLS,
@@ -8,6 +9,7 @@ import {
   generator,
   item,
   orderOf,
+  present,
   sameOrder,
   startingBoard,
   startingGame,
@@ -46,6 +48,8 @@ type SaveFile = {
   // The player's level ⭐ and the XP toward the next one.
   level: number
   xp: number
+  // The 美食图鉴 entries found, by key, in book order.
+  found: EntryKey[]
 }
 
 type Raw = { readonly [key: string]: unknown }
@@ -108,6 +112,7 @@ export function serialize(game: Game): string {
     energyAt: game.energy.at,
     level: game.player.level,
     xp: game.player.xp,
+    found: [...ENTRIES.keys()].filter((key) => game.found.has(key)),
   }
   return JSON.stringify(save)
 }
@@ -137,8 +142,9 @@ export function parse(text: unknown, now: number): Game | null {
     const order = Array.isArray(save.orders) ? orderFrom(save.orders[i], levels) : null
     slots.push(order && !slots.some((slot) => slot && sameOrder(slot, order)) ? order : null)
   }
+  const board = withEachGenerator(save.board.map(pieceOf))
   return {
-    board: withEachGenerator(save.board.map(pieceOf)),
+    board,
     sold: itemOf(save.sold),
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
     ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed, levels),
@@ -146,6 +152,7 @@ export function parse(text: unknown, now: number): Game | null {
     spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
     energy: energyOf(energy, energyAt, now),
     player: playerOf(level, xp),
+    found: foundOf(save.found, board, levels),
   }
 }
 
@@ -213,6 +220,13 @@ function levelsOf(value: unknown): Levels {
     return GENERATOR_LEVELS.includes(level as GeneratorLevel) ? (level as GeneratorLevel) : 1
   }
   return { riceBasket: levelOf('riceBasket'), fishingRod: levelOf('fishingRod') }
+}
+
+// The entries in `value` that are real ones, and everything on `board` and up to `levels`,
+// which she can only have by finding it: a key the book doesn't know is dropped.
+function foundOf(value: unknown, board: Board, levels: Levels): ReadonlySet<EntryKey> {
+  const saved = Array.isArray(value) ? value.filter((key): key is EntryKey => typeof key === 'string' && ENTRIES.has(key as EntryKey)) : []
+  return new Set([...saved, ...present(board, levels)])
 }
 
 function energyOf(points: unknown, at: unknown, now: number): Energy {

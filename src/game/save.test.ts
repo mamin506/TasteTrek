@@ -10,7 +10,8 @@ const read = (text: unknown) => parse(text, NOW)
 
 // A game some way into play: generators moved and upgraded, items merged up both chains, one
 // of them above its generator's cap (a 拉面 from before the 15-item chains), a 饭团 sold, coins
-// earned, and four orders on the cards.
+// earned, four orders on the cards, and every item below the ones she has, and every
+// generator level she reached, found in the 美食图鉴.
 const game: Game = {
   board: boardFrom([
     [0, 0, generator('fishingRod')],
@@ -29,6 +30,15 @@ const game: Game = {
   spawnSeed: 31337,
   energy: { points: 37, at: NOW - 250_000 },
   player: { level: 4, xp: 57 },
+  found: new Set([
+    ...[1, 2, 3, 4, 5, 6, 7].map((level) => `rice-${level}` as const),
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((level) => `fish-${level}` as const),
+    'riceBasket-1',
+    'riceBasket-2',
+    'riceBasket-3',
+    'fishingRod-1',
+    'fishingRod-2',
+  ]),
 }
 
 // The stored JSON of `game`, as a plain object to break on purpose.
@@ -45,6 +55,7 @@ type Stored = {
   energyAt: unknown
   level: unknown
   xp: unknown
+  found: unknown
 }
 const stored = () => JSON.parse(serialize(game)) as Stored
 const text = (value: unknown) => JSON.stringify(value)
@@ -83,6 +94,19 @@ describe('serialize and parse', () => {
     expect(save.energyAt).toBe(NOW - 250_000)
     expect(save.level).toBe(4)
     expect(save.xp).toBe(57)
+    // In book order: each generator's levels, then its chain.
+    expect(save.found).toEqual([
+      'riceBasket-1', 'riceBasket-2', 'riceBasket-3',
+      'rice-1', 'rice-2', 'rice-3', 'rice-4', 'rice-5', 'rice-6', 'rice-7',
+      'fishingRod-1', 'fishingRod-2',
+      'fish-1', 'fish-2', 'fish-3', 'fish-4', 'fish-5', 'fish-6', 'fish-7', 'fish-8', 'fish-9',
+    ])
+  })
+
+  test('keeps a found entry that is no longer on the board', () => {
+    const later = { ...game, found: new Set([...game.found, 'rice-12' as const]) }
+
+    expect(read(serialize(later))!.found).toEqual(later.found)
   })
 })
 
@@ -303,6 +327,34 @@ describe('parse empties what is wrong inside a readable save', () => {
     // Level 4 to 5 takes 200 XP.
     expect(read(text({ ...stored(), xp: 200 }))).toEqual({ ...game, player: { level: 4, xp: 199 } })
     expect(read(text({ ...stored(), xp: 5000 }))).toEqual({ ...game, player: { level: 4, xp: 199 } })
+  })
+
+  test('a 美食图鉴 key it does not know, or that is not text, is dropped and the rest stay', () => {
+    const parsed = read(text({ ...stored(), found: ['rice-2', 'rice-16', 'rice-0', 'bread-2', 'oven-1', 'fishingRod-8', 7, null, { kind: 'item' }, 'fish-12'] }))!
+
+    expect([...parsed.found].toSorted()).toEqual(
+      ['rice-2', 'fish-12', 'rice-1', 'rice-3', 'rice-7', 'fish-9', 'fish-1', 'riceBasket-1', 'riceBasket-2', 'riceBasket-3', 'fishingRod-1', 'fishingRod-2'].toSorted(),
+    )
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['text', 'rice-1'],
+    ['an object', { 'rice-1': true }],
+  ])('a 美食图鉴 that is %s holds only what is on the board and the generator levels', (_, bad) => {
+    const parsed = read(text({ ...stored(), found: bad }))!
+
+    expect([...parsed.found].toSorted()).toEqual(
+      ['rice-1', 'rice-3', 'rice-7', 'fish-9', 'fish-1', 'riceBasket-1', 'riceBasket-2', 'riceBasket-3', 'fishingRod-1', 'fishingRod-2'].toSorted(),
+    )
+  })
+
+  test('an item on the board or a generator level missing from the 美食图鉴 counts as found', () => {
+    const parsed = read(text({ ...stored(), found: [] }))!
+
+    expect(parsed.found.has('fish-9')).toBe(true)
+    expect(parsed.found.has('riceBasket-3')).toBe(true)
+    expect(parsed.found.has('fish-8')).toBe(false)
   })
 
   test('a second copy of a generator is dropped', () => {

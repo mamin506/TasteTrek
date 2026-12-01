@@ -1,5 +1,6 @@
 import { nextSeed, pick, seeded, step, type Rng } from '../random.ts'
 import {
+  GENERATOR_LEVELS,
   ORDER_SLOTS,
   TWO_ITEMS,
   chains,
@@ -18,6 +19,7 @@ import {
   type Look,
   type OrderSize,
 } from './content.ts'
+import { keyOf, record, totalOf, type EntryKey, type Find } from './codex.ts'
 import { fullEnergy, gain, spend, type Energy } from './energy.ts'
 
 export const COLS = 7
@@ -65,6 +67,9 @@ export type Game = {
   // 体力, which each generator tap that makes an item spends.
   readonly energy: Energy
   readonly player: PlayerLevel
+  // Every 美食图鉴 entry she has found: each item that has been on her board and each
+  // generator level she has reached. It only grows.
+  readonly found: ReadonlySet<EntryKey>
 }
 
 // The generator level that lifts a chain's cap above a locked item.
@@ -329,6 +334,23 @@ export function buyBack(game: Game): BuyBackOutcome {
   return { result: 'boughtBack', at: at as Cell, game: { ...game, board: put(game.board, [at as Cell, sold]), sold: null, coins: game.coins - price } }
 }
 
+// What she has in front of her now: each item on the board and every level of each generator up to its own.
+export function present(board: Board, levels: Levels): readonly EntryKey[] {
+  const items = board.flatMap((piece) => (piece?.kind === 'item' ? [keyOf(piece)] : []))
+  const tiers = (Object.keys(levels) as GeneratorId[]).flatMap((id) => GENERATOR_LEVELS.filter((level) => level <= levels[id]).map((level) => keyOf({ kind: 'generator', id, level })))
+  return [...items, ...tiers]
+}
+
+// Finds whatever on the board or among the generator levels is new to the 美食图鉴 and pays
+// for it, as of `now` for the 体力. Run after every change that can make something: a spawn, a
+// merge, an upgrade. With nothing new it returns the same game.
+export function discover(game: Game, now: number): { game: Game; finds: readonly Find[] } {
+  const { found, finds } = record(game.found, present(game.board, game.levels))
+  if (finds.length === 0) return { game, finds }
+  const { coins, energy } = totalOf(finds)
+  return { finds, game: { ...game, found, coins: game.coins + coins, energy: energy > 0 ? gain(game.energy, energy, now) : game.energy } }
+}
+
 function steps(a: Cell, b: Cell): number {
   return Math.abs((a % COLS) - (b % COLS)) + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS))
 }
@@ -374,4 +396,6 @@ export const startingGame: Game = {
   spawnSeed: 1,
   energy: fullEnergy,
   player: { level: 1, xp: 0 },
+  // The starting board's items and each generator's first level.
+  found: new Set(present(startingBoard, { riceBasket: 1, fishingRod: 1 })),
 }

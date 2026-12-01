@@ -5,7 +5,7 @@
 //   npm run economy -- --steady 6         a slower player once the opening bar is spent
 //   npm run economy -- --runs 1000 --seed 5
 import { parseArgs } from 'node:util'
-import { COIN_VALUES, GENERATOR_LEVELS, cities, generators, levelRow, orderLevels, playerLevelAt, spanOf, unlockLevel, xpToNext, type CityId, type GeneratorId } from '../src/game/content.ts'
+import { CODEX_REWARDS, COIN_VALUES, GENERATOR_LEVELS, cities, generators, levelRow, orderLevels, playerLevelAt, spanOf, unlockLevel, xpToNext, type CityId, type GeneratorId } from '../src/game/content.ts'
 import { PACE, playCity, quantile, tapYield, type CityRun } from '../src/game/pace.ts'
 
 const { values } = parseArgs({
@@ -34,21 +34,21 @@ console.log('Times are the median, with the 10th and 90th percentile runs in bra
 console.log('Generator levels (the same steps for every generator in the city):')
 const first = ids[0]
 table(
-  ['Lv', 'odds %', 'per tap', 'cap', 'easy', 'medium', 'big', 'unlock', 'price'],
+  ['Lv', 'odds %', 'per tap', 'cap', 'easy', 'medium', 'big', 'unlock', 'price', '图鉴'],
   GENERATOR_LEVELS.map((level) => {
     const row = levelRow(first, level)
     const size = (kind: 'easy' | 'medium' | 'big') => {
       const { from, to } = orderLevels(kind, row.itemCap)
       return from === to ? `${from}` : `${from}-${to}`
     }
-    return [level, row.odds.join('/'), tapYield(first, level).toFixed(2), row.itemCap, size('easy'), size('medium'), size('big'), `⭐${unlockLevel(first, level)}`, row.upgradePrice]
+    return [level, row.odds.join('/'), tapYield(first, level).toFixed(2), row.itemCap, size('easy'), size('medium'), size('big'), `⭐${unlockLevel(first, level)}`, row.upgradePrice, CODEX_REWARDS.generator[level - 1]]
   }),
 )
 
 console.log('\nItems (both chains):')
 table(
-  ['item', 'coins', 'order pays', 'XP', '体力 at Lv1'],
-  COIN_VALUES.map((coins, i) => [i + 1, coins, Math.round(coins * 1.2), 2 ** i - 1, 2 ** i]),
+  ['item', 'coins', 'order pays', '图鉴', 'XP', '体力 at Lv1'],
+  COIN_VALUES.map((coins, i) => [i + 1, coins, Math.round(coins * 1.2), CODEX_REWARDS.item[i], 2 ** i - 1, 2 ** i]),
 )
 
 console.log('\nPlayer levels:')
@@ -77,6 +77,7 @@ table(
 
 const missed = ids.flatMap((id) => GENERATOR_LEVELS.slice(1).filter((level) => played.some((run) => !run.upgrades[id].has(level))).map((level) => `${id} Lv${level}`))
 console.log(`\nCity end (⭐${playerLevelAt(span, 1)}): ${spread(played.map((run) => run.end))}, ${Math.round(quantile(played.map((run) => run.orders), 0.5))} orders.`)
+console.log(`美食图鉴 coins over the city: ${Math.round(quantile(played.map((run) => run.codexCoins), 0.5))} (the 图鉴 columns above; items 11 to 15 and the chain and city bonuses come after orders stop asking).`)
 console.log(missed.length === 0 ? 'Every run bought every generator level before the city ended.' : `Not bought by the city's end in some runs: ${missed.join(', ')}.`)
 
 function table(header: readonly string[], rows: readonly (readonly (string | number)[])[]) {

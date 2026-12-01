@@ -197,6 +197,28 @@ export function levelGift(level: number): Gift {
   return { energy: 10 + 5 * level, coins: 20 * level }
 }
 
+// What the 美食图鉴 pays, all in one place. The first time an item or a generator level is
+// found pays its coins once: `item[i]` for the item of level i + 1, `generator[i]` for
+// generator level i + 1. Up to level 10 an item pays 2 × level²: 18 for a 米饭, about two
+// orders of it, down to 200 for a 便当, a twentieth of an order. Items 11 to 15, which no order
+// asks for, are the long challenge and pay more. A generator level pays 5 × level², a twentieth
+// or less of its price. Finding all 15 items of a chain pays `chain`, and every entry of a city
+// pays `city`, both once. `npm run economy` counts the item and generator coins in the pace: about
+// 2,700 over 东京, which brings its end some 15 minutes sooner.
+export type Reward = { readonly coins: number; readonly energy: number }
+
+export const CODEX_REWARDS = {
+  item: [2, 8, 18, 32, 50, 72, 98, 128, 162, 200, 500, 750, 1_000, 1_500, 2_000],
+  generator: [5, 20, 45, 80, 125, 180, 245],
+  chain: { coins: 3_000, energy: 100 },
+  city: { coins: 5_000, energy: 150 },
+} as const satisfies {
+  readonly item: { readonly length: 15 } & readonly number[]
+  readonly generator: Seven<number>
+  readonly chain: Reward
+  readonly city: Reward
+}
+
 function chainOf(city: CityId, id: string, looks: readonly (readonly [emoji: string, name: string])[]): readonly ChainItem[] {
   return looks.map(([emoji, name], i) => ({ emoji, name, icon: `/art/${city}/${id}-${i + 1}.svg`, coinValue: COIN_VALUES[i] }))
 }
