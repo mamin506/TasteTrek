@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
-import { cellOf, centre, dragTo } from './helpers.ts'
+import { cellOf, centre, dragTo, expectIcon } from './helpers.ts'
 
 const HINT = '棋盘满啦，把不用的拖去出售吧'
 const empty = '[data-cell]:not([data-chain]):not([data-generator])'
@@ -21,12 +21,12 @@ test('dragging an item onto 出售 sells it: it leaves the board, the coins go u
 
   await expect(source).not.toHaveAttribute('data-chain')
   await expect(page.locator(items)).toHaveCount(5)
-  // A 🍚 is worth 3 and sells for half, rounded up.
+  // A 🍘 is worth 3 and sells for half, rounded up.
   await expect(coins(page)).toHaveAttribute('data-coins', '2')
   await expect(coins(page)).toContainText('2')
   await expect(zone).toHaveAttribute('data-chain', 'rice')
   await expect(zone).toHaveAttribute('data-level', '2')
-  await expect(zone).toContainText('🍚')
+  await expectIcon(zone, '/art/tokyo/rice-2.svg')
   await expect(zone).toContainText('点我买回 2')
 })
 
@@ -42,7 +42,7 @@ test('tapping the zone buys the item back into the first empty cell for what it 
 
   await expect(target).toHaveAttribute('data-chain', 'fish')
   await expect(target).toHaveAttribute('data-level', '2')
-  await expect(target).toHaveText('🍥')
+  await expectIcon(target, '/art/tokyo/fish-2.svg')
   await expect(page.locator(items)).toHaveCount(6)
   await expect(coins(page)).toHaveAttribute('data-coins', '0')
   await expect(coins(page)).toContainText('0')

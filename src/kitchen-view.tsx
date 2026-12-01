@@ -1,11 +1,13 @@
 import { Coin } from './coin.tsx'
 import { CoinCounter } from './coins.tsx'
-import { chains, generators, levelRow, nextLevel, type ChainId, type GeneratorId, type GeneratorLevel } from './game/content.ts'
+import { GENERATOR_LEVELS, chains, generators, levelRow, nextLevel, type GeneratorId, type GeneratorLevel } from './game/content.ts'
 import { upgrade, type Game } from './game/model.ts'
+import { Icon } from './icon.tsx'
 import { POP, play, sparkle } from './motion.ts'
 
-// 厨房: one card per generator with its level, what a tap makes now, what the next level
-// makes and costs, and a 升级 button. A full-screen sheet over the board, like the 小游戏.
+// 厨房: one card per generator with its level and name, what a tap makes now and how far its
+// chain merges, the same for the next level, and a 升级 button that shows the price, the coins
+// still missing, or the player level that unlocks it. A full-screen sheet over the board.
 export function KitchenView({ game, onChange, onClose }: { game: Game; onChange: (game: Game) => void; onClose: () => void }) {
   function buy(id: GeneratorId, card: HTMLElement) {
     const outcome = upgrade(game, id)
@@ -26,23 +28,25 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
       </header>
       <div class="kitchen-cards">
         {(Object.keys(generators) as GeneratorId[]).map((id) => {
-          const { name, makes } = generators[id]
           const level = game.levels[id]
-          const { emoji } = levelRow(id, level)
+          const now = levelRow(id, level)
           const next = nextLevel(level)
+          const outcome = upgrade(game, id)
           const price = next === null ? null : levelRow(id, next).upgradePrice
-          const short = price === null ? 0 : price - game.coins
+          const state = outcome.result === 'upgraded' ? 'ready' : outcome.result
           return (
-            <section key={id} class="kitchen-card" data-kitchen-generator={id} data-gen-level={level}>
+            <section key={id} class="kitchen-card" data-kitchen-generator={id} data-gen-level={level} data-upgrade-state={state}>
               <div class="kitchen-top">
                 <span class="kitchen-gen" aria-hidden="true">
-                  {emoji}
+                  <Icon look={now} />
                 </span>
                 <div class="kitchen-name">
-                  <h3>{name}</h3>
+                  <h3>
+                    {generators[id].name} <span class="kitchen-level-name">{now.name}</span>
+                  </h3>
                   <span class="kitchen-level" aria-label={`${level} 级`}>
                     <span class="kitchen-lv">Lv{level}</span>
-                    {[1, 2, 3].map((star) => (
+                    {GENERATOR_LEVELS.map((star) => (
                       <span key={star} class={star <= level ? 'star on' : 'star'} aria-hidden="true">
                         ★
                       </span>
@@ -50,34 +54,33 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
                   </span>
                 </div>
               </div>
-              <div class="kitchen-row">
-                <span class="kitchen-label">现在</span>
-                {/* Keyed by level, so new odds animate in after an upgrade. */}
-                <Odds key={level} id={id} chain={makes} level={level} />
-              </div>
-              {next !== null && (
-                <div class="kitchen-row next">
-                  <span class="kitchen-label">Lv{next}</span>
-                  <Odds id={id} chain={makes} level={next} />
-                </div>
-              )}
+              {/* Keyed by level, so the new odds animate in after an upgrade. */}
+              <Step key={level} id={id} level={level} label="现在" />
+              {next !== null && <Step id={id} level={next} label={`Lv${next} ${levelRow(id, next).name}`} next />}
               <button
                 type="button"
-                class={price === null ? 'kitchen-upgrade maxed' : short > 0 ? 'kitchen-upgrade short' : 'kitchen-upgrade'}
+                class={`kitchen-upgrade ${state}`}
                 data-upgrade=""
-                disabled={price === null || short > 0}
+                disabled={state !== 'ready'}
                 onClick={(e) => buy(id, e.currentTarget.closest<HTMLElement>('.kitchen-card')!)}
               >
-                {price === null ? (
+                {outcome.result === 'maxLevel' ? (
                   '已满级 ✨'
+                ) : outcome.result === 'locked' ? (
+                  `🔒 Lv ${outcome.playerLevel} 解锁`
+                ) : outcome.result === 'notEnoughCoins' ? (
+                  <>
+                    还差 <Coin />
+                    {outcome.short}
+                  </>
                 ) : (
                   <>
-                    {short > 0 ? '还差' : '升级'} <Coin />
-                    {short > 0 ? short : price}
+                    升级 <Coin />
+                    {price}
                   </>
                 )}
               </button>
-              {short > 0 && (
+              {(state === 'locked' || state === 'notEnoughCoins') && (
                 <span class="kitchen-price">
                   升级要 <Coin />
                   {price}
@@ -91,19 +94,26 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
   )
 }
 
-// What a tap on a generator of `chain` at `level` makes: each item it can make and its chance.
-function Odds({ id, chain, level }: { id: GeneratorId; chain: ChainId; level: GeneratorLevel }) {
+// What a tap on the generator at `level` makes, each item with its chance, and the highest item its chain merges to.
+function Step({ id, level, label, next = false }: { id: GeneratorId; level: GeneratorLevel; label: string; next?: boolean }) {
+  const { odds, itemCap } = levelRow(id, level)
+  const chain = chains[generators[id].makes]
   return (
-    <span class="odds">
-      {levelRow(id, level).odds.map((percent, i) => {
-        const look = chains[chain][i]
-        return (
-          <span key={i} class="odd" aria-label={`${look.name} ${percent}%`}>
-            <span class="odd-icon">{look.emoji}</span>
+    <div class={next ? 'kitchen-row next' : 'kitchen-row'} data-step={next ? 'next' : 'now'}>
+      <span class="kitchen-label">{label}</span>
+      <span class="odds">
+        {odds.map((percent, i) => (
+          <span key={i} class="odd" aria-label={`${chain[i].name} ${percent}%`}>
+            <span class="odd-icon">
+              <Icon look={chain[i]} />
+            </span>
             {percent}%
           </span>
-        )
-      })}
-    </span>
+        ))}
+      </span>
+      <span class="kitchen-cap" data-cap={itemCap}>
+        可合成到第 {itemCap} 级
+      </span>
+    </div>
   )
 }

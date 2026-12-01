@@ -1,6 +1,6 @@
 # 味觉环游 (TasteTrek)
 
-TasteTrek is a free, calm, Chinese-language emoji merge game for one player. It runs in Safari on an iPad held in portrait. It has no purchases. Generator taps spend 体力 ⚡, which comes back one point a minute up to 100 and is also earned by winning the 小游戏. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
+TasteTrek is a free, calm, Chinese-language merge game for one player. It runs in Safari on an iPad held in portrait. It has no purchases. Generator taps spend 体力 ⚡, which comes back one point a minute up to 100 and is also earned by winning the 小游戏. See [the game vision](docs/TasteTrekGame.md) and [the development plan](docs/DevelopmentPlan.md).
 
 The app uses Vite, TypeScript, and Preact.
 
@@ -26,19 +26,22 @@ Run `npm install` once. To run the browser check, also install WebKit with `npx 
 - The title 味觉环游 or the subtitle 环球美食合成游戏 is not visible.
 - The page logs a console error or throws an uncaught error.
 - The page scrolls horizontally or vertically, or the 7×9 board and the 出售 zone under it do not fit the viewport.
-- Dragging a 🌾 onto another 🌾 does not merge them into 🍚.
+- Dragging a 稻穗 onto another does not merge them into 米粒.
 - Dragging an item onto an empty cell does not move it, or dropping it off the board does not leave it in place.
 - Dragging the 🧺 generator onto an empty cell does not move it.
-- Tapping 🧺 does not put a 🌾 in its nearest empty cell, or two 🌾 from it do not merge into 🍚.
+- Tapping the 米篮 does not put a 稻穗 in its nearest empty cell, or two from it do not merge into 米粒.
 - Tapping 🧺 on a full board does not show the hint 棋盘满啦，把不用的拖去出售吧, or the hint does not fade after about two seconds.
-- A fresh game does not show three order cards and 0 coins, or the cards, board, and zone do not fit the screen.
+- A fresh game does not show four order cards (easy, medium, medium, big) and 0 coins, or the cards, board, and zone do not fit the screen.
 - Merging up the items an order wants does not mark its card ✓, or tapping it does not take those items, raise the coins by its reward, and bring a new order.
 - An order for two of an item is ready with only one, or tapping a card that is not ready changes anything.
 - After a reload the coins and orders are not the same.
 - Dragging an item onto 出售 does not take it off the board, pay half its value rounded up, and show it in the zone, or tapping the zone does not buy it back into the first empty cell for exactly what it sold for.
 - Dropping a generator on 出售 does not leave it on the board with the coins unchanged.
-- Tapping 厨房 does not list 🧺 and 🎣 at Lv1, each with 还差 500 on a disabled 升级 button.
-- With enough coins, 升级 does not take exactly its price, show the new level and odds on the card and as a Lv badge on the board's generator, and keep them after a reload, or the top level does not show 已满级 ✨.
+- Tapping 厨房 does not list 米篮 and 鱼竿 at Lv1 with their level names, odds, and 可合成到第 5 级, the next level's name, odds, and cap, and a disabled 🔒 Lv 2 解锁 button over the price.
+- At player level 2 with too few coins, the button does not read 还差 and the coins missing. With enough, 升级 does not take exactly its price, show the new level's name, odds, and cap on the card and a Lv badge on the board's generator, and keep them after a reload, or the next level is not locked until its player level. The top level does not show 已满级 ✨.
+- Dragging an item onto an identical one at its generator's cap merges them, or does not leave both in place with the hint 🔒 升级<generator>到 Lv N 解锁.
+- A version 5 save does not load with each item as the same dish at its new level (an old 🍱 as 便当, level 10, even above the cap), its coins, generator levels, and player level kept, and four new orders within the caps.
+- Any item of either chain, or any generator level, does not show its drawn icon from `public/art/`, or an icon that fails to load does not show its emoji instead.
 - The coins, 体力 with its countdown, the title, 小游戏, and 厨房 do not fit in one header row.
 - A fresh game does not show Lv1 with ⭐0/20, or the level row does not fit between the header row and the order cards, even at level 23.
 - An order card does not show its XP ⭐ next to its coins, or delivering it does not raise the XP by that much.
@@ -116,7 +119,7 @@ The script deals 300 seeded games, plays each along its hidden order and with a 
 
 ## Tuning the level curve
 
-Delivering an order earns XP ⭐ toward the player's level: one XP for each merge its items took from level 1, so 🍚 pays 1, 🍙 3, and 🍣 7. Merging itself pays no XP. `xpToNext` in `src/game/content.ts` sets the XP from each level to the next, 10 × level × (level + 1), and `levelGift` sets what reaching a level pays: ⚡ 10 + 5 × level, which can go past 100, and 20 × level coins. To see how long each level takes, run:
+Delivering an order earns XP ⭐ toward the player's level: one XP for each merge its items took from level 1, so a level-2 item pays 1, level 3 pays 3, and level 4 pays 7. Merging itself pays no XP. `xpToNext` in `src/game/content.ts` sets the XP from each level to the next, 10 × level × (level + 1), and `levelGift` sets what reaching a level pays: ⚡ 10 + 5 × level, which can go past 100, and 20 × level coins. To see how long each level takes, run:
 
 ```sh
 npm run levels

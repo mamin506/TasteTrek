@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
 
-// A fresh game's cards: 🍙 (3 merges, so ⭐3), 🍥 (⭐1, on the starting board already), and 🍚🍚 (⭐2).
+// A fresh game's cards: 🐠 (⭐1, on the starting board already), 🍚 (3 merges, so ⭐3), 🍥 (⭐3), and 🍙 (⭐7).
 const badge = (page: Page) => page.locator('.masthead [data-player-level]')
 const card = (page: Page, index: number) => page.locator(`[data-order="${index}"]`)
 const coins = (page: Page) => page.locator('.masthead [data-coins]')
@@ -31,7 +31,7 @@ test('a fresh game shows Lv1 with no XP toward level 2', { tag: '@live' }, async
 test('each order card shows its XP next to its coins', async ({ page }) => {
   await page.goto('/')
 
-  for (const [index, xp] of [[0, 3], [1, 1], [2, 2]]) {
+  for (const [index, xp] of [[0, 1], [1, 3], [2, 3], [3, 7]]) {
     await expect(card(page, index)).toHaveAttribute('data-order-xp', String(xp))
     await expect(card(page, index).locator('.order-reward')).toContainText(`⭐${xp}`)
   }
@@ -39,11 +39,11 @@ test('each order card shows its XP next to its coins', async ({ page }) => {
 
 test('delivering an order raises the XP by its card\'s ⭐ and fills the bar', async ({ page }) => {
   await page.goto('/')
-  const xp = Number(await card(page, 1).getAttribute('data-order-xp'))
+  const xp = Number(await card(page, 0).getAttribute('data-order-xp'))
   const fill = page.locator('.player-bar-fill')
   const before = (await fill.boundingBox())!.width
 
-  await card(page, 1).tap()
+  await card(page, 0).tap()
 
   await expect(badge(page)).toHaveAttribute('data-xp', String(xp))
   await expect(badge(page)).toContainText(`⭐${xp}/20`)
@@ -52,11 +52,11 @@ test('delivering an order raises the XP by its card\'s ⭐ and fills the bar', a
 })
 
 test('an order that finishes level 1 shows 升级啦 with the Lv2 gifts, pays them, and the new level survives a reload', async ({ page }) => {
-  // One short of level 2. The ready 🍥 pays 4 coins and ⭐1.
+  // One short of level 2. The ready 🐠 pays 4 coins and ⭐1.
   await atLevel(page, 1, 19)
   await expect(badge(page)).toHaveAttribute('data-xp', '19')
 
-  await card(page, 1).tap()
+  await card(page, 0).tap()
 
   // Level 2 pays ⚡20 and 40 coins.
   await expect(levelUp(page)).toBeVisible()

@@ -1,16 +1,18 @@
 import { test, expect } from './fixtures.ts'
-import { cellOf, centre, dragTo } from './helpers.ts'
+import { cellOf, centre, dragTo, expectIcon } from './helpers.ts'
 
 test('board shows 7×9 cells, both generators, and the starting items', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.locator('[data-cell]')).toHaveCount(63)
-  await expect(page.locator('[data-generator="riceBasket"]')).toHaveText('🧺Lv1')
-  await expect(page.locator('[data-generator="riceBasket"]')).toHaveAttribute('aria-label', '米篮')
-  await expect(page.locator('[data-generator="fishingRod"]')).toHaveText('🎣Lv1')
+  await expect(page.locator('[data-generator="riceBasket"]')).toHaveText('Lv1')
+  await expectIcon(page.locator('[data-generator="riceBasket"]'), '/art/tokyo/riceBasket-1.svg')
+  await expect(page.locator('[data-generator="riceBasket"]')).toHaveAttribute('aria-label', '米篮 Lv1 草编小篮')
+  await expect(page.locator('[data-generator="fishingRod"]')).toHaveText('Lv1')
+  await expectIcon(page.locator('[data-generator="fishingRod"]'), '/art/tokyo/fishingRod-1.svg')
   await expect(page.locator('[data-cell][data-chain]')).toHaveCount(6)
   await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveAttribute('aria-label', '稻穗')
-  await expect(page.locator('[data-chain="rice"][data-level="1"]').first()).toHaveText('🌾')
+  await expectIcon(page.locator('[data-chain="rice"][data-level="1"]').first(), '/art/tokyo/rice-1.svg')
 })
 
 test('board and sell zone fit the viewport with square cells and no page scroll', async ({ page }) => {
@@ -46,7 +48,7 @@ test('board and sell zone fit the viewport with square cells and no page scroll'
   expect(fit.zone.height).toBeGreaterThanOrEqual(56)
 })
 
-test('dragging a level-1 rice onto another merges them into 米饭', { tag: '@live' }, async ({ page }) => {
+test('dragging a level-1 rice onto another merges them into 米粒', { tag: '@live' }, async ({ page }) => {
   await page.goto('/')
   const source = await cellOf(page, '[data-chain="rice"][data-level="1"]', 0)
   const target = await cellOf(page, '[data-chain="rice"][data-level="1"]', 1)
@@ -55,8 +57,8 @@ test('dragging a level-1 rice onto another merges them into 米饭', { tag: '@li
 
   await expect(target).toHaveAttribute('data-chain', 'rice')
   await expect(target).toHaveAttribute('data-level', '2')
-  await expect(target).toHaveAttribute('aria-label', '米饭')
-  await expect(target).toHaveText('🍚')
+  await expect(target).toHaveAttribute('aria-label', '米粒')
+  await expectIcon(target, '/art/tokyo/rice-2.svg')
   await expect(source).not.toHaveAttribute('data-chain')
   await expect(source).toHaveText('')
 })
@@ -70,7 +72,7 @@ test('dragging an item onto an empty cell moves it there', async ({ page }) => {
 
   await expect(target).toHaveAttribute('data-chain', 'rice')
   await expect(target).toHaveAttribute('data-level', '1')
-  await expect(target).toHaveText('🌾')
+  await expectIcon(target, '/art/tokyo/rice-1.svg')
   await expect(source).not.toHaveAttribute('data-chain')
 })
 
@@ -94,7 +96,8 @@ test('dragging a generator onto an empty cell moves it there', async ({ page }) 
   await dragTo(page, source, await centre(target))
 
   await expect(target).toHaveAttribute('data-generator', 'riceBasket')
-  await expect(target).toHaveText('🧺Lv1')
+  await expect(target).toHaveText('Lv1')
+  await expectIcon(target, '/art/tokyo/riceBasket-1.svg')
   await expect(source).not.toHaveAttribute('data-generator')
   await expect(page.locator('[data-generator]')).toHaveCount(2)
 })

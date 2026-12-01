@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
-import { cellOf, centre, dragTo } from './helpers.ts'
+import { cellOf, centre, dragTo, expectIcon } from './helpers.ts'
 
 // Every cell's piece in order, and the item held in the sell zone.
 const snapshot = (page: Page) =>
@@ -12,7 +12,7 @@ const snapshot = (page: Page) =>
     }
   })
 
-// Merges the two 🌾 into 🍚 and sells the 🍥.
+// Merges the two 🌾 into 🍘 and sells the 🐠.
 async function play(page: Page) {
   const zone = page.locator('[data-sell]')
   const target = await cellOf(page, '[data-chain="rice"][data-level="1"]', 1)
@@ -33,7 +33,7 @@ test('a merge and a sold item survive a reload', { tag: '@live' }, async ({ page
 
   await expect(page.locator('[data-sell]')).toHaveAttribute('data-chain', 'fish')
   expect(await snapshot(page)).toEqual(played)
-  await expect(page.locator('[data-sell]')).toContainText('🍥')
+  await expectIcon(page.locator('[data-sell]'), '/art/tokyo/fish-2.svg')
 })
 
 test('?reset=1 starts again from the starting board, and a refresh keeps it', async ({ page }) => {

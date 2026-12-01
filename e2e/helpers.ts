@@ -1,5 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
+// `el` shows the drawn icon at `path`, loaded rather than broken.
+export async function expectIcon(el: Locator, path: string) {
+  const img = el.locator('img.icon').first()
+  await expect(img).toHaveAttribute('src', path)
+  await expect.poll(() => img.evaluate((icon: HTMLImageElement) => icon.complete && icon.naturalWidth > 0)).toBe(true)
+}
+
 export async function dragTo(page: Page, from: Locator, to: { x: number; y: number }) {
   const box = (await from.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

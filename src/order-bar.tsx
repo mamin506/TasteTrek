@@ -1,9 +1,11 @@
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
+import { ORDER_SLOTS } from './game/content.ts'
 import { collect, deliver, lookOf, rewardOf, xpOf, type Game, type LevelUp, type Order } from './game/model.ts'
+import { Icon } from './icon.tsx'
 import { NUDGE, play } from './motion.ts'
 
-// The order cards above the board. A card whose items are all on the board shows ✓, and a
+// The order cards above the board: one easy, two medium, and one big. A card whose items are all on the board shows ✓, and a
 // tap hands them over for its coins and XP ⭐. A tap on any other card gives a small nudge.
 export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: (game: Game) => void; onLevelUp: (levelUp: LevelUp) => void }) {
   function hand(index: number, card: HTMLElement) {
@@ -31,6 +33,7 @@ export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: 
             key={`${index}:${keyOf(order)}`}
             class={ready ? 'order ready' : 'order'}
             data-order={index}
+            data-size={ORDER_SLOTS[index]}
             data-ready={String(ready)}
             data-reward={reward}
             data-order-xp={xp}
@@ -40,7 +43,7 @@ export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: 
             <span class="order-wants">
               {order.wants.map((want, i) => (
                 <span key={i} class={held[i] ? 'want held' : 'want'} data-chain={want.chain} data-level={want.level}>
-                  {lookOf(want, game.levels).emoji}
+                  <Icon look={lookOf(want, game.levels)} />
                 </span>
               ))}
             </span>

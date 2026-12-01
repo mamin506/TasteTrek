@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
+import { generators } from './game/content.ts'
+import { COLS, ROWS, buyBack, cell, drop, lookOf, mergeOf, sell, sellPrice, spawn, type Cell, type Game, type Lock } from './game/model.ts'
+import { Icon } from './icon.tsx'
 import { NUDGE, play, sparkle } from './motion.ts'
-import { COLS, ROWS, buyBack, cell, drop, lookOf, mergeOf, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -31,7 +33,8 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
   const { board, sold } = game
   const [lifted, setLifted] = useState<Cell | null>(null)
   const [hover, setHover] = useState<Cell | null>(null)
-  const [hinting, setHinting] = useState(false)
+  // The hint keeps its text while it fades out.
+  const [hint, setHint] = useState({ text: '', shown: false })
   const [overZone, setOverZone] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
   const zoneRef = useRef<HTMLButtonElement>(null)
@@ -56,11 +59,14 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
     return () => el.removeEventListener('touchend', cancel)
   }, [])
 
-  function hintFull() {
+  // Shows a calm line under the board for HINT_MS. A new hint replaces the one showing.
+  function showHint(text: string) {
     clearTimeout(hintTimer.current)
-    setHinting(true)
-    hintTimer.current = setTimeout(() => setHinting(false), HINT_MS)
+    setHint({ text, shown: true })
+    hintTimer.current = setTimeout(() => setHint({ text, shown: false }), HINT_MS)
   }
+
+  const hintFull = () => showHint(FULL_HINT)
 
   function onPointerDown(e: PointerEvent) {
     const el = boardRef.current!
@@ -120,6 +126,12 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
       const translate = p.tile.style.translate || '0px 0px'
       p.tile.style.translate = ''
       play(p.tile, [{ translate, scale: LIFT }, { translate: '0px 0px', scale: '1' }], SETTLE)
+      if (outcome?.result === 'locked') {
+        // Both items hop, as if they tried, and the hint names the upgrade that lets them merge.
+        play(tileAt(el, to!), BOUNCE, { duration: 420, easing: 'ease-out' })
+        play(p.tile, BOUNCE, { duration: 420, delay: 200, easing: 'ease-out' })
+        showHint(lockHint(outcome.lock))
+      }
       return
     }
 
@@ -159,8 +171,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
     onChange(outcome.game)
   }
 
-  const mergeTarget =
-    lifted !== null && hover !== null && hover !== lifted && mergeOf(board[lifted], board[hover], game.levels)?.result === 'merged' ? hover : null
+  const hovered = lifted !== null && hover !== null && hover !== lifted ? mergeOf(board[lifted], board[hover], game.levels) : null
   const sellTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
@@ -177,21 +188,22 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         >
           {board.map((piece, index) => {
             const look = piece && lookOf(piece, game.levels)
+            const target = index === hover ? hovered?.result : undefined
             return (
               <div
                 key={index}
-                class={index === mergeTarget ? 'cell merge-target' : 'cell'}
+                class={target === 'merged' ? 'cell merge-target' : target === 'locked' ? 'cell lock-target' : 'cell'}
                 data-cell={index}
                 data-chain={piece?.kind === 'item' ? piece.chain : undefined}
                 data-level={piece?.kind === 'item' ? piece.level : undefined}
                 data-generator={piece?.kind === 'generator' ? piece.id : undefined}
                 data-gen-level={piece?.kind === 'generator' ? game.levels[piece.id] : undefined}
                 role={look ? 'img' : undefined}
-                aria-label={look?.name}
+                aria-label={piece?.kind === 'generator' ? `${generators[piece.id].name} Lv${game.levels[piece.id]} ${look!.name}` : look?.name}
               >
                 {piece && look && (
                   <span class={['tile', piece.kind, index === lifted && 'lifted'].filter(Boolean).join(' ')}>
-                    {look.emoji}
+                    <Icon look={look} />
                     {piece.kind === 'generator' && <span class={`gen-level gen-level-${game.levels[piece.id]}`}>Lv{game.levels[piece.id]}</span>}
                   </span>
                 )}
@@ -200,8 +212,8 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
           })}
         </div>
       </div>
-      <p class={hinting ? 'hint shown' : 'hint'} role="status">
-        棋盘满啦，把不用的拖去出售吧
+      <p class={hint.shown ? 'hint shown' : 'hint'} role="status" data-hint="">
+        {hint.text}
       </p>
       <button
         type="button"
@@ -218,7 +230,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         {sold && (
           <span class="sell-held">
             <span class="held-tile" aria-label={lookOf(sold, game.levels).name}>
-              {lookOf(sold, game.levels).emoji}
+              <Icon look={lookOf(sold, game.levels)} />
             </span>
             <span class="held-hint">
               点我买回 <Coin />
@@ -230,6 +242,22 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
     </>
   )
 }
+
+const FULL_HINT = '棋盘满啦，把不用的拖去出售吧'
+
+// What to upgrade so two items at their cap can merge: 升级米篮到 Lv 3 解锁.
+function lockHint(lock: Lock): string {
+  return `🔒 升级${generators[lock.generator].name}到 Lv ${lock.level} 解锁`
+}
+
+// A soft hop for two items that can't merge yet.
+const BOUNCE: Keyframe[] = [
+  { transform: 'translateY(0) scale(1)' },
+  { transform: 'translateY(-12%) scale(1.04, 0.96)', offset: 0.3 },
+  { transform: 'translateY(0) scale(0.98, 1.02)', offset: 0.6 },
+  { transform: 'translateY(-4%) scale(1)', offset: 0.8 },
+  { transform: 'translateY(0) scale(1)' },
+]
 
 const SQUISH: Keyframe[] = [
   { transform: 'scale(1)' },

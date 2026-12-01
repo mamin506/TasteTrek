@@ -6,14 +6,17 @@ import { cellOf, centre, dragTo } from './helpers.ts'
 const emojiCoins = (page: Page) => page.evaluate(() => (document.body.textContent ?? '').split('🪙').length - 1)
 
 test('every coin on the page is the drawn gold coin, never 🪙', async ({ page }) => {
+  // At player level 2, so 厨房's buttons show prices rather than locks.
   await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('tastetrek.save', JSON.stringify({ ...JSON.parse(localStorage.getItem('tastetrek.save')!), level: 2 })))
+  await page.reload()
   await expect(page.locator('[data-coins] svg.coin')).toBeVisible()
-  await expect(page.locator('[data-order] svg.coin')).toHaveCount(3)
+  await expect(page.locator('[data-order] svg.coin')).toHaveCount(4)
   await expect(page.locator('[data-sell] svg.coin')).toHaveCount(1)
   expect(await emojiCoins(page)).toBe(0)
 
-  // The 🍥 card is ready from the start. Its coins fly to the counter as drawn coins.
-  await page.locator('[data-order="1"]').tap()
+  // The 🐠 card is ready from the start. Its coins fly to the counter as drawn coins.
+  await page.locator('[data-order="0"]').tap()
   await expect(page.locator('.flying-coin svg.coin').first()).toBeAttached()
   expect(await emojiCoins(page)).toBe(0)
 

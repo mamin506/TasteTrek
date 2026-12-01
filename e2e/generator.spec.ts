@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures.ts'
-import { centre, dragTo } from './helpers.ts'
+import { centre, dragTo, expectIcon } from './helpers.ts'
 
 const COLS = 7
 const HINT = '棋盘满啦，把不用的拖去出售吧'
@@ -26,11 +26,11 @@ test('tapping the rice basket puts a 🌾 in the nearest empty cell', async ({ p
   await expect(page.locator(rice1)).toHaveCount(before.length + 1)
   await expect(above).toHaveAttribute('data-chain', 'rice')
   await expect(above).toHaveAttribute('data-level', '1')
-  await expect(above).toHaveText('🌾')
+  await expectIcon(above, '/art/tokyo/rice-1.svg')
   await expect(basket).toHaveAttribute('data-generator', 'riceBasket')
 })
 
-test('two 🌾 from the basket merge into 🍚', async ({ page }) => {
+test('two 🌾 from the basket merge into 🍘', async ({ page }) => {
   await page.goto('/')
   const basket = page.locator('[data-generator="riceBasket"]')
   const before = await indexes(page, rice1)
@@ -45,7 +45,7 @@ test('two 🌾 from the basket merge into 🍚', async ({ page }) => {
 
   await expect(target).toHaveAttribute('data-chain', 'rice')
   await expect(target).toHaveAttribute('data-level', '2')
-  await expect(target).toHaveText('🍚')
+  await expectIcon(target, '/art/tokyo/rice-2.svg')
   await expect(source).not.toHaveAttribute('data-chain')
 })
 
