@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 乌冬面 Lv8: a blue bowl of thick udon with fish cake and spring onion, chopsticks lifting noodles; open smile -->
+
+  <path d="M92 6 L58 36" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M92 6 L58 36" stroke="#efc28c" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M84 4 L54 34" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M84 4 L54 34" stroke="#efc28c" stroke-width="2.5" stroke-linecap="round" />
+  <rect x="34" y="80" width="32" height="10" rx="5" fill="#5b8fc4" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M9 44 C9 72 28 88 50 88 C72 88 91 72 91 44 Z" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="44" rx="41" ry="11" fill="#5b8fc4" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="45" rx="35" ry="7.5" fill="#f2cf96" />
+  <g fill="none" stroke-linecap="round">
+    <path d="M24 46 Q34 40 44 46 Q52 50 62 44" stroke="#a0684c" stroke-width="8" /><path d="M24 46 Q34 40 44 46 Q52 50 62 44" stroke="#fffaf0" stroke-width="4" />
+    <path d="M56 34 Q52 42 56 48 M60 36 Q58 42 61 47" stroke="#a0684c" stroke-width="8" /><path d="M56 34 Q52 42 56 48 M60 36 Q58 42 61 47" stroke="#fffaf0" stroke-width="4" />
+  </g>
+  <path d="M22 42 A8 8 0 0 1 38 42 Z" fill="#fffdf8" stroke="#ff9fb0" stroke-width="2.5" />
+  <g fill="#8fd07a"><circle cx="70" cy="45" r="2.5" /><circle cx="76" cy="43" r="2.5" /><circle cx="73" cy="49" r="2.5" /></g>
+  <path d="M17 54 Q19 70 28 79" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="64" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="64" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="62.2" r="1.7" />
+    <circle cx="61.4" cy="62.2" r="1.7" />
+  </g>
+  <path d="M44.5 70 H55.5 Q55 77.5 50 77.5 Q45 77.5 44.5 70 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="75.3" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="70.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="70.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

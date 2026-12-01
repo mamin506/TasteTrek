@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 木钓竿 Gen Lv2: a varnished wooden rod with a cork grip and line guides, a little fish on the line; calm face -->
+
+  <path d="M10 92 L76 10" stroke="#a0684c" stroke-width="11.5" stroke-linecap="round" />
+  <path d="M10 92 L76 10" stroke="#c98a4a" stroke-width="6" stroke-linecap="round" />
+  <path d="M16 84 L66 22" stroke="#efc28c" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M10 92 L23.2 75.6" stroke="#e8c49a" stroke-width="6" stroke-linecap="round" />
+  <circle cx="46.3" cy="46.9" r="3" fill="none" stroke="#a0684c" stroke-width="4.5" />
+  <circle cx="46.3" cy="46.9" r="3" fill="none" stroke="#ddd5c8" stroke-width="1.8" />
+  <circle cx="62.8" cy="26.4" r="3" fill="none" stroke="#a0684c" stroke-width="4.5" />
+  <circle cx="62.8" cy="26.4" r="3" fill="none" stroke="#ddd5c8" stroke-width="1.8" />
+  <path d="M76 10 L70 46" stroke="#5a3a28" stroke-width="1.6" stroke-linecap="round" />
+  <g stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round"><path d="M66 30 A7 7 0 0 1 80 30 Z" fill="#e8475f" /><path d="M66 30 A7 7 0 0 0 80 30 Z" fill="#fffaf2" /></g>
+  <path d="M70 82 L59 97 Q70 93 81 97 Z" fill="#6aa8dc" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M53 66 C53 52 61 46 70 46 C79 46 87 52 87 66 C87 80 79 87 70 87 C61 87 53 80 53 66 Z" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M55 74 C60 84 80 84 85 74 C76 77 64 77 55 74 Z" fill="#e6f4ff" />
+  <g fill="#5a3a28">
+    <ellipse cx="62" cy="63" rx="4.4" ry="5.2" />
+    <ellipse cx="78" cy="63" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="63.4" cy="61.2" r="1.7" />
+    <circle cx="79.4" cy="61.2" r="1.7" />
+  </g>
+  <path d="M66 69.5 Q70 73.5 74 69.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="56.5" cy="69.5" rx="4.4" ry="3" />
+    <ellipse cx="83.5" cy="69.5" rx="4.4" ry="3" />
+  </g>
+</svg>

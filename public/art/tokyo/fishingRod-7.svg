@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 声呐渔船 Gen Lv7: a glowing hi-tech fishing boat with a sonar dish, signal lights and a sonar screen showing a fish; no face -->
+
+  <circle cx="50" cy="50" r="34" fill="#fff0b3" opacity="0.8" />
+  <path d="M70 48.8 L95.5 43.4 Q99 50 95.5 56.6 L70 51.2 Z M67.9 59 L92.7 67 Q92.4 74.5 86.1 78.5 L66.7 61 Z M61 66.7 L78.5 86.1 Q74.5 92.4 67 92.7 L59 67.9 Z M51.2 70 L56.6 95.5 Q50 99 43.4 95.5 L48.8 70 Z M41 67.9 L33 92.7 Q25.5 92.4 21.5 86.1 L39 66.7 Z M33.3 61 L13.9 78.5 Q7.6 74.5 7.3 67 L32.1 59 Z M30 51.2 L4.5 56.6 Q1 50 4.5 43.4 L30 48.8 Z M32.1 41 L7.3 33 Q7.6 25.5 13.9 21.5 L33.3 39 Z M39 33.3 L21.5 13.9 Q25.5 7.6 33 7.3 L41 32.1 Z M48.8 30 L43.4 4.5 Q50 1 56.6 4.5 L51.2 30 Z M59 32.1 L67 7.3 Q74.5 7.6 78.5 13.9 L61 33.3 Z M66.7 39 L86.1 21.5 Q92.4 25.5 92.7 33 L67.9 41 Z" fill="#a8ecf2" opacity="0.75" />
+  <path d="M64 26 V14" stroke="#a0684c" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M64 26 V14" stroke="#d9e6ee" stroke-width="2" stroke-linecap="round" />
+  <path d="M52 12 Q64 22 76 12 Z" fill="#eaf6fb" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="64" cy="10" r="3" fill="#6fe0e8" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M30 22 V12" stroke="#a0684c" stroke-width="5" stroke-linecap="round" />
+  <path d="M30 22 V12" stroke="#d9e6ee" stroke-width="1.8" stroke-linecap="round" />
+  <circle cx="30" cy="10" r="3.5" fill="#ff8fa6" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="20" y="22" width="56" height="32" rx="8" fill="#f7fbff" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="26" y="27" width="44" height="22" rx="5" fill="#2f4a5a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <g fill="none" stroke="#6fe0e8" stroke-width="1.6"><circle cx="38" cy="38" r="4" /><circle cx="38" cy="38" r="8" opacity="0.6" /></g>
+  <path d="M52 38 C52 34 60 33 63 38 C60 43 52 42 52 38 Z M63 38 L67 35 V41 Z" fill="#ffd65c" />
+  <path d="M5 54 H95 Q93 72 82 80 Q74 86 60 86 H40 Q24 86 16 80 Q6 72 5 54 Z" fill="#7fb0d8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="3" y="50" width="94" height="8" rx="4" fill="#f7fbff" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M12 66 H88" stroke="#6fe0e8" stroke-width="3.5" stroke-linecap="round" />
+  <g stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round"><circle cx="30" cy="74" r="3.5" fill="#ffd65c" /><circle cx="50" cy="76" r="3.5" fill="#ff8fa6" /><circle cx="70" cy="74" r="3.5" fill="#6fe0e8" /></g>
+  <path d="M3 86 Q9 80 16 85 Q23 90 30 85 Q37 80 44 85 Q51 90 58 85 Q65 80 72 85 Q79 90 86 85 Q92 80 97 86 Q96 93 90 93 H10 Q4 93 3 86 Z" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 90 H32 M60 90 H74" stroke="#e6f4ff" stroke-width="2.2" stroke-linecap="round" />
+</svg>

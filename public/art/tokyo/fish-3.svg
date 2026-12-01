@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 鱼板 Lv3: a pink-topped fish cake on its wooden plank; open smile -->
+
+  <path d="M13 80 V56 C13 30 31 19 50 19 C69 19 87 30 87 56 V80 Z" fill="#ff9fb0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 80 V58 C20 38 34 27 50 27 C66 27 80 38 80 58 V80 Z" fill="#fffdf8" />
+  <rect x="7" y="76" width="86" height="13" rx="5" fill="#e0a66a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="12" y="79" width="76" height="3.5" rx="1.75" fill="#efc28c" />
+  <g fill="#5a3a28">
+    <ellipse cx="41" cy="54" rx="4.4" ry="5.2" />
+    <ellipse cx="59" cy="54" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="42.4" cy="52.2" r="1.7" />
+    <circle cx="60.4" cy="52.2" r="1.7" />
+  </g>
+  <path d="M45.5 60 H54.5 Q54 66.5 50 66.5 Q46 66.5 45.5 60 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="64.5" rx="2.4" ry="1.4" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="31" cy="60.5" rx="5.5" ry="3.5" />
+    <ellipse cx="69" cy="60.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

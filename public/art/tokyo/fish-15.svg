@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 豪华刺身船 Lv15: a grand red-and-gold boat with a banner, heaped with tuna, salmon, a sweet shrimp and shiso; laughing, glowing brightly -->
+
+  <circle cx="50" cy="47" r="30" fill="#fff0b3" opacity="0.8" />
+  <path d="M66 46.3 L91.8 42.5 Q95 47 91.8 51.5 L66 47.7 Z M65 52.5 L90.3 58.8 Q91.6 64.2 86.8 67.2 L64.5 53.8 Z M61.8 57.8 L82.7 73.3 Q81.8 78.8 76.3 79.7 L60.8 58.8 Z M56.8 61.5 L70.2 83.8 Q67.2 88.6 61.8 87.3 L55.5 62 Z M50.7 63 L54.5 88.8 Q50 92 45.5 88.8 L49.3 63 Z M44.5 62 L38.2 87.3 Q32.8 88.6 29.8 83.8 L43.2 61.5 Z M39.2 58.8 L23.7 79.7 Q18.2 78.8 17.3 73.3 L38.2 57.8 Z M35.5 53.8 L13.2 67.2 Q8.4 64.2 9.7 58.8 L35 52.5 Z M34 47.7 L8.2 51.5 Q5 47 8.2 42.5 L34 46.3 Z M35 41.5 L9.7 35.2 Q8.4 29.8 13.2 26.8 L35.5 40.2 Z M38.2 36.2 L17.3 20.7 Q18.2 15.2 23.7 14.3 L39.2 35.2 Z M43.2 32.5 L29.8 10.2 Q32.8 5.4 38.2 6.7 L44.5 32 Z M49.3 31 L45.5 5.2 Q50 2 54.5 5.2 L50.7 31 Z M55.5 32 L61.8 6.7 Q67.2 5.4 70.2 10.2 L56.8 32.5 Z M60.8 35.2 L76.3 14.3 Q81.8 15.2 82.7 20.7 L61.8 36.2 Z M64.5 40.2 L86.8 26.8 Q91.6 29.8 90.3 35.2 L65 41.5 Z" fill="#ffd65c" opacity="0.75" />
+  <path d="M20 46 L20 10" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M20 46 L20 10" stroke="#f5c04a" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M21 10 L38 14 L21 22 Z" fill="#e8475f" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <g fill="#8fd07a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M30 52 C20 44 24 30 36 30 C38 40 38 46 30 52 Z" />
+    <path d="M70 52 C80 44 76 30 64 30 C62 40 62 46 70 52 Z" />
+  </g>
+  <g stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="34" y="26" width="12" height="24" rx="5" fill="#f0606a" transform="rotate(-20 40 38)" />
+    <rect x="44" y="23" width="12" height="25" rx="5" fill="#f0606a" />
+    <rect x="54" y="26" width="12" height="24" rx="5" fill="#f0606a" transform="rotate(20 60 38)" />
+    <rect x="66" y="32" width="12" height="22" rx="5" fill="#ff9566" transform="rotate(30 72 43)" />
+    <rect x="75" y="36" width="12" height="20" rx="5" fill="#ff9566" transform="rotate(48 81 46)" />
+  </g>
+  <path d="M70 37 Q74 42 71 48" fill="none" stroke="#ffd9c4" stroke-width="2" stroke-linecap="round" />
+  <path d="M10 50 C8 40 16 34 26 36 C30 38 30 44 24 46 C20 48 18 52 10 50 Z" fill="#ff8a6a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M18 38 Q20 42 18 46 M23 37 Q25 40 24 43" fill="none" stroke="#ffd9c4" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M5 54 H80 Q91 54 96 26 Q101 50 93 68 Q86 84 66 84 H30 Q14 84 8 72 Q3 62 5 54 Z" fill="#f06a52" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M6 55 H81 Q90 55 95 34" fill="none" stroke="#a0684c" stroke-width="9" stroke-linecap="round" />
+  <path d="M6 55 H81 Q90 55 95 34" fill="none" stroke="#f5c04a" stroke-width="4" stroke-linecap="round" />
+  <circle cx="95.5" cy="29" r="3.5" fill="#f5c04a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M13 62 Q14 70 19 76" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.45" />
+  <path d="M3 86 Q9 80 16 85 Q23 90 30 85 Q37 80 44 85 Q51 90 58 85 Q65 80 72 85 Q79 90 86 85 Q92 80 97 86 Q96 93 90 93 H10 Q4 93 3 86 Z" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 90 H32 M60 90 H74" stroke="#e6f4ff" stroke-width="2.2" stroke-linecap="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="36" cy="65" rx="4.4" ry="5.2" />
+    <ellipse cx="56" cy="65" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="37.4" cy="63.2" r="1.7" />
+    <circle cx="57.4" cy="63.2" r="1.7" />
+    <circle cx="34.5" cy="67" r="0.9" />
+    <circle cx="54.5" cy="67" r="0.9" />
+  </g>
+  <path d="M40 71 H52 Q51.5 79.5 46 79.5 Q40.5 79.5 40 71 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="46" cy="77.2" rx="3.2" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="26" cy="71.5" rx="5.5" ry="3.5" />
+    <ellipse cx="66" cy="71.5" rx="5.5" ry="3.5" />
+  </g>
+  <path d="M88 4 Q89.5 10.5 96 12 Q89.5 13.5 88 20 Q86.5 13.5 80 12 Q86.5 10.5 88 4 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <path d="M62 3 Q63 7 67 8 Q63 9 62 13 Q61 9 57 8 Q61 7 62 3 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <path d="M7 25 Q8 29 12 30 Q8 31 7 35 Q6 31 2 30 Q6 29 7 25 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

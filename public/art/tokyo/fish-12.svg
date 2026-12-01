@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 关东煮 Lv12: a gold-rimmed copper oden pot with skewers of konjac, egg and radish, and a fish-cake tube; laughing -->
+
+  <path d="M26 14 L28 46" stroke="#a0684c" stroke-width="7" stroke-linecap="round" />
+  <path d="M26 14 L28 46" stroke="#efc28c" stroke-width="2" stroke-linecap="round" />
+  <path d="M50 8 L50 44" stroke="#a0684c" stroke-width="7" stroke-linecap="round" />
+  <path d="M50 8 L50 44" stroke="#efc28c" stroke-width="2" stroke-linecap="round" />
+  <path d="M76 14 L72 46" stroke="#a0684c" stroke-width="7" stroke-linecap="round" />
+  <path d="M76 14 L72 46" stroke="#efc28c" stroke-width="2" stroke-linecap="round" />
+  <path d="M16 36 L36 36 L26 18 Z" fill="#b4a6bc" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <g fill="#8f7f99"><circle cx="24" cy="30" r="1.3" /><circle cx="29" cy="32" r="1.3" /><circle cx="26" cy="25" r="1.3" /></g>
+  <ellipse cx="50" cy="20" rx="8" ry="10" fill="#f5d8a8" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="48" cy="17" rx="2.5" ry="3.5" fill="#ffffff" opacity="0.7" />
+  <rect x="40" y="31" width="20" height="13" rx="5" fill="#fff4dc" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="66" y="20" width="14" height="24" rx="6" fill="#e8b878" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" transform="rotate(-8 73 32)" />
+  <path d="M67 27 H79 M66 35 H78" stroke="#c98a4a" stroke-width="2.5" stroke-linecap="round" transform="rotate(-8 73 32)" />
+  <rect x="9" y="38" width="82" height="16" rx="6" fill="#d0743e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="14" y="41" width="72" height="8" rx="3" fill="#f6c878" />
+  <rect x="10" y="50" width="80" height="40" rx="10" fill="#e8915a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="7" y="46" width="86" height="9" rx="4.5" fill="#f5c04a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M13 49.5 H40" stroke="#ffe08a" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M18 62 Q18 74 24 82" fill="none" stroke="#ffd2b0" stroke-width="4" stroke-linecap="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="68" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="68" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="66.2" r="1.7" />
+    <circle cx="61.4" cy="66.2" r="1.7" />
+  </g>
+  <path d="M44 74 H56 Q55.5 82.5 50 82.5 Q44.5 82.5 44 74 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="80.2" rx="3.2" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="74.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="74.5" rx="5.5" ry="3.5" />
+  </g>
+  <path d="M90 7 Q91.3 12.7 97 14 Q91.3 15.3 90 21 Q88.7 15.3 83 14 Q88.7 12.7 90 7 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

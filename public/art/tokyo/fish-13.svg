@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 寿喜烧 Lv13: a cast-iron sukiyaki pan with gold handles, marbled beef, tofu, leek and shiitake; laughing, glowing -->
+
+  <circle cx="50" cy="50" r="35" fill="#fff0b3" opacity="0.8" />
+  <path d="M68 49 L96.5 43.3 Q100 50 96.5 56.7 L68 51 Z M66.1 58.1 L93.7 67.4 Q93.3 75 86.9 79.1 L65 59.9 Z M59.9 65 L79.1 86.9 Q75 93.3 67.4 93.7 L58.1 66.1 Z M51 68 L56.7 96.5 Q50 100 43.3 96.5 L49 68 Z M41.9 66.1 L32.6 93.7 Q25 93.3 20.9 86.9 L40.1 65 Z M35 59.9 L13.1 79.1 Q6.7 75 6.3 67.4 L33.9 58.1 Z M32 51 L3.5 56.7 Q0 50 3.5 43.3 L32 49 Z M33.9 41.9 L6.3 32.6 Q6.7 25 13.1 20.9 L35 40.1 Z M40.1 35 L20.9 13.1 Q25 6.7 32.6 6.3 L41.9 33.9 Z M49 32 L43.3 3.5 Q50 0 56.7 3.5 L51 32 Z M58.1 33.9 L67.4 6.3 Q75 6.7 79.1 13.1 L59.9 35 Z M65 40.1 L86.9 20.9 Q93.3 25 93.7 32.6 L66.1 41.9 Z" fill="#ffe08a" opacity="0.75" />
+  <g fill="#f5c04a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round"><rect x="3" y="54" width="12" height="9" rx="4.5" /><rect x="85" y="54" width="12" height="9" rx="4.5" /></g>
+  <path d="M9 50 H91 C91 72 78 86 50 86 C22 86 9 72 9 50 Z" fill="#6b5048" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="48" rx="42" ry="13" fill="#5a4038" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="49" rx="36" ry="9" fill="#c9773e" />
+  <g stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M18 46 C16 36 30 30 40 34 C48 30 54 38 50 44 C44 50 26 52 18 46 Z" fill="#f0909a" />
+    <rect x="58" y="34" width="13" height="12" rx="2.5" fill="#fffaf0" />
+    <rect x="72" y="38" width="12" height="11" rx="2.5" fill="#fffaf0" />
+    <path d="M38 34 C38 26 52 24 54 32 Z" fill="#a8673e" />
+    <rect x="44" y="40" width="22" height="7" rx="3.5" fill="#fffdf8" transform="rotate(-20 55 43)" />
+  </g>
+  <path d="M24 42 Q32 38 40 41 M30 46 Q38 44 44 46" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.9" />
+  <path d="M61 37 H68 M75 41 H81" stroke="#c98a4a" stroke-width="2" stroke-linecap="round" />
+  <path d="M42 30 L50 30 M46 27 V31" stroke="#fffaf0" stroke-width="1.6" stroke-linecap="round" />
+  <rect x="58" y="34" width="8" height="7" rx="3" fill="#8fd07a" transform="rotate(-20 55 43)" />
+  <g fill="#5a3a28" stroke="#fffaf2" stroke-width="2">
+    <ellipse cx="40" cy="66" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="66" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="64.2" r="1.7" />
+    <circle cx="61.4" cy="64.2" r="1.7" />
+    <circle cx="38.5" cy="68" r="0.9" />
+    <circle cx="58.5" cy="68" r="0.9" />
+  </g>
+  <path d="M44 72 H56 Q55.5 80.5 50 80.5 Q44.5 80.5 44 72 Z" fill="#5a3a28" stroke="#fffaf2" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="78.2" rx="3.2" ry="1.7" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="72.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="72.5" rx="5.5" ry="3.5" />
+  </g>
+  <path d="M12 6 Q13.5 12.5 20 14 Q13.5 15.5 12 22 Q10.5 15.5 4 14 Q10.5 12.5 12 6 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+  <path d="M88 8 Q89.1 12.9 94 14 Q89.1 15.1 88 20 Q86.9 15.1 82 14 Q86.9 12.9 88 8 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 小渔船 Gen Lv6: a little wooden fishing boat with a red-roofed cabin, a rod over the side with a fish, on the waves; calm face -->
+
+  <rect x="18" y="28" width="26" height="26" rx="4" fill="#fffaf2" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M14 30 L31 18 L48 30 Z" fill="#f27a5e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="25" y="34" width="12" height="10" rx="3" fill="#8cc4ec" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M52 52 L84 12" stroke="#a0684c" stroke-width="9.5" stroke-linecap="round" />
+  <path d="M52 52 L84 12" stroke="#c98a4a" stroke-width="4" stroke-linecap="round" />
+  <path d="M84 12 L84 30" stroke="#5a3a28" stroke-width="1.6" stroke-linecap="round" />
+  <g transform="translate(84 42) scale(0.62)">
+    <path d="M0 16 L-11 31 Q0 27 11 31 Z" fill="#6aa8dc" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+    <ellipse cx="0" cy="0" rx="16" ry="20" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+    <g fill="#5a3a28"><ellipse cx="-6" cy="-3" rx="3.5" ry="4.2" /><ellipse cx="6" cy="-3" rx="3.5" ry="4.2" /></g>
+  </g>
+  <path d="M5 54 H95 Q93 72 82 80 Q74 86 60 86 H40 Q24 86 16 80 Q6 72 5 54 Z" fill="#e0a66a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="3" y="50" width="94" height="8" rx="4" fill="#c98a4a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M3 86 Q9 80 16 85 Q23 90 30 85 Q37 80 44 85 Q51 90 58 85 Q65 80 72 85 Q79 90 86 85 Q92 80 97 86 Q96 93 90 93 H10 Q4 93 3 86 Z" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 90 H32 M60 90 H74" stroke="#e6f4ff" stroke-width="2.2" stroke-linecap="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="66" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="66" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="64.2" r="1.7" />
+    <circle cx="61.4" cy="64.2" r="1.7" />
+  </g>
+  <path d="M46 72.5 Q50 76.5 54 72.5" fill="none" stroke="#5a3a28" stroke-width="2.6" stroke-linecap="round" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="72.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="72.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

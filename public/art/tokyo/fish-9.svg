@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 拉面 Lv9: a red ramen bowl with a pattern band, wavy noodles, pork, a soft egg and nori, chopsticks; open smile -->
+
+  <rect x="62" y="16" width="16" height="26" rx="2" fill="#34493c" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" transform="rotate(10 70 29)" />
+  <path d="M94 12 L58 34" stroke="#a0684c" stroke-width="7.5" stroke-linecap="round" />
+  <path d="M94 12 L58 34" stroke="#efc28c" stroke-width="2.5" stroke-linecap="round" />
+  <rect x="34" y="80" width="32" height="10" rx="5" fill="#dc5442" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M9 44 C9 72 28 88 50 88 C72 88 91 72 91 44 Z" fill="#f27a5e" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="44" rx="41" ry="11" fill="#dc5442" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <ellipse cx="50" cy="45" rx="35" ry="7.5" fill="#f0b46a" />
+  <path d="M26 44 Q30 40 34 44 Q38 48 42 44 Q46 40 50 44 Q54 48 58 44" fill="none" stroke="#ffe08a" stroke-width="3" stroke-linecap="round" />
+  <circle cx="33" cy="40" r="8" fill="#f2c2a0" stroke="#c98a5a" stroke-width="2.5" />
+  <ellipse cx="60" cy="42" rx="8" ry="6" fill="#fffaf0" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="60" cy="42" r="3.5" fill="#ffb03a" />
+  <rect x="12" y="52" width="76" height="7" fill="#fffaf0" />
+  <path d="M14 58 L18 53 L22 58 L26 53 L30 58 L34 53 L38 58 L42 53 L46 58 L50 53 L54 58 L58 53 L62 58 L66 53 L70 58 L74 53 L78 58 L82 53 L86 58" fill="none" stroke="#dc5442" stroke-width="1.8" stroke-linejoin="round" />
+  <g fill="#5a3a28">
+    <ellipse cx="40" cy="69" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="69" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="41.4" cy="67.2" r="1.7" />
+    <circle cx="61.4" cy="67.2" r="1.7" />
+  </g>
+  <path d="M44.5 75 H55.5 Q55 82.5 50 82.5 Q45 82.5 44.5 75 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="80.3" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="30" cy="75.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="75.5" rx="5.5" ry="3.5" />
+  </g>
+</svg>

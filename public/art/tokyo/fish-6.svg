@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 烤秋刀鱼 Lv6: a grilled saury with grill marks on a long plate, with grated radish and a sudachi; open smile -->
+
+  <rect x="5" y="66" width="90" height="22" rx="10" fill="#c9d8ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="5" y="61" width="90" height="22" rx="10" fill="#fffaf0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <rect x="11" y="65" width="78" height="14" rx="6" fill="none" stroke="#5b7fbf" stroke-width="2" />
+  <path d="M8 50 C8 39 21 34 33 34 H68 L91 24 Q86 44 92 62 L68 58 C58 65 46 67 33 67 C21 67 8 62 8 50 Z" fill="#9fbfe0" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M42 34 H68 L88 26 L68 44 C60 42 50 41 42 41 Z" fill="#6f93c0" />
+  <path d="M10 56 C18 64 28 66 36 66 C48 66 58 63 66 58 C48 60 26 60 10 56 Z" fill="#eef5fb" />
+  <g stroke="#8a5a3a" stroke-width="2.6" stroke-linecap="round"><path d="M48 40 L44 58 M57 40 L53 58 M66 41 L62 57" /></g>
+  <ellipse cx="38" cy="39" rx="4" ry="2" fill="#ffffff" opacity="0.8" />
+  <path d="M60 78 C58 70 66 66 72 69 C78 66 84 72 82 78 Z" fill="#fffdf8" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="87" cy="74" r="7" fill="#b8e06a" stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="87" cy="74" r="4" fill="#e6f5b0" />
+  <g fill="#5a3a28">
+    <ellipse cx="20" cy="49" rx="4.4" ry="5.2" />
+    <ellipse cx="36" cy="49" rx="4.4" ry="5.2" />
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="21.4" cy="47.2" r="1.7" />
+    <circle cx="37.4" cy="47.2" r="1.7" />
+  </g>
+  <path d="M22.5 55 H33.5 Q33 62.5 28 62.5 Q23 62.5 22.5 55 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="28" cy="60.3" rx="3" ry="1.6" fill="#ff8a7a" />
+  <g fill="#ffb3a0" opacity="0.9">
+    <ellipse cx="14.5" cy="55.5" rx="4.4" ry="3" />
+    <ellipse cx="41.5" cy="55.5" rx="4.4" ry="3" />
+  </g>
+</svg>
