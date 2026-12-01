@@ -2,9 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { seeded } from '../random.ts'
 import {
   COLS,
+  ORDER_COUNT,
   ROWS,
   boardFrom,
   buyBack,
+  capOf,
   cell,
   deliver,
   drawOrder,
@@ -14,6 +16,7 @@ import {
   isReady,
   item,
   lookOf,
+  mergeOf,
   orderOf,
   rewardOf,
   sell,
@@ -22,15 +25,39 @@ import {
   startingBoard,
   startingGame,
   upgrade,
+  withOrders,
   xpOf,
   type Board,
   type Game,
+  type Levels,
+  type Order,
   type Piece,
 } from './model.ts'
-import { chains, generatorLevels, generators, levelGift, xpToNext, type GeneratorLevel } from './content.ts'
+import {
+  COIN_VALUES,
+  GENERATOR_LEVELS,
+  ORDER_SLOTS,
+  chains,
+  cities,
+  generators,
+  levelGift,
+  levelRow,
+  orderLevels,
+  playerLevelAt,
+  spanOf,
+  unlockLevel,
+  xpToNext,
+  type ChainId,
+  type GeneratorId,
+  type GeneratorLevel,
+  type OrderSize,
+} from './content.ts'
 import { MAX_ENERGY, REGEN_MS, pointsAt } from './energy.ts'
 
 const NOW = 1_800_000_000_000
+// Both generators at level 1, as in a new game, and both at the top.
+const start: Levels = { riceBasket: 1, fishingRod: 1 }
+const top: Levels = { riceBasket: 7, fishingRod: 7 }
 const a = cell(0, 0)
 const b = cell(3, 4)
 
@@ -52,18 +79,18 @@ describe('drop', () => {
       [3, 4, item('rice', 1)],
     ])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('merged')
     expect(next[b]).toEqual({ kind: 'item', chain: 'rice', level: 2 })
-    expect(lookOf(next[b]!)).toMatchObject({ emoji: '🍚', name: '米饭' })
+    expect(lookOf(next[b]!, start)).toMatchObject({ emoji: '🍘', name: '米粒', icon: '/art/tokyo/rice-2.svg' })
     expect(next[a]).toBeNull()
   })
 
   test('an item dropped on an empty cell moves there', () => {
     const board = boardFrom([[0, 0, item('fish', 2)]])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('moved')
     expect(next[b]).toEqual({ kind: 'item', chain: 'fish', level: 2 })
@@ -79,7 +106,7 @@ describe('drop', () => {
       [3, 4, item(toChain, toLevel)],
     ])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('swapped')
     expect(next[a]).toEqual({ kind: 'item', chain: toChain, level: toLevel })
@@ -88,21 +115,21 @@ describe('drop', () => {
 
   test('two identical items at the top of their chain swap instead of merging', () => {
     const board = boardFrom([
-      [0, 0, item('fish', 3)],
-      [3, 4, item('fish', 3)],
+      [0, 0, item('fish', 15)],
+      [3, 4, item('fish', 15)],
     ])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, top, a, b)
 
     expect(result).toBe('swapped')
-    expect(next[a]).toEqual({ kind: 'item', chain: 'fish', level: 3 })
-    expect(next[b]).toEqual({ kind: 'item', chain: 'fish', level: 3 })
+    expect(next[a]).toEqual({ kind: 'item', chain: 'fish', level: 15 })
+    expect(next[b]).toEqual({ kind: 'item', chain: 'fish', level: 15 })
   })
 
   test('a generator dropped on an empty cell moves there', () => {
     const board = boardFrom([[0, 0, generator('riceBasket')]])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('moved')
     expect(next[b]).toEqual({ kind: 'generator', id: 'riceBasket' })
@@ -119,7 +146,7 @@ describe('drop', () => {
       [3, 4, other],
     ])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('swapped')
     expect(next[a]).toEqual(other)
@@ -132,7 +159,7 @@ describe('drop', () => {
       [3, 4, generator('riceBasket')],
     ])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('swapped')
     expect(next[a]).toEqual({ kind: 'generator', id: 'riceBasket' })
@@ -142,7 +169,7 @@ describe('drop', () => {
   test('dropping a piece on its own cell changes nothing', () => {
     const board = boardFrom([[0, 0, item('rice', 1)]])
 
-    const { board: next, result } = drop(board, a, a)
+    const { board: next, result } = drop(board, start, a, a)
 
     expect(result).toBe('none')
     expect(next).toEqual(board)
@@ -151,7 +178,7 @@ describe('drop', () => {
   test('dropping from an empty cell changes nothing', () => {
     const board = boardFrom([[3, 4, item('rice', 1)]])
 
-    const { board: next, result } = drop(board, a, b)
+    const { board: next, result } = drop(board, start, a, b)
 
     expect(result).toBe('none')
     expect(next).toEqual(board)
@@ -164,9 +191,73 @@ describe('drop', () => {
     ])
     const before = structuredClone(board)
 
-    drop(board, a, b)
+    drop(board, start, a, b)
 
     expect(board).toEqual(before)
+  })
+})
+
+describe('item lock', () => {
+  const pair = (chain: ChainId, level: number) =>
+    boardFrom([
+      [0, 0, item(chain, level)],
+      [3, 4, item(chain, level)],
+    ])
+
+  test('below the cap, two identical items merge', () => {
+    // A level-1 rice basket lets rice merge up to level 5.
+    const { board, result } = drop(pair('rice', 4), start, a, b)
+
+    expect(result).toBe('merged')
+    expect(board[b]).toEqual(item('rice', 5))
+  })
+
+  test('at the cap, two identical items stay where they are and name the generator level that unlocks them', () => {
+    const board = pair('rice', 5)
+
+    const outcome = drop(board, start, a, b)
+
+    expect(outcome).toEqual({ result: 'locked', board, lock: { generator: 'riceBasket', level: 2 } })
+  })
+
+  test.each([
+    [1, 5, 2],
+    [2, 7, 3],
+    [3, 9, 4],
+    [4, 11, 5],
+    [5, 13, 6],
+    [6, 14, 7],
+  ] as const)('a level-%i rod stops fish at level %i, and level %i lifts it', (level, cap, next) => {
+    const levels: Levels = { riceBasket: 1, fishingRod: level }
+
+    expect(capOf('fish', levels)).toBe(cap)
+    expect(mergeOf(item('fish', cap - 1), item('fish', cap - 1), levels)).toEqual({ result: 'merged', item: item('fish', cap) })
+    expect(mergeOf(item('fish', cap), item('fish', cap), levels)).toEqual({ result: 'locked', lock: { generator: 'fishingRod', level: next } })
+  })
+
+  test('a level-7 generator lets its chain merge all the way to the top', () => {
+    expect(mergeOf(item('rice', 14), item('rice', 14), top)).toEqual({ result: 'merged', item: item('rice', 15) })
+  })
+
+  test('an item above the cap, which an old save can hold, is locked until the level whose cap is above it', () => {
+    // Level 4 is the first whose cap, 11, is above 10.
+    expect(mergeOf(item('rice', 10), item('rice', 10), start)).toEqual({ result: 'locked', lock: { generator: 'riceBasket', level: 4 } })
+  })
+
+  test("each chain follows its own generator's level", () => {
+    const levels: Levels = { riceBasket: 3, fishingRod: 1 }
+
+    expect(drop(pair('rice', 5), levels, a, b).result).toBe('merged')
+    expect(drop(pair('fish', 5), levels, a, b).result).toBe('locked')
+  })
+
+  test('items that would not merge anyway swap at the cap as below it', () => {
+    const board = boardFrom([
+      [0, 0, item('rice', 5)],
+      [3, 4, item('fish', 5)],
+    ])
+
+    expect(drop(board, start, a, b).result).toBe('swapped')
   })
 })
 
@@ -283,7 +374,7 @@ describe('spawn', () => {
     const board = boardFrom([[3, 4, generator('riceBasket')]])
     // 体力 well past the max, which never regenerates, so it lasts every tap.
     let game: Game = { ...gameOn(board), levels: { riceBasket: level, fishingRod: 1 }, spawnSeed, energy: { points: 2 * count, at: 0 } }
-    const made = [0, 0, 0]
+    const made = Array.from({ length: chains.rice.length }, () => 0)
     for (let i = 0; i < count; i++) {
       const outcome = spawn(game, b, T)
       if (outcome.result !== 'spawned') throw new Error('the board filled up')
@@ -294,8 +385,8 @@ describe('spawn', () => {
     return made.map((n) => n / count)
   }
 
-  test.each([1, 2, 3] as const)('over 10,000 taps a level-%i generator makes each item level at the odds in its table', (level) => {
-    const expected = [0, 1, 2].map((i) => (generatorLevels[level].odds[i] ?? 0) / 100)
+  test.each(GENERATOR_LEVELS)('over 10,000 taps a level-%i generator makes each item level at the odds in its table', (level) => {
+    const expected = chains.rice.map((_, i) => (levelRow('riceBasket', level).odds[i] ?? 0) / 100)
 
     const observed = rates(level, 10_000)
 
@@ -303,8 +394,22 @@ describe('spawn', () => {
     for (const [i, rate] of observed.entries()) expect(Math.abs(rate - expected[i])).toBeLessThan(0.02)
   })
 
+  test('a level-7 generator makes levels 1 to 4 about 35, 35, 20, and 10 percent of the time', () => {
+    const observed = rates(7, 10_000, 31)
+
+    for (const [i, rate] of [0.35, 0.35, 0.2, 0.1].entries()) expect(Math.abs(observed[i] - rate)).toBeLessThan(0.02)
+    expect(observed.slice(4).every((rate) => rate === 0)).toBe(true)
+  })
+
+  test.each(GENERATOR_LEVELS)('a level-%i generator never makes an item above its cap or above level 4', (level) => {
+    const observed = rates(level, 10_000, 4242)
+    const highest = observed.findLastIndex((rate) => rate > 0) + 1
+
+    expect(highest).toBeLessThanOrEqual(Math.min(4, levelRow('riceBasket', level).itemCap))
+  })
+
   test('a level-1 generator never makes anything above level 1', () => {
-    expect(rates(1, 10_000, 777)).toEqual([1, 0, 0])
+    expect(rates(1, 10_000, 777)).toEqual([1, ...Array.from({ length: 14 }, () => 0)])
   })
 
   test('the same random state makes the same item, and each tap moves the state on', () => {
@@ -329,52 +434,124 @@ describe('spawn', () => {
   })
 })
 
-describe('generator levels', () => {
-  test.each(Object.entries(generatorLevels))('level %s odds add up to 100 and stay inside every chain a generator makes', (_, { odds }) => {
-    expect(odds.reduce((sum, percent) => sum + percent, 0)).toBe(100)
-    for (const { makes } of Object.values(generators)) expect(odds.length).toBeLessThanOrEqual(chains[makes].length)
+describe('content', () => {
+  const ids = Object.keys(generators) as GeneratorId[]
+
+  test('every chain has 15 items, each worth more than the one below', () => {
+    for (const chain of Object.values(chains)) {
+      expect(chain).toHaveLength(15)
+      for (let i = 1; i < chain.length; i++) expect(chain[i].coinValue / chain[i - 1].coinValue).toBeGreaterThanOrEqual(2)
+    }
+    expect(COIN_VALUES.slice(0, 5)).toEqual([1, 3, 8, 20, 50])
+  })
+
+  test('every chain is made by exactly one generator', () => {
+    for (const chain of Object.keys(chains)) expect(ids.filter((id) => generators[id].makes === chain)).toHaveLength(1)
+  })
+
+  test.each(ids)('%s has seven levels with the caps in docs/content-tokyo.md', (id) => {
+    expect(generators[id].levels.map((row) => row.itemCap)).toEqual([5, 7, 9, 11, 13, 14, 15])
+  })
+
+  test.each(ids)('%s: each level has its own name, odds adding up to 100 within the cap, and a higher price and later unlock than the one below', (id) => {
+    const rows = generators[id].levels
+    expect(new Set(rows.map((row) => row.name)).size).toBe(7)
+    expect(rows[0]).toMatchObject({ upgradePrice: 0, unlockAt: 0 })
+    for (const [i, row] of rows.entries()) {
+      expect(row.odds.reduce((sum, percent) => sum + percent, 0)).toBe(100)
+      expect(row.odds.length).toBeLessThanOrEqual(row.itemCap)
+      expect(row.icon).toBe(`/art/tokyo/${id}-${i + 1}.svg`)
+      if (i === 0) continue
+      expect(row.upgradePrice).toBeGreaterThan(rows[i - 1].upgradePrice)
+      expect(row.unlockAt).toBeGreaterThan(rows[i - 1].unlockAt)
+      expect(row.unlockAt).toBeLessThan(1)
+    }
+  })
+})
+
+describe('unlocks', () => {
+  test.each([
+    ['10 levels from level 1', { start: 1, levels: 10 }, [1, 2, 3, 5, 6, 8, 9]],
+    ['20 levels from level 1', { start: 1, levels: 20 }, [1, 3, 5, 9, 11, 15, 17]],
+    ['5 levels from level 1', { start: 1, levels: 5 }, [1, 2, 2, 3, 4, 5, 5]],
+    ['10 levels from level 11', { start: 11, levels: 10 }, [11, 12, 13, 15, 16, 18, 19]],
+  ] as const)('the unlock fractions 0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8 of a city of %s fall on player levels %j', (_, span, expected) => {
+    expect([0, 0.1, 0.2, 0.4, 0.5, 0.7, 0.8].map((fraction) => playerLevelAt(span, fraction))).toEqual(expected)
+  })
+
+  test('the whole of a city ends at the first level of the next', () => {
+    expect(playerLevelAt({ start: 1, levels: 10 }, 1)).toBe(11)
+  })
+
+  test('东京 is the first city and lasts its table length', () => {
+    expect(spanOf('tokyo')).toEqual({ start: 1, levels: cities.tokyo.levels })
+  })
+
+  test("each generator level unlocks at its fraction of 东京's length", () => {
+    for (const level of GENERATOR_LEVELS) {
+      expect(unlockLevel('riceBasket', level)).toBe(playerLevelAt(spanOf('tokyo'), levelRow('riceBasket', level).unlockAt))
+    }
+    expect(unlockLevel('fishingRod', 2)).toBe(2)
   })
 })
 
 describe('upgrade', () => {
-  const at = (coins: number, riceBasket: GeneratorLevel): Game => ({ ...startingGame, coins, levels: { riceBasket, fishingRod: 1 } })
+  // A player far enough through 东京 that every level is unlocked, unless `player` says otherwise.
+  const at = (coins: number, riceBasket: GeneratorLevel, player = 50): Game => ({
+    ...startingGame,
+    coins,
+    levels: { riceBasket, fishingRod: 1 },
+    player: { level: player, xp: 0 },
+  })
+  const price = (level: GeneratorLevel) => levelRow('riceBasket', level).upgradePrice
 
-  test.each([
-    [1, 500],
-    [2, 1500],
-  ] as const)('a level-%i generator goes up one level for exactly %i coins', (level, price) => {
-    const outcome = upgrade(at(price + 37, level), 'riceBasket')
+  test.each([1, 2, 3, 4, 5, 6] as const)('a level-%i generator goes up one level for exactly the next level\'s price', (level) => {
+    const next = (level + 1) as GeneratorLevel
+    const outcome = upgrade(at(price(next) + 37, level), 'riceBasket')
 
-    expect(outcome).toMatchObject({ result: 'upgraded', price })
+    expect(outcome).toMatchObject({ result: 'upgraded', price: price(next) })
     expect(outcome.game.coins).toBe(37)
-    expect(outcome.game.levels).toEqual({ riceBasket: level + 1, fishingRod: 1 })
+    expect(outcome.game.levels).toEqual({ riceBasket: next, fishingRod: 1 })
     expect(outcome.game.board).toBe(startingGame.board)
   })
 
   test('spending every last coin is allowed', () => {
-    expect(upgrade(at(500, 1), 'riceBasket')).toMatchObject({ result: 'upgraded', game: { coins: 0 } })
+    expect(upgrade(at(price(2), 1), 'riceBasket')).toMatchObject({ result: 'upgraded', game: { coins: 0 } })
   })
 
   test('one coin short refuses, says how many more it needs, and changes nothing', () => {
-    const game = at(499, 1)
+    const game = at(price(2) - 1, 1)
 
-    const outcome = upgrade(game, 'riceBasket')
-
-    expect(outcome).toEqual({ result: 'notEnoughCoins', short: 1, game })
+    expect(upgrade(game, 'riceBasket')).toEqual({ result: 'notEnoughCoins', short: 1, game })
   })
 
   test('a level-2 generator with enough for level 2 but not level 3 is refused', () => {
-    expect(upgrade(at(1000, 2), 'riceBasket')).toMatchObject({ result: 'notEnoughCoins', short: 500 })
+    expect(upgrade(at(price(2), 2), 'riceBasket')).toMatchObject({ result: 'notEnoughCoins', short: price(3) - price(2) })
+  })
+
+  test('a player below the unlock level is refused however many coins there are, and told the level it needs', () => {
+    const needs = unlockLevel('riceBasket', 4)
+    const game = at(1_000_000, 3, needs - 1)
+
+    expect(upgrade(game, 'riceBasket')).toEqual({ result: 'locked', playerLevel: needs, game })
+  })
+
+  test('the unlock level itself is enough', () => {
+    expect(upgrade(at(1_000_000, 3, unlockLevel('riceBasket', 4)), 'riceBasket')).toMatchObject({ result: 'upgraded' })
+  })
+
+  test('a locked level with too few coins reports the lock first', () => {
+    expect(upgrade(at(0, 1, 1), 'riceBasket')).toMatchObject({ result: 'locked', playerLevel: unlockLevel('riceBasket', 2) })
   })
 
   test('a generator at the top level is refused however many coins there are', () => {
-    const game = at(1_000_000, 3)
+    const game = at(1_000_000, 7)
 
     expect(upgrade(game, 'riceBasket')).toEqual({ result: 'maxLevel', game })
   })
 
   test('upgrading one generator leaves the other as it was', () => {
-    const outcome = upgrade({ ...startingGame, coins: 500 }, 'fishingRod')
+    const outcome = upgrade({ ...startingGame, coins: price(2), player: { level: 2, xp: 0 } }, 'fishingRod')
 
     expect(outcome.game.levels).toEqual({ riceBasket: 1, fishingRod: 2 })
   })
@@ -475,9 +652,10 @@ describe('buyBack', () => {
 })
 
 describe('deliver', () => {
+  const other = orderOf([item('fish', 2)])
   const ready = orderOf([item('rice', 2), item('rice', 2)])
-  const other = orderOf([item('fish', 3)])
-  const third = orderOf([item('rice', 4)])
+  const third = orderOf([item('rice', 3)])
+  const fourth = orderOf([item('fish', 5)])
   const board = boardFrom([
     [6, 8, item('rice', 2)],
     [0, 0, generator('riceBasket')],
@@ -485,7 +663,7 @@ describe('deliver', () => {
     [4, 3, item('rice', 2)],
     [1, 1, item('fish', 3)],
   ])
-  const game: Game = { ...startingGame, board, coins: 5, orders: [other, ready, third], orderSeed: 99 }
+  const game: Game = { ...startingGame, board, coins: 5, orders: [other, ready, third, fourth], orderSeed: 99 }
 
   test('takes the first wanted items in reading order and pays the reward', () => {
     const outcome = deliver(game, 1, NOW)
@@ -503,13 +681,16 @@ describe('deliver', () => {
     )
   })
 
-  test('a new order takes the delivered one\'s place, unlike every order before it', () => {
+  test('a new order of the same size takes the delivered one\'s place, unlike every order before it', () => {
     const { game: next } = deliver(game, 1, NOW)
 
-    expect(next.orders).toHaveLength(3)
+    expect(next.orders).toHaveLength(4)
     expect(next.orders[0]).toEqual(other)
     expect(next.orders[2]).toEqual(third)
-    expect([other, ready, third]).not.toContainEqual(next.orders[1])
+    expect(next.orders[3]).toEqual(fourth)
+    expect([other, ready, third, fourth]).not.toContainEqual(next.orders[1])
+    // Slot 1 is medium, which at the level-1 cap of 5 is level 3.
+    for (const want of next.orders[1].wants) expect(want.level).toBe(3)
     expect(next.orderSeed).not.toBe(game.orderSeed)
   })
 
@@ -545,7 +726,7 @@ describe('deliver', () => {
   })
 
   test('generators are never handed over', () => {
-    const { game: next } = deliver(game, 0, NOW)
+    const { game: next } = deliver({ ...game, orders: [orderOf([item('fish', 3)]), ready, third, fourth] }, 0, NOW)
 
     expect(next.board[cell(0, 0)]).toEqual(generator('riceBasket'))
     expect(next.board[cell(1, 1)]).toBeNull()
@@ -571,7 +752,7 @@ describe('starting board', () => {
 
 describe('coin values', () => {
   test('an order pays its items plus a fifth, rounded', () => {
-    // 🍙 is worth 8, 🍥 3, 🍣 20.
+    // Level 2 is worth 3, level 3 8, and level 4 20.
     expect(rewardOf(orderOf([item('rice', 3)]))).toBe(10)
     expect(rewardOf(orderOf([item('fish', 2)]))).toBe(4)
     expect(rewardOf(orderOf([item('rice', 3), item('fish', 2)]))).toBe(13)
@@ -585,7 +766,7 @@ describe('coin values', () => {
 
 describe('order XP', () => {
   test('is the merges its items took from level 1', () => {
-    // 🍚 1, 🍥 1, 🍙 3, 🍜 3, 🍣 7, 🍱 15.
+    // Level 2 took 1 merge, level 3 3, level 4 7, level 5 15.
     expect(xpOf(orderOf([item('rice', 2)]))).toBe(1)
     expect(xpOf(orderOf([item('fish', 2)]))).toBe(1)
     expect(xpOf(orderOf([item('rice', 3)]))).toBe(3)
@@ -691,51 +872,105 @@ describe('isReady', () => {
 })
 
 describe('drawOrder', () => {
-  const orders = (seed: number, count: number) => {
+  const sizes = ['easy', 'medium', 'big'] as const
+  const orders = (seed: number, count: number, size: OrderSize = 'medium', levels: Levels = start) => {
     const rng = seeded(seed)
-    return Array.from({ length: count }, () => drawOrder(rng))
+    return Array.from({ length: count }, () => drawOrder(rng, size, levels))
   }
+  // Every pair of generator levels, the rice basket's and the fishing rod's.
+  const pairs = GENERATOR_LEVELS.flatMap((riceBasket) => GENERATOR_LEVELS.map((fishingRod): Levels => ({ riceBasket, fishingRod })))
 
   test('the same seed draws the same orders', () => {
     expect(orders(42, 50)).toEqual(orders(42, 50))
     expect(orders(42, 50)).not.toEqual(orders(43, 50))
   })
 
-  test('asks for one or two items, never level 1 and never past the top of the chain', () => {
-    const wants = orders(1, 2000).flatMap((order) => {
-      expect([1, 2]).toContain(order.wants.length)
-      return order.wants
-    })
-
-    for (const want of wants) {
-      expect(want.level).toBeGreaterThanOrEqual(2)
-      expect(want.level).toBeLessThanOrEqual(want.chain === 'fish' ? 3 : 5)
+  test('never asks for level 1 or for an item above its chain\'s cap, at any generator levels', () => {
+    for (const levels of pairs) {
+      for (const size of sizes) {
+        for (const order of orders(3, 300, size, levels)) {
+          for (const want of order.wants) {
+            expect(want.level).toBeGreaterThanOrEqual(2)
+            expect(want.level).toBeLessThanOrEqual(capOf(want.chain, levels))
+          }
+        }
+      }
     }
-    // Mostly 2 and 3, sometimes 4.
-    const share = (level: number) => wants.filter((want) => want.level === level).length / wants.length
-    expect(share(2) + share(3)).toBeGreaterThan(0.8)
-    expect(share(4)).toBeGreaterThan(0.03)
-    expect(new Set(wants.map((want) => want.chain))).toEqual(new Set(['rice', 'fish']))
+  })
+
+  test.each(GENERATOR_LEVELS)('with both generators at level %i, easy orders want less than medium ones, and medium less than big', (level) => {
+    const levels: Levels = { riceBasket: level, fishingRod: level }
+    const highest = (size: OrderSize) => Math.max(...orders(5, 2000, size, levels).flatMap((order) => order.wants.map((want) => want.level)))
+    const lowest = (size: OrderSize) => Math.min(...orders(5, 2000, size, levels).flatMap((order) => order.wants.map((want) => want.level)))
+
+    expect(highest('easy')).toBeLessThan(lowest('medium'))
+    expect(highest('medium')).toBeLessThan(lowest('big'))
+    expect(highest('big')).toBe(orderLevels('big', levelRow('riceBasket', level).itemCap).to)
+  })
+
+  test('the biggest order grows with the cap and stays within an evening of taps', () => {
+    expect([5, 7, 9, 11, 13, 14, 15].map((cap) => orderLevels('big', cap).to)).toEqual([5, 6, 7, 8, 9, 10, 10])
+  })
+
+  test('a big order asks for one item, and easy and medium ones for two about 30% of the time', () => {
+    expect(orders(9, 1000, 'big', top).every((order) => order.wants.length === 1)).toBe(true)
+    for (const size of ['easy', 'medium'] as const) {
+      const share = orders(9, 4000, size, top).filter((order) => order.wants.length === 2).length / 4000
+      expect(share).toBeGreaterThan(0.25)
+      expect(share).toBeLessThan(0.35)
+    }
+  })
+
+  test('draws from both chains', () => {
+    expect(new Set(orders(1, 500).flatMap((order) => order.wants.map((want) => want.chain)))).toEqual(new Set(['rice', 'fish']))
   })
 
   test('never draws an order equal to one it must avoid, whatever order the wants come in', () => {
-    const avoid = [orderOf([item('rice', 2)]), orderOf([item('fish', 2)]), orderOf([item('fish', 2), item('rice', 3)])]
+    const avoid = [orderOf([item('rice', 3)]), orderOf([item('fish', 3)]), orderOf([item('fish', 3), item('rice', 3)])]
     const rng = seeded(7)
 
     for (let i = 0; i < 500; i++) {
-      const order = drawOrder(rng, avoid)
+      const order = drawOrder(rng, 'medium', start, avoid)
       expect(avoid).not.toContainEqual(order)
       expect(order).toEqual(orderOf(order.wants))
     }
   })
 })
 
+describe('withOrders', () => {
+  const inRange = (order: Order, size: OrderSize, levels: Levels) =>
+    order.wants.every((want) => {
+      const { from, to } = orderLevels(size, capOf(want.chain, levels))
+      return want.level >= from && want.level <= to
+    })
+
+  test.each([
+    ['a new game', { riceBasket: 1, fishingRod: 1 }],
+    ['mixed generators', { riceBasket: 6, fishingRod: 2 }],
+    ['top generators', { riceBasket: 7, fishingRod: 7 }],
+  ] as const)('fills the four cards with one easy, two medium, and one big order, for %s', (_, levels) => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { orders } = withOrders(Array.from({ length: ORDER_COUNT }, () => null), seed, levels)
+      expect(orders).toHaveLength(4)
+      expect(ORDER_SLOTS).toEqual(['easy', 'medium', 'medium', 'big'])
+      for (const [i, order] of orders.entries()) expect(inRange(order, ORDER_SLOTS[i], levels)).toBe(true)
+      expect(new Set(orders.map((order) => JSON.stringify(order))).size).toBe(4)
+    }
+  })
+})
+
 describe('starting game', () => {
-  test('has no coins and three different orders, none wanting a level-1 item', () => {
+  test('has no coins and four different orders, each the size of its card at level-1 generators', () => {
     expect(startingGame.coins).toBe(0)
     expect(startingGame.player).toEqual({ level: 1, xp: 0 })
-    expect(startingGame.orders).toHaveLength(3)
-    expect(new Set(startingGame.orders.map((order) => JSON.stringify(order))).size).toBe(3)
-    expect(startingGame.orders.flatMap((order) => order.wants).every((want) => want.level >= 2)).toBe(true)
+    expect(startingGame.orders).toHaveLength(4)
+    expect(new Set(startingGame.orders.map((order) => JSON.stringify(order))).size).toBe(4)
+    for (const [i, order] of startingGame.orders.entries()) {
+      for (const want of order.wants) {
+        const { from, to } = orderLevels(ORDER_SLOTS[i], capOf(want.chain, startingGame.levels))
+        expect(want.level).toBeGreaterThanOrEqual(from)
+        expect(want.level).toBeLessThanOrEqual(to)
+      }
+    }
   })
 })

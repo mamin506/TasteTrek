@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Coin } from './coin.tsx'
 import { flyCoins } from './coins.tsx'
 import { NUDGE, play, sparkle } from './motion.ts'
-import { COLS, ROWS, buyBack, cell, drop, lookOf, merged, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
+import { COLS, ROWS, buyBack, cell, drop, lookOf, mergeOf, sell, sellPrice, spawn, type Cell, type Game } from './game/model.ts'
 
 const LIFT = '1.12'
 const SETTLE = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }
@@ -115,8 +115,8 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
 
     const el = boardRef.current!
     const to = dropped ? cellAtPoint(el, e.clientX, e.clientY) : null
-    const outcome = to === null ? null : drop(board, p.from, to)
-    if (to === null || !outcome || outcome.result === 'none') {
+    const outcome = to === null ? null : drop(board, game.levels, p.from, to)
+    if (to === null || !outcome || outcome.result === 'none' || outcome.result === 'locked') {
       const translate = p.tile.style.translate || '0px 0px'
       p.tile.style.translate = ''
       play(p.tile, [{ translate, scale: LIFT }, { translate: '0px 0px', scale: '1' }], SETTLE)
@@ -160,7 +160,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
   }
 
   const mergeTarget =
-    lifted !== null && hover !== null && hover !== lifted && merged(board[lifted], board[hover]) ? hover : null
+    lifted !== null && hover !== null && hover !== lifted && mergeOf(board[lifted], board[hover], game.levels)?.result === 'merged' ? hover : null
   const sellTarget = lifted !== null && overZone && board[lifted]?.kind === 'item'
 
   return (
@@ -176,7 +176,7 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
           onLostPointerCapture={(e) => finish(e, false)}
         >
           {board.map((piece, index) => {
-            const look = piece && lookOf(piece)
+            const look = piece && lookOf(piece, game.levels)
             return (
               <div
                 key={index}
@@ -217,8 +217,8 @@ export function BoardView({ game, onChange, onNoEnergy }: { game: Game; onChange
         </span>
         {sold && (
           <span class="sell-held">
-            <span class="held-tile" aria-label={lookOf(sold).name}>
-              {lookOf(sold).emoji}
+            <span class="held-tile" aria-label={lookOf(sold, game.levels).name}>
+              {lookOf(sold, game.levels).emoji}
             </span>
             <span class="held-hint">
               点我买回 <Coin />

@@ -1,9 +1,10 @@
-import { chains, generatorLevels, generators, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { GENERATOR_LEVELS, chains, generators, xpToNext, type ChainId, type GeneratorId, type GeneratorLevel } from './content.ts'
 import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
   COLS,
   ORDER_COUNT,
   ROWS,
+  capOf,
   generator,
   item,
   orderOf,
@@ -14,6 +15,7 @@ import {
   type Board,
   type Game,
   type Item,
+  type Levels,
   type Order,
   type Piece,
   type PlayerLevel,
@@ -113,17 +115,18 @@ export function parse(text: unknown, now: number): Game | null {
   const save = isRaw(data) ? migrate(data) : null
   if (!save || !Array.isArray(save.board) || save.board.length !== COLS * ROWS) return null
   const { coins, orderSeed, spawnSeed, energy, energyAt, level, xp } = save
+  const levels = levelsOf(save.levels)
   const slots: (Order | null)[] = []
   for (let i = 0; i < ORDER_COUNT; i++) {
-    const order = Array.isArray(save.orders) ? orderFrom(save.orders[i]) : null
+    const order = Array.isArray(save.orders) ? orderFrom(save.orders[i], levels) : null
     slots.push(order && !slots.some((slot) => slot && sameOrder(slot, order)) ? order : null)
   }
   return {
     board: withEachGenerator(save.board.map(pieceOf)),
     sold: itemOf(save.sold),
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
-    ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed),
-    levels: levelsOf(save.levels),
+    ...withOrders(slots, isSeed(orderSeed) ? orderSeed : startingGame.orderSeed, levels),
+    levels,
     spawnSeed: isSeed(spawnSeed) ? spawnSeed : startingGame.spawnSeed,
     energy: energyOf(energy, energyAt, now),
     player: playerOf(level, xp),
@@ -178,20 +181,20 @@ function itemOf(value: unknown): Item | null {
   return piece?.kind === 'item' ? piece : null
 }
 
-// One or two items, each at level 2 or above.
-function orderFrom(value: unknown): Order | null {
+// One or two items, each from level 2 up to its chain's cap, so an order never asks for an item she can't merge to.
+function orderFrom(value: unknown, levels: Levels): Order | null {
   if (!isRaw(value) || !Array.isArray(value.wants)) return null
   const wants = value.wants.map(itemOf)
-  if (!wants.every((want) => want !== null && want.level >= 2)) return null
+  if (!wants.every((want) => want !== null && want.level >= 2 && want.level <= capOf(want.chain, levels))) return null
   return wants.length === 1 || wants.length === 2 ? orderOf(wants as [Item] | [Item, Item]) : null
 }
 
 // Every generator in content.ts, each at its saved level if that is a real one, else at level 1.
-function levelsOf(value: unknown): Record<GeneratorId, GeneratorLevel> {
+function levelsOf(value: unknown): Levels {
   const saved = isRaw(value) ? value : {}
   const levelOf = (id: GeneratorId): GeneratorLevel => {
     const level = saved[id]
-    return typeof level === 'number' && Object.hasOwn(generatorLevels, level) ? (level as GeneratorLevel) : 1
+    return GENERATOR_LEVELS.includes(level as GeneratorLevel) ? (level as GeneratorLevel) : 1
   }
   return { riceBasket: levelOf('riceBasket'), fishingRod: levelOf('fishingRod') }
 }

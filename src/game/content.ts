@@ -1,55 +1,190 @@
-export type Look = { readonly emoji: string; readonly name: string }
+// Everything the game makes, pays, and unlocks, as data. docs/content-tokyo.md is the source of
+// the names and caps: change it there first. Ids are stable, because saves store them and the
+// art files are named after them.
 
-// One level of a merge chain. `value` is what it is worth in coins: orders pay the sum of
-// their items' values plus a bonus, and selling pays half. A level takes twice the level-1
-// items of the one below it, so each value is a little more than double the last.
-export type Level = Look & { readonly value: number }
+// How a piece looks: an emoji, its name, and the path of its drawn icon in public/. The icon
+// shows once it loads; until its art exists the emoji stands in.
+export type Look = { readonly emoji: string; readonly name: string; readonly icon: string }
 
-// Each merge chain, keyed by its stable id, lists its levels from lowest to highest.
-// Placeholder Tokyo content.
+// One level of a merge chain. `coinValue` is what it is worth: an order pays its items' values
+// and a fifth more, and selling pays half.
+export type ChainItem = Look & { readonly coinValue: number }
+
+// Coins for the item at each level of any chain, from level 1. A level takes twice the level-1
+// items of the one below it and is worth about 2.3 times as much, so bigger items pay more per
+// tap. `npm run economy` shows what this does to the pace.
+export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17_000, 39_000, 90_000, 200_000] as const
+
+// Each city, in the order she travels them. `levels` is how many player levels the city lasts:
+// the first city runs from level 1 until `levels` more are reached, and the next starts there.
+export const cities = {
+  tokyo: { name: '东京', levels: 10 },
+} as const satisfies Record<string, { readonly name: string; readonly levels: number }>
+
+export type CityId = keyof typeof cities
+
+// Each merge chain, keyed by its stable id, lists its 15 items from lowest to highest.
 export const chains = {
-  rice: [
-    { emoji: '🌾', name: '稻穗', value: 1 },
-    { emoji: '🍚', name: '米饭', value: 3 },
-    { emoji: '🍙', name: '饭团', value: 8 },
-    { emoji: '🍣', name: '寿司', value: 20 },
-    { emoji: '🍱', name: '便当', value: 50 },
-  ],
-  fish: [
-    { emoji: '🐟', name: '小鱼', value: 1 },
-    { emoji: '🍥', name: '鱼板', value: 3 },
-    { emoji: '🍜', name: '拉面', value: 8 },
-  ],
-} as const satisfies Record<string, readonly [Level, ...Level[]]>
+  rice: chainOf('tokyo', 'rice', [
+    ['🌾', '稻穗'],
+    ['🍘', '米粒'],
+    ['🍚', '米饭'],
+    ['🍙', '饭团'],
+    ['🌯', '细卷'],
+    ['🌮', '手卷'],
+    ['🍣', '寿司'],
+    ['🍡', '军舰寿司'],
+    ['🍽️', '寿司拼盘'],
+    ['🍱', '便当'],
+    ['🍛', '鳗鱼饭'],
+    ['🥘', '亲子丼'],
+    ['🌸', '樱花便当'],
+    ['⛵', '寿司船'],
+    ['🏯', '怀石料理'],
+  ]),
+  fish: chainOf('tokyo', 'fish', [
+    ['🐟', '小鱼'],
+    ['🐠', '鱼片'],
+    ['🍥', '鱼板'],
+    ['🧆', '鱼丸'],
+    ['🍤', '天妇罗'],
+    ['🐡', '烤秋刀鱼'],
+    ['🥣', '味噌汤'],
+    ['🍝', '乌冬面'],
+    ['🍜', '拉面'],
+    ['🥡', '豚骨拉面'],
+    ['🦐', '海鲜丼'],
+    ['🍢', '关东煮'],
+    ['🍲', '寿喜烧'],
+    ['🦞', '刺身拼盘'],
+    ['🚢', '豪华刺身船'],
+  ]),
+}
 
 export type ChainId = keyof typeof chains
 
-// Each generator, keyed by its stable id, names the chain whose first level it makes.
+export const GENERATOR_LEVELS = [1, 2, 3, 4, 5, 6, 7] as const
+export type GeneratorLevel = (typeof GENERATOR_LEVELS)[number]
+
+// One level of a generator.
+//   odds          the chance, in whole percent, that a tap makes the item of level i + 1; they add up to 100
+//   upgradePrice  the coins to upgrade to this level from the one below (0 at level 1)
+//   unlockAt      how far through its city, as a fraction of the city's levels, she must be to buy it
+//   itemCap       the highest item of the chain that merging can reach at this level
+export type GeneratorStep = {
+  readonly odds: readonly number[]
+  readonly upgradePrice: number
+  readonly unlockAt: number
+  readonly itemCap: number
+}
+export type GeneratorLevelRow = Look & GeneratorStep
+type Seven<T> = readonly [T, T, T, T, T, T, T]
+
+// The level steps every 东京 generator climbs. Prices are tuned with `npm run economy` so the
+// first upgrade comes a few minutes in and the last near the end of the city.
+const TOKYO_STEPS: Seven<GeneratorStep> = [
+  { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
+  { odds: [85, 15], upgradePrice: 300, unlockAt: 0.1, itemCap: 7 },
+  { odds: [70, 25, 5], upgradePrice: 1_000, unlockAt: 0.2, itemCap: 9 },
+  { odds: [60, 30, 10], upgradePrice: 4_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 12_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 40_000, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 120_000, unlockAt: 0.8, itemCap: 15 },
+]
+
+// Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose
+// items it makes, and its seven levels, each with its own name and look.
 export const generators = {
-  riceBasket: { emoji: '🧺', name: '米篮', makes: 'rice' },
-  fishingRod: { emoji: '🎣', name: '鱼竿', makes: 'fish' },
-} as const satisfies Record<string, Look & { readonly makes: ChainId }>
+  riceBasket: {
+    city: 'tokyo',
+    name: '米篮',
+    makes: 'rice',
+    levels: levelsOf('tokyo', 'riceBasket', TOKYO_STEPS, [
+      ['🧺', '草编小篮'],
+      ['🧺', '竹篮'],
+      ['🪣', '木米桶'],
+      ['🏺', '陶瓷米缸'],
+      ['🫕', '铜釜'],
+      ['♨️', '电饭煲'],
+      ['🤖', '智能料理机'],
+    ]),
+  },
+  fishingRod: {
+    city: 'tokyo',
+    name: '鱼竿',
+    makes: 'fish',
+    levels: levelsOf('tokyo', 'fishingRod', TOKYO_STEPS, [
+      ['🎣', '竹竿'],
+      ['🎣', '木钓竿'],
+      ['🎣', '卷线钓竿'],
+      ['🎣', '碳纤维竿'],
+      ['🥅', '渔网'],
+      ['🚤', '小渔船'],
+      ['🛥️', '声呐渔船'],
+    ]),
+  },
+} as const satisfies Record<string, { readonly city: CityId; readonly name: string; readonly makes: ChainId; readonly levels: Seven<GeneratorLevelRow> }>
 
 export type GeneratorId = keyof typeof generators
 
-// What each generator level makes and what the next level costs. `odds[i]` is the chance, in
-// whole percent, that a tap makes the level-(i + 1) item of the chain; the odds add up to 100.
-// `upgrade` is the coins to reach the next level, and null at the top.
-//
-// Prices assume about 35 coins a minute of calm order play, a guess from the order rewards and
-// not a measurement: 500 is about 15 minutes of orders, and 1500 about 45 more.
-export const generatorLevels = {
-  1: { odds: [100], upgrade: 500 },
-  2: { odds: [75, 25], upgrade: 1500 },
-  3: { odds: [40, 50, 10], upgrade: null },
-} as const satisfies Record<number, { readonly odds: readonly number[]; readonly upgrade: number | null }>
+export function levelRow(id: GeneratorId, level: GeneratorLevel): GeneratorLevelRow {
+  return generators[id].levels[level - 1]
+}
 
-export type GeneratorLevel = keyof typeof generatorLevels
+// The level after `level`, or null at the top.
+export function nextLevel(level: GeneratorLevel): GeneratorLevel | null {
+  return level < GENERATOR_LEVELS.length ? ((level + 1) as GeneratorLevel) : null
+}
+
+// The generator that makes `chain`. Every chain has exactly one.
+export function makerOf(chain: ChainId): GeneratorId {
+  return (Object.keys(generators) as GeneratorId[]).find((id) => generators[id].makes === chain)!
+}
+
+// A city's player levels: it starts at `start` and lasts `levels`, so the next city starts at start + levels.
+export type CitySpan = { readonly start: number; readonly levels: number }
+
+// Each city starts where the ones before it end.
+export function spanOf(city: CityId): CitySpan {
+  const ids = Object.keys(cities) as CityId[]
+  const before = ids.slice(0, ids.indexOf(city))
+  return { start: 1 + before.reduce((sum, id) => sum + cities[id].levels, 0), levels: cities[city].levels }
+}
+
+// The player level a fraction of the way through a city: 0 is its first level and 1 the first
+// level of the next city. Rounded to the nearest level, so 0.1 of a 10-level city from level 1 is level 2.
+export function playerLevelAt(span: CitySpan, fraction: number): number {
+  return span.start + Math.round(fraction * span.levels)
+}
+
+// The player level at which a generator level can be bought.
+export function unlockLevel(id: GeneratorId, level: GeneratorLevel): number {
+  return playerLevelAt(spanOf(generators[id].city), levelRow(id, level).unlockAt)
+}
+
+// The kinds of order card. Each card on screen keeps its kind: one easy, two medium, one big.
+export const ORDER_SLOTS = ['easy', 'medium', 'medium', 'big'] as const
+export type OrderSize = (typeof ORDER_SLOTS)[number]
+
+// The item levels an order of `size` asks for, for a chain whose cap is `cap`: a big order the
+// two levels up to `top`, a medium one the two below those, and an easy one from level 2 up to
+// medium. `top` climbs one level for every two the cap does, so at the 东京 caps 5, 7, 9, 11,
+// 13, 14, 15 a big order wants up to level 5, 6, 7, 8, 9, 10, 10: the orders grow with the
+// generators without asking for a day of taps. Never level 1, which is a single tap, and never above the cap.
+export function orderLevels(size: OrderSize, cap: number): { readonly from: number; readonly to: number } {
+  const top = Math.min(cap, Math.round((cap + 5) / 2))
+  const easyTop = Math.max(2, top - 4)
+  if (size === 'big') return { from: Math.max(easyTop + 2, top - 1), to: top }
+  if (size === 'medium') return { from: easyTop + 1, to: Math.max(easyTop + 1, top - 2) }
+  return { from: 2, to: easyTop }
+}
+
+// The chance an easy or medium order asks for two items instead of one. A big order asks for one.
+export const TWO_ITEMS = 0.3
 
 // The player's level ⭐. Delivering an order earns XP, and xpToNext(level) XP takes the player
 // from `level` to the next: 20, 60, 120, 200, ... so reaching level n takes 10(n-1)n(n+1)/3 XP
-// in all. At the same pace as the generator prices that is about 2 minutes to level 2, 8 to
-// level 3, and 5 hours to level 10. `npm run levels` prints the whole table.
+// in all. `npm run economy` prints how long each level takes.
 export function xpToNext(level: number): number {
   return 10 * level * (level + 1)
 }
@@ -60,4 +195,12 @@ export type Gift = { readonly energy: number; readonly coins: number }
 
 export function levelGift(level: number): Gift {
   return { energy: 10 + 5 * level, coins: 20 * level }
+}
+
+function chainOf(city: CityId, id: string, looks: readonly (readonly [emoji: string, name: string])[]): readonly ChainItem[] {
+  return looks.map(([emoji, name], i) => ({ emoji, name, icon: `/art/${city}/${id}-${i + 1}.svg`, coinValue: COIN_VALUES[i] }))
+}
+
+function levelsOf(city: CityId, id: string, steps: Seven<GeneratorStep>, looks: Seven<readonly [emoji: string, name: string]>): Seven<GeneratorLevelRow> {
+  return steps.map((step, i) => ({ emoji: looks[i][0], name: looks[i][1], icon: `/art/${city}/${id}-${i + 1}.svg`, ...step })) as unknown as Seven<GeneratorLevelRow>
 }

@@ -18,7 +18,7 @@ export const kinds = {
   watermelon: { emoji: '🍉', name: '西瓜' },
   corn: { emoji: '🌽', name: '玉米' },
   carrot: { emoji: '🥕', name: '胡萝卜' },
-} as const satisfies Record<string, Look>
+} as const satisfies Record<string, Omit<Look, 'icon'>>
 
 export type KindId = keyof typeof kinds
 

@@ -1,7 +1,7 @@
 import { Coin } from './coin.tsx'
 import { CoinCounter } from './coins.tsx'
-import { chains, generatorLevels, generators, type ChainId, type GeneratorId, type GeneratorLevel } from './game/content.ts'
-import { nextLevel, upgrade, type Game } from './game/model.ts'
+import { chains, generators, levelRow, nextLevel, type ChainId, type GeneratorId, type GeneratorLevel } from './game/content.ts'
+import { upgrade, type Game } from './game/model.ts'
 import { POP, play, sparkle } from './motion.ts'
 
 // 厨房: one card per generator with its level, what a tap makes now, what the next level
@@ -26,10 +26,11 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
       </header>
       <div class="kitchen-cards">
         {(Object.keys(generators) as GeneratorId[]).map((id) => {
-          const { emoji, name, makes } = generators[id]
+          const { name, makes } = generators[id]
           const level = game.levels[id]
-          const price = generatorLevels[level].upgrade
+          const { emoji } = levelRow(id, level)
           const next = nextLevel(level)
+          const price = next === null ? null : levelRow(id, next).upgradePrice
           const short = price === null ? 0 : price - game.coins
           return (
             <section key={id} class="kitchen-card" data-kitchen-generator={id} data-gen-level={level}>
@@ -52,12 +53,12 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
               <div class="kitchen-row">
                 <span class="kitchen-label">现在</span>
                 {/* Keyed by level, so new odds animate in after an upgrade. */}
-                <Odds key={level} chain={makes} level={level} />
+                <Odds key={level} id={id} chain={makes} level={level} />
               </div>
               {next !== null && (
                 <div class="kitchen-row next">
                   <span class="kitchen-label">Lv{next}</span>
-                  <Odds chain={makes} level={next} />
+                  <Odds id={id} chain={makes} level={next} />
                 </div>
               )}
               <button
@@ -91,10 +92,10 @@ export function KitchenView({ game, onChange, onClose }: { game: Game; onChange:
 }
 
 // What a tap on a generator of `chain` at `level` makes: each item it can make and its chance.
-function Odds({ chain, level }: { chain: ChainId; level: GeneratorLevel }) {
+function Odds({ id, chain, level }: { id: GeneratorId; chain: ChainId; level: GeneratorLevel }) {
   return (
     <span class="odds">
-      {generatorLevels[level].odds.map((percent, i) => {
+      {levelRow(id, level).odds.map((percent, i) => {
         const look = chains[chain][i]
         return (
           <span key={i} class="odd" aria-label={`${look.name} ${percent}%`}>

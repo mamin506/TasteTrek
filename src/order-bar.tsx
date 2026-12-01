@@ -34,13 +34,13 @@ export function OrderBar({ game, onChange, onLevelUp }: { game: Game; onChange: 
             data-ready={String(ready)}
             data-reward={reward}
             data-order-xp={xp}
-            aria-label={`订单：${order.wants.map((want) => lookOf(want).name).join('和')}，${reward} 金币，${xp} 经验${ready ? '，可以交付' : ''}`}
+            aria-label={`订单：${order.wants.map((want) => lookOf(want, game.levels).name).join('和')}，${reward} 金币，${xp} 经验${ready ? '，可以交付' : ''}`}
             onClick={(e) => hand(index, e.currentTarget)}
           >
             <span class="order-wants">
               {order.wants.map((want, i) => (
                 <span key={i} class={held[i] ? 'want held' : 'want'} data-chain={want.chain} data-level={want.level}>
-                  {lookOf(want).emoji}
+                  {lookOf(want, game.levels).emoji}
                 </span>
               ))}
             </span>
