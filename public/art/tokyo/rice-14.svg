@@ -15,23 +15,25 @@
   <rect x="68.5" y="30" width="5" height="14" rx="1.5" fill="#34493c" />
   <path d="M3 34 Q12 50 22 52 H78 Q88 50 97 34 Q98 56 88 72 Q78 86 60 86 H40 Q22 86 12 72 Q2 56 3 34 Z" fill="#e0a66a" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
   <path d="M16 76 Q50 81 84 76" fill="none" stroke="#c98a4a" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M3 86 Q9 80 16 85 Q23 90 30 85 Q37 80 44 85 Q51 90 58 85 Q65 80 72 85 Q79 90 86 85 Q92 80 97 86 Q96 93 90 93 H10 Q4 93 3 86 Z" fill="#8cc4ec" stroke="#a0684c" stroke-width="3" stroke-linejoin="round" />
+  <path d="M20 90 H32 M60 90 H74" stroke="#e6f4ff" stroke-width="2.2" stroke-linecap="round" />
   <path d="M5 40 Q14 52 24 52 H76 Q86 52 95 40" fill="none" stroke="#a0684c" stroke-width="9" stroke-linecap="round" />
   <path d="M5 40 Q14 52 24 52 H76 Q86 52 95 40" fill="none" stroke="#f5c04a" stroke-width="4" stroke-linecap="round" />
   <g fill="#5a3a28">
-    <ellipse cx="40" cy="66" rx="4.4" ry="5.2" />
-    <ellipse cx="60" cy="66" rx="4.4" ry="5.2" />
+    <ellipse cx="40" cy="64" rx="4.4" ry="5.2" />
+    <ellipse cx="60" cy="64" rx="4.4" ry="5.2" />
   </g>
   <g fill="#fffaf2">
-    <circle cx="41.4" cy="64.2" r="1.7" />
-    <circle cx="61.4" cy="64.2" r="1.7" />
-    <circle cx="38.5" cy="68" r="0.9" />
-    <circle cx="58.5" cy="68" r="0.9" />
+    <circle cx="41.4" cy="62.2" r="1.7" />
+    <circle cx="61.4" cy="62.2" r="1.7" />
+    <circle cx="38.5" cy="66" r="0.9" />
+    <circle cx="58.5" cy="66" r="0.9" />
   </g>
-  <path d="M44 72 H56 Q55.5 80.5 50 80.5 Q44.5 80.5 44 72 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
-  <ellipse cx="50" cy="78.2" rx="3.2" ry="1.7" fill="#ff8a7a" />
+  <path d="M44 70 H56 Q55.5 78.5 50 78.5 Q44.5 78.5 44 70 Z" fill="#5a3a28" stroke="#5a3a28" stroke-width="1.5" stroke-linejoin="round" />
+  <ellipse cx="50" cy="76.2" rx="3.2" ry="1.7" fill="#ff8a7a" />
   <g fill="#ffb3a0" opacity="0.9">
-    <ellipse cx="30" cy="72.5" rx="5.5" ry="3.5" />
-    <ellipse cx="70" cy="72.5" rx="5.5" ry="3.5" />
+    <ellipse cx="30" cy="70.5" rx="5.5" ry="3.5" />
+    <ellipse cx="70" cy="70.5" rx="5.5" ry="3.5" />
   </g>
   <path d="M10 6 Q11.5 12.5 18 14 Q11.5 15.5 10 22 Q8.5 15.5 2 14 Q8.5 12.5 10 6 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
   <path d="M60 5 Q61 9 65 10 Q61 11 60 15 Q59 11 55 10 Q59 9 60 5 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />

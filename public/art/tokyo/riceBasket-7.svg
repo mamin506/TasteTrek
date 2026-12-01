@@ -21,5 +21,4 @@
   <path d="M30 70 H40" stroke="#6fe0e8" stroke-width="2.5" stroke-linecap="round" />
   <path d="M60 70 H70" stroke="#6fe0e8" stroke-width="2.5" stroke-linecap="round" />
   <g stroke="#a0684c" stroke-width="2.5" stroke-linejoin="round"><circle cx="34" cy="84" r="3" fill="#ff8fa6" /><circle cx="50" cy="84" r="3" fill="#6fe0e8" /><circle cx="66" cy="84" r="3" fill="#ffd65c" /></g>
-  <path d="M88 8 Q89.1 12.9 94 14 Q89.1 15.1 88 20 Q86.9 15.1 82 14 Q86.9 12.9 88 8 Z" fill="#ffd65c" stroke="#a0684c" stroke-width="2" stroke-linejoin="round" />
 </svg>
