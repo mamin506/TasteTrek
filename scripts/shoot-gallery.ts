@@ -58,6 +58,9 @@ try {
         name: image.alt,
       })),
     )
+    const broken = await page.evaluate(() => [...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src')!))
+    const unexpected = broken.filter((src) => !missing.some((icon) => src === `art/tokyo/${icon.file}.svg`))
+    if (unexpected.length) throw new Error(`${device}: gallery.html cannot show ${[...new Set(unexpected)].join(', ')}`)
     const sameOrder = shown.length === expected.length && shown.every((icon, i) => icon.file === expected[i].file && icon.name === expected[i].name)
     if (!sameOrder) throw new Error(`${device}: gallery.html does not list the icons in docs/content-tokyo.md`)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

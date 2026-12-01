@@ -26,6 +26,9 @@ export async function boundsProblems(browser: Browser, icons: Icon[]): Promise<s
       if (other && other !== name) problems.push(`${name}: id "${id}" is also used by ${other}`)
       ids.set(id, name)
     }
+    // An img tag parses the file as XML, which is stricter than the HTML parser setContent uses.
+    const xmlError = await page.evaluate((source) => new DOMParser().parseFromString(source, 'image/svg+xml').querySelector('parsererror')?.textContent, svg)
+    if (xmlError) problems.push(`${name}: not well-formed XML: ${xmlError.split('\n')[0]}`)
     await page.setContent(svg)
     const box = await page.evaluate(() => {
       const { x, y, width, height } = document.querySelector('svg')!.getBBox()
