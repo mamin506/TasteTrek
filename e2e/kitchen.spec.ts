@@ -10,13 +10,15 @@ const step = (page: Page, id: string, which: 'now' | 'next') => card(page, id).l
 const coins = (page: Page) => kitchen(page).locator('[data-coins]')
 const price = (level: 2 | 3 | 4 | 5 | 6 | 7) => levelRow('riceBasket', level).upgradePrice
 
-// Loads the game, then changes fields of its stored save and reloads, as if they had been earned.
-async function withSave(page: Page, change: Record<string, unknown>) {
+// Loads the game, then changes fields of its stored save, and of 东京's state in it, and reloads,
+// as if they had been earned.
+async function withSave(page: Page, change: Record<string, unknown>, tokyo: Record<string, unknown> = {}) {
   await page.goto('/')
-  await page.evaluate((change) => {
+  await page.evaluate(([change, tokyo]) => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, ...change }))
-  }, change)
+    const cities = { ...save.cities, tokyo: { ...save.cities.tokyo, ...tokyo } }
+    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, ...change, cities }))
+  }, [change, tokyo])
   await page.reload()
 }
 
@@ -99,7 +101,7 @@ test('upgrading 🧺 spends its price, shows Lv2 竹篮 with its odds and cap on
 })
 
 test('the top level shows 已满级 ✨ and merges to the top of the chain', async ({ page }) => {
-  await withSave(page, { level: 30, coins: 0, levels: { riceBasket: 7, fishingRod: 6 } })
+  await withSave(page, { level: 30, coins: 0 }, { levels: { riceBasket: 7, fishingRod: 6 } })
   await openKitchen(page)
 
   await expect(card(page, 'riceBasket')).toContainText('Lv7')

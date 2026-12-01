@@ -17,8 +17,9 @@ test('two items at the cap bounce apart with a 🔒 hint naming the upgrade, and
   // A level-1 basket merges rice up to level 5. Row 0 is empty on the starting board.
   await withSave(page, () => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
-    save.board[0] = save.board[1] = { kind: 'item', chain: 'rice', level: 5 }
-    save.board[2] = save.board[3] = { kind: 'item', chain: 'rice', level: 4 }
+    const { board } = save.cities.tokyo
+    board[0] = board[1] = { kind: 'item', chain: 'rice', level: 5 }
+    board[2] = board[3] = { kind: 'item', chain: 'rice', level: 4 }
     localStorage.setItem('tastetrek.save', JSON.stringify(save))
   })
 
@@ -90,7 +91,7 @@ test('a version 5 save keeps its items as the same dishes at their new levels, i
   // A level-3 basket merges rice to 9 and a level-1 rod fish to 5, so no order asks for more.
   const wants = await page.locator('[data-order] [data-chain]').evaluateAll((els) => els.map((el) => [el.getAttribute('data-chain'), Number(el.getAttribute('data-level'))] as const))
   for (const [chain, level] of wants) expect(level).toBeLessThanOrEqual(chain === 'rice' ? 9 : 5)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tastetrek.save')!).version)).toBe(7)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tastetrek.save')!).version)).toBe(8)
 
   // The two 便当 are above the level-3 basket's cap: they wait for Lv4.
   await dragTo(page, at(page, 0), await centre(at(page, 1)))
@@ -108,7 +109,8 @@ test('every item of both chains and every generator level shows its drawn icon',
       board[level - 1] = { kind: 'item', chain: 'rice', level }
       board[level + 20] = { kind: 'item', chain: 'fish', level }
     }
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, board }))
+    save.cities.tokyo.board = board
+    localStorage.setItem('tastetrek.save', JSON.stringify(save))
   })
 
   for (const chain of ['rice', 'fish'] as const) {
@@ -119,7 +121,8 @@ test('every item of both chains and every generator level shows its drawn icon',
   for (const level of GENERATOR_LEVELS) {
     await page.evaluate((level) => {
       const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
-      localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, levels: { riceBasket: level, fishingRod: level } }))
+      save.cities.tokyo.levels = { riceBasket: level, fishingRod: level }
+      localStorage.setItem('tastetrek.save', JSON.stringify(save))
     }, level)
     await page.reload()
     for (const id of ['riceBasket', 'fishingRod']) await expectIcon(page.locator(`[data-generator="${id}"]`), `/art/tokyo/${id}-${level}.svg`)

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { chains } from './content.ts'
-import { COLS, ROWS, boardFrom, capOf, cell, discover, generator, here, item, orderOf, startingCity, startingGame, type CityState, type Game } from './model.ts'
+import { COLS, ROWS, boardFrom, capOf, cell, discover, generator, here, item, present, orderOf, startingCity, startingGame, type CityState, type Game } from './model.ts'
 import { MAX_ENERGY } from './energy.ts'
 import { DISCARDED_KEY, SAVE_KEY, clearSave, loadGame, migrate, parse, saveGame, serialize } from './save.ts'
 
@@ -46,15 +46,12 @@ const game: Game = {
 }
 
 // The stored JSON of `game`, as a plain object to break on purpose.
+type StoredCity = { board: unknown[]; sold: unknown; orders: unknown[]; orderSeed: unknown; levels: unknown; spawnSeed: unknown }
 type Stored = {
   version: unknown
-  board: unknown[]
-  sold: unknown
+  currentCity: unknown
+  cities: Record<string, StoredCity>
   coins: unknown
-  orders: unknown[]
-  orderSeed: unknown
-  levels: unknown
-  spawnSeed: unknown
   energy: unknown
   energyAt: unknown
   level: unknown
@@ -66,6 +63,16 @@ const withTokyo = (change: Partial<CityState>, rest: Partial<Game> = {}): Game =
 const startingBoard = startingCity('tokyo').board
 
 const stored = () => JSON.parse(serialize(game)) as Stored
+// The stored JSON of `game` with `change` made to its 东京.
+const storedTokyo = (change: Partial<StoredCity>) => {
+  const save = stored()
+  return { ...save, cities: { ...save.cities, tokyo: { ...save.cities.tokyo, ...change } } }
+}
+// `game` as version 7 stored it, with 东京's state at the top and no other city.
+const v7 = () => {
+  const { cities, currentCity, ...save } = stored()
+  return { ...save, ...cities.tokyo, version: 7 }
+}
 const text = (value: unknown) => JSON.stringify(value)
 
 describe('serialize and parse', () => {
@@ -84,20 +91,24 @@ describe('serialize and parse', () => {
     expect(here(read(serialize(game))!).board[cell(4, 4)]).toEqual(item('fish', 9))
   })
 
-  test('the stored form is version 7 with pieces and generators named by their content ids', () => {
+  test('the stored form is version 8 with each city by its id and pieces and generators named by their content ids', () => {
     const save = stored()
+    const city = save.cities.tokyo
 
-    expect(save.version).toBe(7)
-    expect(save.board).toHaveLength(COLS * ROWS)
-    expect(save.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'rice', level: 7 })
-    expect(save.board[cell(0, 0)]).toEqual({ kind: 'generator', id: 'fishingRod' })
-    expect(save.board[cell(6, 0)]).toBeNull()
-    expect(save.sold).toEqual({ kind: 'item', chain: 'rice', level: 4 })
+    expect(save.version).toBe(8)
+    expect(save.currentCity).toBe('tokyo')
+    expect(Object.keys(save.cities)).toEqual(['tokyo', 'paris'])
+    expect(city.board).toHaveLength(COLS * ROWS)
+    expect(city.board[cell(3, 3)]).toEqual({ kind: 'item', chain: 'rice', level: 7 })
+    expect(city.board[cell(0, 0)]).toEqual({ kind: 'generator', id: 'fishingRod' })
+    expect(city.board[cell(6, 0)]).toBeNull()
+    expect(city.sold).toEqual({ kind: 'item', chain: 'rice', level: 4 })
     expect(save.coins).toBe(137)
-    expect(save.orders[1]).toEqual({ wants: [{ kind: 'item', chain: 'rice', level: 2 }, { kind: 'item', chain: 'rice', level: 4 }] })
-    expect(save.orderSeed).toBe(2024)
-    expect(save.levels).toEqual({ riceBasket: 3, fishingRod: 2 })
-    expect(save.spawnSeed).toBe(31337)
+    expect(city.orders[1]).toEqual({ wants: [{ kind: 'item', chain: 'rice', level: 2 }, { kind: 'item', chain: 'rice', level: 4 }] })
+    expect(city.orderSeed).toBe(2024)
+    expect(city.levels).toEqual({ riceBasket: 3, fishingRod: 2 })
+    expect(city.spawnSeed).toBe(31337)
+    expect(save.cities.paris.levels).toEqual({ flourSack: 1, milkPail: 1 })
     expect(save.energy).toBe(37)
     expect(save.energyAt).toBe(NOW - 250_000)
     expect(save.level).toBe(4)
@@ -129,14 +140,35 @@ describe('parse starts fresh on a save it cannot recognise', () => {
     ['no version', text({ ...stored(), version: undefined })],
     ['version as text', text({ ...stored(), version: '1' })],
     ['version 0, older than any save', text({ ...stored(), version: 0 })],
-    ['version 8, from a newer build', text({ ...stored(), version: 8 })],
+    ['version 9, from a newer build', text({ ...stored(), version: 9 })],
     ['a fractional version', text({ ...stored(), version: 1.5 })],
-    ['no board', text({ ...stored(), board: undefined })],
-    ['a board that is not a list', text({ ...stored(), board: { 0: null } })],
-    ['a board one cell short', text({ ...stored(), board: stored().board.slice(1) })],
-    ['a board one cell long', text({ ...stored(), board: [...stored().board, null] })],
+    ['no cities', text({ ...stored(), cities: undefined })],
+    ['cities that are a list', text({ ...stored(), cities: [stored().cities.tokyo] })],
+    ['no city it knows', text({ ...stored(), cities: { rome: stored().cities.tokyo } })],
+    ['no city with a 7×9 board', text({ ...stored(), cities: { tokyo: { ...stored().cities.tokyo, board: [] }, paris: 'paris' } })],
+    ['a version 7 board one cell short', text({ ...v7(), board: v7().board.slice(1) })],
   ])('%s', (_, input) => {
     expect(read(input)).toBeNull()
+  })
+})
+
+describe('parse starts a city fresh when its own state cannot be read, and keeps the rest', () => {
+  test.each([
+    ['no board', undefined],
+    ['a board that is not a list', { 0: null } as unknown as unknown[]],
+    ['a board one cell short', stored().cities.tokyo.board.slice(1)],
+    ['a board one cell long', [...stored().cities.tokyo.board, null]],
+  ])('东京 with %s', (_, board) => {
+    expect(read(text(storedTokyo({ board })))).toEqual({ ...game, cities: { ...game.cities, tokyo: startingCity('tokyo') } })
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['text', 'paris'],
+  ])('巴黎 %s', (_, bad) => {
+    const save = stored()
+
+    expect(read(text({ ...save, cities: { tokyo: save.cities.tokyo, paris: bad } }))).toEqual(game)
   })
 })
 
@@ -156,7 +188,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['a list', ['item', 'rice', 1]],
   ])('a cell holding %s becomes empty and the rest stays', (_, bad) => {
     const save = stored()
-    save.board[cell(6, 0)] = bad
+    save.cities.tokyo.board[cell(6, 0)] = bad
 
     const parsed = read(text(save))!
 
@@ -171,7 +203,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['text', 'rice'],
     ['nothing at all', undefined],
   ])('a sold %s leaves the zone empty and keeps the board', (_, bad) => {
-    const parsed = read(text({ ...stored(), sold: bad }))!
+    const parsed = read(text(storedTokyo({ sold: bad })))!
 
     expect(here(parsed).sold).toBeNull()
     expect(here(parsed).board).toEqual(tokyo.board)
@@ -200,7 +232,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['a copy of the first order', { wants: [{ kind: 'item', chain: 'fish', level: 3 }] }],
   ])('an order with %s is drawn again and the other orders stay', (_, bad) => {
     const save = stored()
-    save.orders[1] = bad
+    save.cities.tokyo.orders[1] = bad
 
     const parsed = read(text(save))!
 
@@ -214,14 +246,14 @@ describe('parse empties what is wrong inside a readable save', () => {
   })
 
   test('missing orders are all drawn, four different ones', () => {
-    const parsed = read(text({ ...stored(), orders: undefined }))!
+    const parsed = read(text(storedTokyo({ orders: undefined })))!
 
     expect(here(parsed).orders).toHaveLength(4)
     expect(new Set(here(parsed).orders.map((order) => JSON.stringify(order))).size).toBe(4)
   })
 
   test('an order missing from the end is drawn and the others stay', () => {
-    const parsed = read(text({ ...stored(), orders: stored().orders.slice(0, 3) }))!
+    const parsed = read(text(storedTokyo({ orders: stored().cities.tokyo.orders.slice(0, 3) })))!
 
     expect(here(parsed).orders.slice(0, 3)).toEqual(tokyo.orders.slice(0, 3))
     expect(here(parsed).orders).toHaveLength(4)
@@ -229,7 +261,7 @@ describe('parse empties what is wrong inside a readable save', () => {
 
   test('the wants of an order are read in any order', () => {
     const save = stored()
-    save.orders[1] = { wants: [{ kind: 'item', chain: 'rice', level: 4 }, { kind: 'item', chain: 'rice', level: 2 }] }
+    save.cities.tokyo.orders[1] = { wants: [{ kind: 'item', chain: 'rice', level: 4 }, { kind: 'item', chain: 'rice', level: 2 }] }
 
     expect(read(text(save))).toEqual(game)
   })
@@ -240,7 +272,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['2^32 or more', 2 ** 32],
     ['text', '2024'],
   ])('an order seed %s is replaced and the orders stay', (_, bad) => {
-    const parsed = read(text({ ...stored(), orderSeed: bad }))!
+    const parsed = read(text(storedTokyo({ orderSeed: bad })))!
 
     expect(here(parsed).orders).toEqual(tokyo.orders)
     expect(here(parsed).orderSeed).toBe(startingCity('tokyo').orderSeed)
@@ -255,13 +287,13 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['no level', undefined],
     ['null', null],
   ])('a generator at %s is at level 1 and the rest stays', (_, bad) => {
-    const parsed = read(text({ ...stored(), levels: { riceBasket: bad, fishingRod: 2 } }))
+    const parsed = read(text(storedTokyo({ levels: { riceBasket: bad, fishingRod: 2 } })))
 
     expect(parsed).toEqual(withTokyo({ levels: { riceBasket: 1, fishingRod: 2 } }))
   })
 
   test('a level for a generator content.ts does not know is dropped', () => {
-    expect(read(text({ ...stored(), levels: { riceBasket: 3, fishingRod: 2, oven: 3 } }))).toEqual(game)
+    expect(read(text(storedTokyo({ levels: { riceBasket: 3, fishingRod: 2, oven: 3 } })))).toEqual(game)
   })
 
   test.each([
@@ -269,7 +301,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['a list', [3, 2]],
     ['text', 'max'],
   ])('levels that are %s put every generator at level 1', (_, bad) => {
-    expect(read(text({ ...stored(), levels: bad }))).toEqual(withTokyo({ levels: { riceBasket: 1, fishingRod: 1 } }))
+    expect(read(text(storedTokyo({ levels: bad })))).toEqual(withTokyo({ levels: { riceBasket: 1, fishingRod: 1 } }))
   })
 
   test.each([
@@ -279,7 +311,7 @@ describe('parse empties what is wrong inside a readable save', () => {
     ['text', '31337'],
     ['missing', undefined],
   ])('a spawn seed %s is replaced and the rest stays', (_, bad) => {
-    expect(read(text({ ...stored(), spawnSeed: bad }))).toEqual(withTokyo({ spawnSeed: startingCity('tokyo').spawnSeed }))
+    expect(read(text(storedTokyo({ spawnSeed: bad })))).toEqual(withTokyo({ spawnSeed: startingCity('tokyo').spawnSeed }))
   })
 
   test.each([
@@ -365,9 +397,57 @@ describe('parse empties what is wrong inside a readable save', () => {
     expect(parsed.found.has('fish-8')).toBe(false)
   })
 
+  test('a game in 巴黎 round-trips, with 东京 kept as she left it', () => {
+    const inParis: Game = { ...game, currentCity: 'paris', player: { level: 13, xp: 40 }, found: new Set([...game.found, ...present('paris', startingCity('paris'))]) }
+
+    expect(read(serialize(inParis))).toEqual(inParis)
+  })
+
+  test.each([
+    ['a city it does not know', 'rome'],
+    ['a city not open at her level', 'paris'],
+    ['text that is not a city', 7],
+    ['missing', undefined],
+  ])('a current city that is %s is 东京', (_, bad) => {
+    expect(read(text({ ...stored(), currentCity: bad }))!.currentCity).toBe('tokyo')
+  })
+
+  test('a 东京 piece on the 巴黎 board, or a 巴黎 piece on the 东京 board, is emptied', () => {
+    const save = stored()
+    save.cities.tokyo.board[cell(6, 0)] = { kind: 'item', chain: 'bread', level: 2 }
+    save.cities.paris.board[cell(0, 0)] = { kind: 'item', chain: 'rice', level: 2 }
+    save.cities.paris.board[cell(1, 0)] = { kind: 'generator', id: 'riceBasket' }
+
+    expect(read(text(save))).toEqual(game)
+  })
+
+  test('a 巴黎 order asking for a 东京 item is drawn again from 巴黎', () => {
+    const save = stored()
+    save.cities.paris.orders[2] = { wants: [{ kind: 'item', chain: 'rice', level: 3 }] }
+
+    const paris = read(text(save))!.cities.paris
+
+    expect(paris.orders[2].wants.every((want) => want.chain === 'bread' || want.chain === 'dairy')).toBe(true)
+    expect(paris.orders.filter((_, i) => i !== 2)).toEqual(startingCity('paris').orders.filter((_, i) => i !== 2))
+  })
+
+  test('a 巴黎 generator level is kept, and a 东京 one stored under 巴黎 is dropped', () => {
+    const save = stored()
+    save.cities.paris.levels = { flourSack: 4, milkPail: 2, riceBasket: 7 }
+
+    expect(read(text(save))!.cities.paris.levels).toEqual({ flourSack: 4, milkPail: 2 })
+  })
+
+  test('only the city she is in counts as found: 巴黎\'s starting items wait until she gets there', () => {
+    const fresh = read(serialize(startingGame))!
+
+    expect(fresh.found.has('bread-1')).toBe(false)
+    expect(read(serialize({ ...startingGame, currentCity: 'paris', player: { level: 11, xp: 0 } }))!.found.has('bread-1')).toBe(true)
+  })
+
   test('a second copy of a generator is dropped', () => {
     const save = stored()
-    save.board[cell(6, 0)] = { kind: 'generator', id: 'fishingRod' }
+    save.cities.tokyo.board[cell(6, 0)] = { kind: 'generator', id: 'fishingRod' }
 
     const parsed = read(text(save))!
 
@@ -377,7 +457,7 @@ describe('parse empties what is wrong inside a readable save', () => {
 
   test('a missing generator goes back to its starting cell', () => {
     const save = stored()
-    save.board[cell(0, 0)] = { kind: 'generator', id: 'oven' }
+    save.cities.tokyo.board[cell(0, 0)] = { kind: 'generator', id: 'oven' }
 
     const parsed = read(text(save))!
 
@@ -387,8 +467,8 @@ describe('parse empties what is wrong inside a readable save', () => {
 
   test('a missing generator whose starting cell is taken goes to the first empty cell', () => {
     const save = stored()
-    save.board[cell(0, 0)] = null
-    save.board[cell(5, 4)] = { kind: 'item', chain: 'fish', level: 2 }
+    save.cities.tokyo.board[cell(0, 0)] = null
+    save.cities.tokyo.board[cell(5, 4)] = { kind: 'item', chain: 'fish', level: 2 }
 
     const parsed = read(text(save))!
 
@@ -405,14 +485,14 @@ const old = (piece: unknown) => {
   return saved?.kind === 'item' ? { ...saved, level: OLD[saved.chain][saved.level] } : saved
 }
 const v6 = () => {
-  const { found, ...save } = stored()
+  const { found, ...save } = v7()
   return { ...save, version: 6 }
 }
 const v5 = () => ({
   ...v6(),
   version: 5,
-  board: stored().board.map(old),
-  sold: old(stored().sold),
+  board: v7().board.map(old),
+  sold: old(v7().sold),
   orders: [
     { wants: [{ kind: 'item', chain: 'fish', level: 3 }] },
     { wants: [{ kind: 'item', chain: 'rice', level: 2 }] },
@@ -431,6 +511,27 @@ function expectMigrated(parsed: Game | null, expected: Game) {
     expect(want.level).toBeLessThanOrEqual(capOf(want.chain, here(expected).levels))
   }
 }
+
+describe('a version 7 save', () => {
+  test('loads with everything it held as 东京, where she is, and a fresh 巴黎', () => {
+    expect(read(text(v7()))).toEqual(game)
+  })
+
+  test('keeps a player past 东京 in 东京, with 巴黎 open to her and still fresh', () => {
+    const parsed = read(text({ ...v7(), level: 12, xp: 0 }))!
+
+    expect(parsed.currentCity).toBe('tokyo')
+    expect(parsed.cities.tokyo).toEqual(tokyo)
+    expect(parsed.cities.paris).toEqual(startingCity('paris'))
+  })
+
+  test('then saves as version 8 and loads back the same', () => {
+    const parsed = read(text(v7()))!
+
+    expect(JSON.parse(serialize(parsed)).version).toBe(8)
+    expect(read(serialize(parsed))).toEqual(parsed)
+  })
+})
 
 describe('a version 6 save', () => {
   test('finds every item on the board and on 出售, every item below them, and each generator level up to its own', () => {
@@ -467,10 +568,10 @@ describe('a version 6 save', () => {
     expect(parsed.found).toEqual(new Set([...game.found].filter((key) => key !== 'fishingRod-2')))
   })
 
-  test('then saves as version 7 and loads back the same', () => {
+  test('then saves as version 8 and loads back the same', () => {
     const parsed = read(text(v6()))!
 
-    expect(JSON.parse(serialize(parsed)).version).toBe(7)
+    expect(JSON.parse(serialize(parsed)).version).toBe(8)
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 })
@@ -521,10 +622,10 @@ describe('a version 5 save', () => {
     expect(here(read(text(save))!).board[cell(6, 0)]).toBeNull()
   })
 
-  test('then saves as version 7 and loads back the same', () => {
+  test('then saves as version 8 and loads back the same', () => {
     const parsed = read(text(v5()))!
 
-    expect(JSON.parse(serialize(parsed)).version).toBe(7)
+    expect(JSON.parse(serialize(parsed)).version).toBe(8)
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 })
@@ -543,17 +644,17 @@ describe('a version 1 save', () => {
     expect(new Set(here(parsed).orders.map((order) => JSON.stringify(order))).size).toBe(4)
   })
 
-  test('draws the same orders every time, and then saves as version 7', () => {
+  test('draws the same orders every time, and then saves as version 8', () => {
     const parsed = read(text(v1))!
 
     expect(read(text(v1))).toEqual(parsed)
-    expect(JSON.parse(serialize(parsed)).version).toBe(7)
+    expect(JSON.parse(serialize(parsed)).version).toBe(8)
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 
   test('the starting board saved by version 1 loads with no coins, its 🍚 and 🍥 at their new levels', () => {
     // Version 1 stored the same cells, with 🍚 and 🍥 as level 2.
-    const parsed = read(text({ version: 1, board: JSON.parse(serialize(startingGame)).board, recycled: null }))!
+    const parsed = read(text({ version: 1, board: JSON.parse(serialize(startingGame)).cities.tokyo.board, recycled: null }))!
 
     expect(here(parsed).board).toEqual(startingBoard.map((piece) => (piece?.kind === 'item' && piece.level === 2 ? item(piece.chain, 3) : piece)))
     expect(here(parsed).sold).toBeNull()
@@ -578,10 +679,10 @@ describe('a version 2 save', () => {
     )
   })
 
-  test('then saves as version 7 and loads back the same', () => {
+  test('then saves as version 8 and loads back the same', () => {
     const parsed = read(text(v2))!
 
-    expect(JSON.parse(serialize(parsed)).version).toBe(7)
+    expect(JSON.parse(serialize(parsed)).version).toBe(8)
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 })
@@ -593,10 +694,10 @@ describe('a version 3 save', () => {
     expectMigrated(read(text(v3)), { ...game, energy: { points: MAX_ENERGY, at: NOW }, player: { level: 1, xp: 0 } })
   })
 
-  test('then saves as version 7 and loads back the same', () => {
+  test('then saves as version 8 and loads back the same', () => {
     const parsed = read(text(v3))!
 
-    expect(JSON.parse(serialize(parsed))).toMatchObject({ version: 7, energy: MAX_ENERGY, energyAt: NOW })
+    expect(JSON.parse(serialize(parsed))).toMatchObject({ version: 8, energy: MAX_ENERGY, energyAt: NOW })
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 })
@@ -608,10 +709,10 @@ describe('a version 4 save', () => {
     expectMigrated(read(text(v4)), { ...game, player: { level: 1, xp: 0 } })
   })
 
-  test('then saves as version 7 and loads back the same', () => {
+  test('then saves as version 8 and loads back the same', () => {
     const parsed = read(text(v4))!
 
-    expect(JSON.parse(serialize(parsed))).toMatchObject({ version: 7, level: 1, xp: 0 })
+    expect(JSON.parse(serialize(parsed))).toMatchObject({ version: 8, level: 1, xp: 0 })
     expect(read(serialize(parsed))).toEqual(parsed)
   })
 })
@@ -672,7 +773,7 @@ describe('storage', () => {
   })
 
   test('an unreadable save is set aside before the game starts fresh', () => {
-    const newer = text({ ...stored(), version: 8 })
+    const newer = text({ ...stored(), version: 9 })
     const { storage, map } = memory({ [SAVE_KEY]: newer })
 
     expect(loadGame(NOW, storage)).toBeNull()

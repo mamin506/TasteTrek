@@ -19,13 +19,14 @@ async function closeBook(page: Page) {
   await expect(book(page)).toHaveCount(0)
 }
 
-// Loads the game, then changes fields of its stored save and reloads.
-async function withSave(page: Page, change: Record<string, unknown>) {
+// Loads the game, then changes fields of its stored save, and of 东京's state in it, and reloads.
+async function withSave(page: Page, change: Record<string, unknown>, tokyo: Record<string, unknown> = {}) {
   await page.goto('/')
-  await page.evaluate((change) => {
+  await page.evaluate(([change, tokyo]) => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, ...change }))
-  }, change)
+    const cities = { ...save.cities, tokyo: { ...save.cities.tokyo, ...tokyo } }
+    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, ...change, cities }))
+  }, [change, tokyo])
   await page.reload()
 }
 
@@ -140,7 +141,7 @@ test('entries above the cap or before their unlock are locked, and an upgrade op
     await expect(entry(page, key)).toContainText('🔒')
   }
 
-  await withSave(page, { level: 2, levels: { riceBasket: 2, fishingRod: 1 } })
+  await withSave(page, { level: 2 }, { levels: { riceBasket: 2, fishingRod: 1 } })
   await openBook(page)
 
   await expect(entry(page, 'riceBasket-2')).toHaveAttribute('data-state', 'found')
@@ -178,9 +179,11 @@ test('tapping a found entry opens its card with its icon, level, value, and gene
 test('a version 6 save opens the 图鉴 with what it holds and everything below it found, and pays nothing for them', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
-    const { found, ...save } = JSON.parse(localStorage.getItem('tastetrek.save')!)
-    save.board[0] = { kind: 'item', chain: 'rice', level: 7 }
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, version: 6, coins: 500, levels: { riceBasket: 3, fishingRod: 1 }, level: 3 }))
+    // Version 6 kept the one city's state at the top of the save.
+    const { found, cities, currentCity, ...save } = JSON.parse(localStorage.getItem('tastetrek.save')!)
+    const { board, ...tokyo } = cities.tokyo
+    board[0] = { kind: 'item', chain: 'rice', level: 7 }
+    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, ...tokyo, board, version: 6, coins: 500, levels: { riceBasket: 3, fishingRod: 1 }, level: 3 }))
   })
 
   await page.reload()

@@ -98,7 +98,9 @@ test('an order for two 🍘 waits for both, then takes both', async ({ page }) =
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
     const rice2 = { kind: 'item', chain: 'rice', level: 2 }
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, orders: [save.orders[0], { wants: [rice2, rice2] }, ...save.orders.slice(2)] }))
+    const { orders } = save.cities.tokyo
+    save.cities.tokyo.orders = [orders[0], { wants: [rice2, rice2] }, ...orders.slice(2)]
+    localStorage.setItem('tastetrek.save', JSON.stringify(save))
   })
   await page.reload()
   await expect(card(page, 1)).toHaveAttribute('data-ready', 'false')

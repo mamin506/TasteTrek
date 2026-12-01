@@ -85,8 +85,8 @@ test('with no 体力, a tap on a full board still shows the full-board hint and 
   await page.goto('/')
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
-    const board = save.board.map((piece: unknown) => piece ?? { kind: 'item', chain: 'fish', level: 1 })
-    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, board, energy: 0, energyAt: Date.now() }))
+    save.cities.tokyo.board = save.cities.tokyo.board.map((piece: unknown) => piece ?? { kind: 'item', chain: 'fish', level: 1 })
+    localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, energy: 0, energyAt: Date.now() }))
   })
   await page.reload()
 

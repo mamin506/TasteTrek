@@ -1,4 +1,4 @@
-import { GENERATOR_LEVELS, chains, cityOf, generators, generatorsOf, xpToNext, type ChainId, type CityId, type GeneratorId, type GeneratorLevel } from './content.ts'
+import { CITY_IDS, GENERATOR_LEVELS, chains, cityOf, generators, generatorsOf, isOpen, xpToNext, type ChainId, type CityId, type GeneratorId, type GeneratorLevel } from './content.ts'
 import { ENTRIES, type EntryKey } from './codex.ts'
 import { MAX_ENERGY, type Energy } from './energy.ts'
 import {
@@ -13,7 +13,6 @@ import {
   present,
   sameOrder,
   startingCity,
-  startingGame,
   withOrders,
   type Board,
   type CityState,
@@ -30,20 +29,26 @@ export const SAVE_KEY = 'tastetrek.save'
 // save (say, after a rollback to an older deploy) is set aside rather than overwritten.
 export const DISCARDED_KEY = 'tastetrek.save.discarded'
 
-export const VERSION = 7
+export const VERSION = 8
 
-// The stored shape, version 7. Pieces name their chain and generator by the stable ids in content.ts.
+// The stored shape, version 8. Pieces name their chain and generator by the stable ids in content.ts.
 type SavedItem = { kind: 'item'; chain: ChainId; level: number }
 type SavedPiece = SavedItem | { kind: 'generator'; id: GeneratorId }
-type SaveFile = {
-  version: typeof VERSION
+// One city's own state.
+type SavedCity = {
   board: (SavedPiece | null)[]
   sold: SavedItem | null
-  coins: number
   orders: { wants: SavedItem[] }[]
   orderSeed: number
   levels: Partial<Record<GeneratorId, GeneratorLevel>>
   spawnSeed: number
+}
+type SaveFile = {
+  version: typeof VERSION
+  // The city she is in, and each city's state by its id.
+  currentCity: CityId
+  cities: Record<CityId, SavedCity>
+  coins: number
   // The 体力 points, and the time in milliseconds since the epoch when they were true.
   energy: number
   energyAt: number
@@ -75,6 +80,13 @@ const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Version 6 had no 美食图鉴. Everything she holds is found, and so is everything she must have
   // had to make it. Nothing is paid for what she found before the book.
   6: (save) => ({ ...save, found: foundBefore(save) }),
+  // Version 7 had one city. Its board, 出售, orders, generator levels, and seeds become 东京's,
+  // where she is, and parse starts every other city fresh.
+  7: ({ board, sold, orders, orderSeed, levels, spawnSeed, ...save }) => ({
+    ...save,
+    currentCity: 'tokyo',
+    cities: { tokyo: { board, sold, orders, orderSeed, levels, spawnSeed } },
+  }),
 }
 
 // The new level of each version-5 item, by chain then old level: 🌾🍚🍙🍣🍱 and 🐟🍥🍜.
@@ -121,16 +133,11 @@ export function migrate(save: Raw, current: number = VERSION, steps: Readonly<Re
 }
 
 export function serialize(game: Game): string {
-  const tokyo = game.cities.tokyo
   const save: SaveFile = {
     version: VERSION,
-    board: tokyo.board.map((piece) => piece && saved(piece)),
-    sold: tokyo.sold && savedItem(tokyo.sold),
+    currentCity: game.currentCity,
+    cities: Object.fromEntries(CITY_IDS.map((city) => [city, savedCity(city, game.cities[city])])) as Record<CityId, SavedCity>,
     coins: game.coins,
-    orders: tokyo.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
-    orderSeed: tokyo.orderSeed,
-    levels: { riceBasket: levelOf(tokyo.levels, 'riceBasket'), fishingRod: levelOf(tokyo.levels, 'fishingRod') },
-    spawnSeed: tokyo.spawnSeed,
     energy: game.energy.points,
     energyAt: game.energy.at,
     level: game.player.level,
@@ -140,12 +147,14 @@ export function serialize(game: Game): string {
   return JSON.stringify(save)
 }
 
-// Reads a stored save. Text that isn't a save of a known version, or whose board isn't
-// COLS × ROWS cells, gives null. Inside a readable save, a cell or sold item that isn't a
-// real piece becomes empty, coins that aren't a whole number from 0 up become 0, an order
-// that isn't a real order, or repeats an earlier one, is drawn again, a generator
-// without a real level is at level 1, 体力 that isn't a whole number from 0 up is full, and a
-// player level or XP that isn't a whole number in range is repaired by playerOf.
+// Reads a stored save. Text that isn't a save of a known version, or that holds no city with a
+// COLS × ROWS board, gives null. Inside a readable save, a city that is missing or has a board
+// of the wrong size starts fresh, and inside a city a cell or sold item that isn't one of its
+// real pieces becomes empty, an order that isn't a real order of its chains, or repeats an
+// earlier one, is drawn again, and a generator without a real level is at level 1. A current
+// city that isn't a real city open at her level is the first city. Coins that aren't a whole
+// number from 0 up become 0, 体力 that isn't a whole number from 0 up is full, and a player
+// level or XP that isn't a whole number in range is repaired by playerOf.
 // `now` dates 体力 with no time of its own, and stands in for a time after it, which a
 // clock set back can leave.
 export function parse(text: unknown, now: number): Game | null {
@@ -157,16 +166,21 @@ export function parse(text: unknown, now: number): Game | null {
     return null
   }
   const save = isRaw(data) ? migrate(data) : null
-  const tokyo = save && cityFrom(save, 'tokyo')
-  if (!save || !tokyo) return null
+  if (!save || !isRaw(save.cities)) return null
+  const saved = save.cities
+  const read = CITY_IDS.map((city) => [city, isRaw(saved[city]) ? cityFrom(saved[city], city) : null] as const)
+  if (read.every(([, state]) => state === null)) return null
+  const cities = Object.fromEntries(read.map(([city, state]) => [city, state ?? startingCity(city)])) as Record<CityId, CityState>
   const { coins, energy, energyAt, level, xp } = save
+  const player = playerOf(level, xp)
+  const currentCity = CITY_IDS.find((city) => city === save.currentCity && isOpen(city, player.level)) ?? CITY_IDS[0]
   return {
-    currentCity: 'tokyo',
-    cities: { ...startingGame.cities, tokyo },
+    currentCity,
+    cities,
     coins: typeof coins === 'number' && Number.isSafeInteger(coins) && coins >= 0 ? coins : 0,
     energy: energyOf(energy, energyAt, now),
-    player: playerOf(level, xp),
-    found: foundOf(save.found, 'tokyo', tokyo),
+    player,
+    found: foundOf(save.found, currentCity, cities[currentCity]),
   }
 }
 
@@ -223,6 +237,17 @@ export function clearSave(storage: () => Store = browserStorage): void {
     storage().removeItem(SAVE_KEY)
   } catch {
     // Unavailable storage holds no save.
+  }
+}
+
+function savedCity(city: CityId, state: CityState): SavedCity {
+  return {
+    board: state.board.map((piece) => piece && saved(piece)),
+    sold: state.sold && savedItem(state.sold),
+    orders: state.orders.map((order) => ({ wants: order.wants.map(savedItem) })),
+    orderSeed: state.orderSeed,
+    levels: Object.fromEntries(generatorsOf(city).map((id) => [id, levelOf(state.levels, id)])),
+    spawnSeed: state.spawnSeed,
   }
 }
 
