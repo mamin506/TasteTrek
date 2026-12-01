@@ -1,18 +1,19 @@
 # Art style: Q1 圆一点
 
-Every item and generator icon follows these rules. The reference set is the rice chain in `public/art/styles/q1/`. Copy a file from it when you start a new icon.
+Every item and generator icon follows these rules. The game's icons live in `public/art/tokyo/`, one folder per city, and `docs/content-tokyo.md` names each one. Copy the nearest icon of the same kind when you start a new one: a bowl from `fish-7.svg`, a boat from `rice-14.svg`, a rod from `fishingRod-2.svg`. The first samples are in `public/art/styles/q1/`.
 
 ## File
 
 - An icon is one SVG file with `viewBox="0 0 100 100"` and no `width` or `height`.
 - The background is transparent. The game tile draws the cream square.
-- The main body spans about 10 to 90 on its longer axis and sits in the middle. Only a sparkle may reach closer to the edge.
+- The main body spans about 10 to 90 on its longer axis and sits in the middle. Only a sparkle, a glow, or a boat's prow may reach closer to the edge, and nothing passes 0 or 100.
 - Draw with shapes only. Do not use text, emoji, embedded images, or filters.
-- Keep a file under 3 KB and readable by hand. Start it with one comment that names the item and its level.
-- Prefix every `id` with the style and file name, as in `q1-rice-3-leaf`. Many icons share one page.
-- Name an item `<chain>-<level>.svg`, as in `rice-3.svg`. Name a generator `<chain>-<container>.svg`, as in `rice-basket.svg`.
+- Keep a file under 3 KB and readable by hand. A level 13 to 15 showpiece may reach 5 KB. Start the file with one comment that names the item, its level, and what it shows.
+- Write well-formed XML. An `img` tag draws nothing when an attribute repeats, though a browser page forgives it.
+- Prefix every `id` with the folder and file name, as in `tokyo-rice-3-leaf`. Many icons share one page.
+- Name an item `<chain>-<level>.svg`, as in `rice-3.svg`, and a generator `<generator>-<level>.svg`, as in `riceBasket-2.svg`.
 
-Run `node scripts/shoot-styles.ts <out-dir>` after every change. It fails on a wrong viewBox, text, emoji, an id without its prefix, a drawing outside the box, a fill under 72%, or a centre more than 10 units off. It also writes screenshots of `public/styles.html` at 85px and 44px.
+Run `node scripts/shoot-gallery.ts <out-dir>` after every change. It fails on a file the content doc does not list, a wrong viewBox, text, emoji, an id without its prefix or used twice, XML an `img` tag cannot draw, a colour not in the palette below, a file over 5 KB, a drawing outside the box, a fill under 72%, or a centre more than 10 units off. It then screenshots `public/gallery.html` (东京图鉴预览) on an iPad and an iPhone, with every level at 85px and in a 44px strip. Look at the screenshots: the checks cannot tell a fish from a bowl. `node scripts/shoot-styles.ts <out-dir>` does the same for the style samples.
 
 ## Palette
 
@@ -39,6 +40,52 @@ Use these colours. Add a colour only for a new food, and then add it here.
 | Wood and basket | `#e0a66a`, `#efc28c`, `#c98a4a`, `#e8ad66`, `#d48f4e`, `#d1914e` |
 | Ribbon | `#ff8fa6`, knot `#ff6f8e` |
 | Sparkle | `#ffd65c` |
+| Highlight on lacquer, bowls, fish, ikura | `#ffffff` |
+| Gold rim (level 10 and up) | `#f5c04a`, shine `#ffe08a` |
+| Glow behind a showpiece | `#fff0b3` disc, `#ffe08a` or `#ffd65c` rays |
+| Glow behind a hi-tech generator | `#a8ecf2` rays, light `#6fe0e8` |
+| Screen | `#2f4a5a`, `#3c6274`; small display `#3c5a62` with digits `#8ff0c0` |
+| Hi-tech body | `#f7fbff`, `#eaf6fb`, metal `#d9e6ee` |
+| Metal band | `#ddd5c8`, shine `#f6f2ea` |
+| Straw | `#f0cf86`, `#e3b867`, weave `#d9ad5c` |
+| Bamboo | `#ecc883`, `#d4b062`, `#e8c47c`, weave `#cfa45a`, green `#a9c46c`, pole `#c8d27a` |
+| Copper | `#e8915a`, brim `#d0743e`, shine `#f5b07a`, `#ffd2b0` |
+| Celadon glaze | `#d7ece6` |
+| Glaze white | `#fffaf0` |
+| Indigo pattern | `#5b7fbf` |
+| Blue bowl | `#7fb0d8`, rim `#5b8fc4`, plate side `#c9d8ec` |
+| Sakura lacquer | `#ff9fb5`, side `#e9708c`, blossom `#ffc2d1`, sakura rice `#ffeef2` |
+| Cast iron | `#6b5048`, rim `#5a4038` |
+| Carbon rod | `#3f4f6e`, grip `#5a6a8c`, shine `#8aa0c8` |
+| Cork grip | `#e8c49a` |
+| Net mesh | `#c9a06e` |
+| Little fish | `#8cc4ec`, fin `#6aa8dc`, belly `#e6f4ff` |
+| Water | `#8cc4ec`, foam `#e6f4ff` |
+| Saury | `#9fbfe0`, back `#6f93c0`, belly `#eef5fb`, grill marks `#8a5a3a` |
+| Fish skin | `#e6edf2` |
+| Tuna | `#f0606a`, stripes `#ff9aa0` |
+| White fish | `#fff1ea`, edge `#ffc2c8` |
+| Salmon roe | `#ff8a3c` |
+| Shrimp | `#ff8a6a` |
+| Tempura batter | `#ffcf6e`, crumbs `#ffe7a8` |
+| Grilled eel | `#b8622e`, grill `#8a4520`, glaze `#e89a58` |
+| Fish cake | `#ff9fb0` |
+| Fish ball | `#f6e7cf`, spots `#e8c9a0` |
+| Chicken | `#f0b87a` |
+| Pork slice | `#f2c2a0`, rim `#c98a5a` |
+| Soft-egg yolk | `#ffb03a` |
+| Boiled egg in broth | `#f5d8a8` |
+| Beef | `#f0909a` |
+| Shiitake | `#a8673e` |
+| Konjac | `#b4a6bc`, dots `#8f7f99` |
+| Fish-cake tube | `#e8b878` |
+| Radish in broth | `#fff4dc` |
+| Ramen noodles | `#ffe08a` |
+| Broth | miso `#e0a868`, ramen `#f0b46a`, pork bone `#fff0d6`, udon `#f2cf96`, oden `#f6c878`, sukiyaki `#c9773e` |
+| Seaweed | `#5f9a5a` |
+| Cucumber flesh | `#d9f2c8` |
+| Sudachi | `#b8e06a`, flesh `#e6f5b0` |
+| Rice paddle | `#f6d6a8` |
 
 The game UI uses `#5a3a28` for ink and `#f27a5e` for the bowl in `public/icon.svg`, so icons and UI share a palette.
 
@@ -58,7 +105,18 @@ Put the face on the biggest plain area. A face sits level unless the whole body 
 - **Shine.** One circle in each eye with `r="1.7"`, at +1.4 x and -1.8 y from the eye centre. Every eye has a shine.
 - **Blush.** Two ellipses with `rx="5.5"` and `ry="3.5"`, 6 to 7 units below the eye line and 10 units outside each eye. When the body is narrower than 45 units, use `rx="4.4"` and `ry="3"`, 5.5 units outside each eye.
 - **Smile.** A path `M-4 0 Q0 4 4 0` from the mouth centre, stroked `#5a3a28`, width 2.6, round caps. The smile starts 6 to 7 units below the eye line.
-- **Open smile.** A filled `#5a3a28` path, flat on top and round below, with its top edge 6 units below the eye line. It is 9 units wide and 6.5 deep at level 3, and 11 to 12 wide and 7.5 to 8.5 deep above that. Put a `#ff8a7a` tongue ellipse in its lower part.
+- **Open smile.** A filled `#5a3a28` path, flat on top and round below, with its top edge 6 units below the eye line. It is 9 units wide and 6.5 deep at level 3, 11 wide and 7.5 deep at levels 4 to 9, and 12 wide and 8.5 deep from level 10. Put a `#ff8a7a` tongue ellipse in its lower part.
+- **Starry eyes.** From level 13, each eye gets a second shine, a circle with `r="0.9"` at -1.5 x and +2 y from the eye centre.
+- **Dark body.** On nori or cast iron, ring each eye and the mouth with a `#fffaf2` stroke 2 wide (1.5 on the mouth), and draw a plain smile in `#fffaf2`. The blush stays as it is. `rice-8.svg` and `fish-13.svg` do this.
+- **Tilted body.** When the whole body tilts, as a tempura shrimp does, draw the face inside the body's rotated group so it tilts with it.
+
+### Where the face goes on food with no face of its own
+
+- A soup or noodle bowl wears the face on the bowl, under the rim, with the food heaped above it.
+- A box, a pot, or a boat wears it on its front side.
+- A plate of several foods puts it on the biggest piece in front: the salmon nigiri, the tuna block.
+- A roll or a rice cone puts it on the rice, and moves a filling above the face.
+- A long thin fish puts it on the head end, and the body grows plump enough to hold it.
 
 ## Shading
 
@@ -74,14 +132,27 @@ Each level must add at least two of these over the level below it:
 - A stand, leaf, or plate under the item.
 - A happier face. Levels 1 and 2 use the smile. Level 3 and up use the open smile, and it gets bigger after level 3.
 - A gloss highlight on the top food from level 4.
-- For the top level of a chain, a ribbon bow and one `#ffd65c` four-point sparkle in a corner.
+- A gold rim, a sparkle, a glow, or starry eyes, as the ladder below sets out.
 
-Keep the silhouette about the same size at every level, so higher levels do not just look bigger.
+A chain has 15 levels, so the extras come in steps:
+
+| Levels | What they show |
+| --- | --- |
+| 1 to 2 | The food alone or on a leaf. Smile. |
+| 3 | Open smile, 9 wide. |
+| 4 to 6 | A leaf, board, stand, or plate, and a gloss highlight on glossy food. Open smile, 11 wide. |
+| 7 to 9 | Lacquer or ceramic ware, more foods (up to four), garnish, steam. |
+| 10 to 12 | A gold rim on the vessel and one `#ffd65c` four-point sparkle in a corner. Open smile, 12 wide. |
+| 13 to 15 | Showpieces: a glow of rays behind, two or three sparkles, starry eyes, and a bow, flag, or blossoms. Level 15 gets the brightest glow, with 16 gold rays. |
+
+Keep the silhouette about the same size at every level, so higher levels do not just look bigger. Two chains may both end in a boat. Tell them apart by colour and cargo: the 寿司船 is plain wood with nigiri, the 豪华刺身船 is red lacquer and gold with sashimi.
 
 ## Generators
 
-- The generator is a container, such as a basket, with a smile face. It never has an open smile.
-- Show the level 1 item of its chain sticking out of the container, so the player can see what it makes.
+- The generator is a machine that makes things: a container, a rod, a boat. It wears a calm smile and never an open one.
+- Show the level 1 item of its chain, so the player can see what it makes. A basket or jar holds an ear of rice. A rod has the little fish on its line, and the fish wears the face, because a rod has no room for one.
+- Its seven levels go from humble to fancy to hi-tech. Levels 1 to 3 are plain straw, bamboo, wood, or a simple pole. Levels 4 and 5 are glazed, copper, or carbon, with a gloss highlight. Levels 6 and 7 are machines with a display, buttons, and lights.
+- Level 7 glows with cyan rays (`#a8ecf2`) and has no face. A screen shows the chain's level 1 item instead.
 - Do not draw a sparkle. The game tile adds its own.
 
 ## Do and don't
@@ -93,6 +164,9 @@ Keep the silhouette about the same size at every level, so higher levels do not 
 - Don't draw a face smaller than the sizes above to fit a small area. Move the face instead.
 - Don't use pure black, or grey outlines.
 - Don't add arms or feet. Those belong to the Q2 超Q版 style that was not chosen.
+- Don't put small round bits, such as loose grains, beside a face body at its middle height. They read as hands. Lay them in front of it or on the ground.
+- Don't put two small round shapes above a round face body. They read as a bear's ears. 细卷 moved its side rolls down beside the board.
+- Do put a boat on a strip of waves. Without water a hull reads as a basket.
 
 ## Not chosen
 

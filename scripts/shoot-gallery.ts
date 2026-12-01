@@ -1,5 +1,5 @@
-// Checks every 东京 icon in public/art/tokyo against the list in docs/content-tokyo.md and the file rules in
-// docs/art-style.md, then screenshots public/gallery.html in WebKit, on an iPad in portrait and on an iPhone,
+// Checks every 东京 icon in public/art/tokyo against the list in docs/content-tokyo.md and the file rules and
+// palette in docs/art-style.md, then screenshots public/gallery.html in WebKit, on an iPad in portrait and on an iPhone,
 // into the given folder: the whole page, and each generator's section on its own.
 //
 //   node scripts/shoot-gallery.ts <out-dir>
@@ -28,6 +28,9 @@ for (const [, generator, chain, body] of doc.matchAll(/^## .*?\(`(\w+)`\) makes 
 }
 if (expected.length !== 44) throw new Error(`docs/content-tokyo.md lists ${expected.length} icons, not 44`)
 
+// Icons use only the colours the style guide names, so a new colour gets added there first.
+const palette = new Set((await readFile(join(root, 'docs/art-style.md'), 'utf8')).toLowerCase().match(/#[0-9a-f]{6}\b/g))
+
 const problems: string[] = []
 const icons: Icon[] = []
 const drawn = (await readdir(artDir).catch(() => [])).filter((file) => file.endsWith('.svg'))
@@ -35,6 +38,9 @@ for (const file of drawn) {
   const base = file.replace(/\.svg$/, '')
   if (!expected.some((icon) => icon.file === base)) problems.push(`tokyo/${file}: not in docs/content-tokyo.md`)
   const svg = await readFile(join(artDir, file), 'utf8')
+  for (const colour of new Set(svg.toLowerCase().match(/#[0-9a-f]{3,6}\b/g))) {
+    if (!palette.has(colour)) problems.push(`tokyo/${file}: colour ${colour} is not in the docs/art-style.md palette`)
+  }
   if (svg.length > MAX_BYTES) problems.push(`tokyo/${file}: ${svg.length} bytes, over ${MAX_BYTES}`)
   icons.push({ name: `tokyo/${file}`, idPrefix: `tokyo-${base}-`, svg })
 }
