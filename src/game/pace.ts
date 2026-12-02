@@ -66,7 +66,7 @@ function playOne(arrival: Game, city: CityId, pace: Pace, rng: Rng): { game: Gam
   const playerLevels = new Map<number, number>()
   const upgrades = Object.fromEntries(ids.map((id) => [id, new Map<GeneratorLevel, number>()])) as Record<GeneratorId, Map<GeneratorLevel, number>>
   let game = travel(arrival, city).game
-  let opening = (arrival === startingGame ? game.energy.points : 0) +here(game).board.reduce((sum, piece) => sum + (piece?.kind === 'item' ? 2 ** (piece.level - 1) : 0), 0)
+  let opening = (arrival === startingGame ? game.energy.points : 0) + here(game).board.reduce((sum, piece) => sum + (piece?.kind === 'item' ? 2 ** (piece.level - 1) : 0), 0)
   let minutes = 0
   let orders = 0
   let codexCoins = 0
@@ -77,7 +77,24 @@ function playOne(arrival: Game, city: CityId, pace: Pace, rng: Rng): { game: Gam
     game = { ...game, found, coins: game.coins + coins }
   }
   const arrivalCoins = game.coins
+  const buy = () => {
+    for (;;) {
+      const affordable = ids.flatMap((id) => {
+        const outcome = upgrade(game, id)
+        return outcome.result === 'upgraded' ? [{ id, ...outcome }] : []
+      })
+      const cheapest = affordable.toSorted((a, b) => a.price - b.price)[0]
+      if (!cheapest) return
+      game = cheapest.game
+      const level = levelOf(here(game).levels, cheapest.id)
+      upgrades[cheapest.id].set(level, minutes)
+      find([keyOf({ kind: 'generator', id: cheapest.id, level })])
+    }
+  }
+  // The last order of the city before can carry her past this one's first levels.
+  for (let level = span.start + 1; level <= game.player.level; level++) playerLevels.set(level, 0)
   find(present(city, here(game)))
+  buy()
   while (game.player.level < end) {
     const { orders: cards, orderSeed, levels } = here(game)
     const index = Math.floor(rng() * cards.length)
@@ -92,18 +109,7 @@ function playOne(arrival: Game, city: CityId, pace: Pace, rng: Rng): { game: Gam
     game = gainXp({ ...game, coins: game.coins + rewardOf(order), cities: { ...game.cities, [city]: { ...here(game), ...next } } }, xpOf(order), 0).game
     for (let level = before + 1; level <= game.player.level; level++) playerLevels.set(level, minutes)
     find(order.wants.flatMap((want) => Array.from({ length: want.level }, (_, i) => keyOf({ kind: 'item', chain: want.chain, level: i + 1 }))))
-    for (;;) {
-      const affordable = ids.flatMap((id) => {
-        const outcome = upgrade(game, id)
-        return outcome.result === 'upgraded' ? [{ id, ...outcome }] : []
-      })
-      const cheapest = affordable.toSorted((a, b) => a.price - b.price)[0]
-      if (!cheapest) break
-      game = cheapest.game
-      const level = levelOf(here(game).levels, cheapest.id)
-      upgrades[cheapest.id].set(level, minutes)
-      find([keyOf({ kind: 'generator', id: cheapest.id, level })])
-    }
+    buy()
   }
   return { game, run: { playerLevels, upgrades, end: minutes, orders, arrivalCoins, codexCoins } }
 }

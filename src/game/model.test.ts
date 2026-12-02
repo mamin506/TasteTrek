@@ -938,14 +938,25 @@ describe('order XP', () => {
 })
 
 describe('level curve', () => {
-  test('each level takes ten times the level times the next level in XP', () => {
-    expect([1, 2, 3, 4, 5, 9].map(xpToNext)).toEqual([20, 60, 120, 200, 300, 900])
+  test('in 东京 each level takes ten times the level times the next level in XP', () => {
+    expect([1, 2, 3, 4, 5, 9, 10].map(xpToNext)).toEqual([20, 60, 120, 200, 300, 900, 1100])
   })
 
   test('reaching level 10 takes 3300 XP in all', () => {
     let total = 0
     for (let level = 1; level < 10; level++) total += xpToNext(level)
     expect(total).toBe(3300)
+  })
+
+  test("the curve starts over in 巴黎: its n-th level takes 东京's n-th times its scale", () => {
+    const { scale } = cities.paris
+    expect([11, 12, 13, 20].map(xpToNext)).toEqual([20, 60, 120, 1100].map((xp) => xp * scale))
+  })
+
+  test('levels past the last city go on with its curve', () => {
+    const { scale } = cities.paris
+    // Level 21 is 巴黎's 11th level, and level 23 its 13th.
+    expect([21, 23].map(xpToNext)).toEqual([10 * 11 * 12 * scale, 10 * 13 * 14 * scale])
   })
 
   test('each level gift pays 5 more 体力 and 20 more coins than the one before', () => {

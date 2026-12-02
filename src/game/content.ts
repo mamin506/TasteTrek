@@ -21,8 +21,8 @@ export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17
 //   levels  how many player levels it lasts: the first city runs from level 1 until `levels`
 //           more are reached, and the next one opens there
 //   scale   how many times a 东京 item of the same level its items pay, in coins, XP, and 图鉴
-//           coins. Each player level takes more XP than the last, so a later city pays more per
-//           order to last about as long as the one before.
+//           coins, and the XP each of its levels takes (see xpToNext), so its levels come about
+//           as fast as 东京's.
 export type City = { readonly name: string; readonly badge: string; readonly story: string; readonly levels: number; readonly scale: number }
 
 // Each city with content, in the order she travels them.
@@ -303,10 +303,14 @@ export function orderLevels(size: OrderSize, cap: number): { readonly from: numb
 export const TWO_ITEMS = 0.3
 
 // The player's level ⭐. Delivering an order earns XP, and xpToNext(level) XP takes the player
-// from `level` to the next: 20, 60, 120, 200, ... so reaching level n takes 10(n-1)n(n+1)/3 XP
-// in all. `npm run economy` prints how long each level takes.
+// from `level` to the next. The curve starts over in each city: its n-th level takes
+// 10 × n × (n + 1) XP (20, 60, 120, 200, ...) times the city's scale, the same times as its
+// orders pay, so her first level up in 巴黎 comes about as soon as her first in 东京. Levels past
+// the last city go on with its curve. `npm run economy` prints how long each level takes.
 export function xpToNext(level: number): number {
-  return 10 * level * (level + 1)
+  const city = CITY_IDS.findLast((id) => level >= spanOf(id).start) ?? CITY_IDS[0]
+  const n = level - spanOf(city).start + 1
+  return cities[city].scale * 10 * n * (n + 1)
 }
 
 // What reaching a level pays: 体力, which may go past the max, and coins. Level 2 pays ⚡20

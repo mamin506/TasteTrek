@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { xpToNext } from '../src/game/content.ts'
 import { test, expect } from './fixtures.ts'
 
 // A fresh game's cards: 🐠 (⭐1, on the starting board already), 🍚 (3 merges, so ⭐3), 🍥 (⭐3), and 🍙 (⭐7).
@@ -87,14 +88,15 @@ test('an order that finishes level 1 shows 升级啦 with the Lv2 gifts, pays th
 })
 
 test('the level row fits under the header row and above the orders, even at a high level', async ({ page }) => {
-  // Level 23 needs 5520 XP, the widest text the first cities will show.
-  await atLevel(page, 23, 5519)
+  // Level 23, 巴黎's curve carried past its end, needs the most XP the first cities will show.
+  const next = xpToNext(23)
+  await atLevel(page, 23, next - 1)
   await page.evaluate(() => {
     const save = JSON.parse(localStorage.getItem('tastetrek.save')!)
     localStorage.setItem('tastetrek.save', JSON.stringify({ ...save, coins: 12345, energy: 88, energyAt: Date.now() }))
   })
   await page.reload()
-  await expect(badge(page)).toContainText('⭐5519/5520')
+  await expect(badge(page)).toContainText(`⭐${next - 1}/${next}`)
 
   const fit = await page.evaluate(() => {
     const box = (el: Element) => {
