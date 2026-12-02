@@ -88,7 +88,7 @@ test('an order that finishes level 1 shows 升级啦 with the Lv2 gifts, pays th
 })
 
 test('the level row fits under the header row and above the orders, even at a high level', async ({ page }) => {
-  // Level 23, 巴黎's curve carried past its end, needs the most XP the first cities will show.
+  // Level 23 needs 5520 XP, the widest text the first cities will show.
   const next = xpToNext(23)
   await atLevel(page, 23, next - 1)
   await page.evaluate(() => {

@@ -21,8 +21,8 @@ export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17
 //   levels  how many player levels it lasts: the first city runs from level 1 until `levels`
 //           more are reached, and the next one opens there
 //   scale   how many times a 东京 item of the same level its items pay, in coins, XP, and 图鉴
-//           coins, and the XP each of its levels takes (see xpToNext), so its levels come about
-//           as fast as 东京's.
+//           coins. Each player level takes more XP than the last, so a later city pays more per
+//           order to last about as long as the one before.
 export type City = { readonly name: string; readonly badge: string; readonly story: string; readonly levels: number; readonly scale: number }
 
 // Each city with content, in the order she travels them.
@@ -151,21 +151,18 @@ const TOKYO_STEPS: Seven<GeneratorStep> = [
   { odds: [35, 35, 20, 10], upgradePrice: 4_500, unlockAt: 0.8, itemCap: 15 },
 ]
 
-// 巴黎's steps: the same odds, caps, and unlock points as 东京. Its levels come as fast as 东京's
-// (see xpToNext), so at 东京's prices times its scale it would play like 东京 plus the coins she
-// arrives with (about 7,000), 4.6 hours. Dearer Lv3 and Lv4 hold back the bigger orders and make
-// it about an eighth longer than 东京. Her coins over the city grow with the XP it takes, not
-// with its hours, so dearer prices all round leave runs without Lv7 at the end: Lv5 to Lv7 cost
-// less than 东京's times the scale, and the last Lv7 comes about nine tenths of the way through.
-// Lv2 comes within minutes of arriving. Tuned with `npm run economy -- --city paris`.
+// 巴黎's steps: the same odds, caps, and unlock points as 东京, at 东京's prices times 巴黎's
+// scale, since its items pay that much more. She arrives with what is left from 东京 (about
+// 7,000 coins), so each early level is bought the moment it unlocks, and the last Lv7 still
+// comes in the city's last fifth. Tuned with `npm run economy -- --city paris`.
 const PARIS_STEPS: Seven<GeneratorStep> = [
   { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
   { odds: [85, 15], upgradePrice: 900, unlockAt: 0.1, itemCap: 7 },
-  { odds: [70, 25, 5], upgradePrice: 3_600, unlockAt: 0.2, itemCap: 9 },
-  { odds: [60, 30, 10], upgradePrice: 16_000, unlockAt: 0.4, itemCap: 11 },
-  { odds: [50, 32, 14, 4], upgradePrice: 17_000, unlockAt: 0.5, itemCap: 13 },
-  { odds: [42, 35, 17, 6], upgradePrice: 18_000, unlockAt: 0.7, itemCap: 14 },
-  { odds: [35, 35, 20, 10], upgradePrice: 19_000, unlockAt: 0.8, itemCap: 15 },
+  { odds: [70, 25, 5], upgradePrice: 2_400, unlockAt: 0.2, itemCap: 9 },
+  { odds: [60, 30, 10], upgradePrice: 6_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 12_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 21_000, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 27_000, unlockAt: 0.8, itemCap: 15 },
 ]
 
 // Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose
@@ -306,14 +303,10 @@ export function orderLevels(size: OrderSize, cap: number): { readonly from: numb
 export const TWO_ITEMS = 0.3
 
 // The player's level ⭐. Delivering an order earns XP, and xpToNext(level) XP takes the player
-// from `level` to the next. The curve starts over in each city: its n-th level takes
-// 10 × n × (n + 1) XP (20, 60, 120, 200, ...) times the city's scale, the same times as its
-// orders pay, so her first level up in 巴黎 comes about as soon as her first in 东京. Levels past
-// the last city go on with its curve. `npm run economy` prints how long each level takes.
+// from `level` to the next: 20, 60, 120, 200, ... so reaching level n takes 10(n-1)n(n+1)/3 XP
+// in all. One curve runs through every city. `npm run economy` prints how long each level takes.
 export function xpToNext(level: number): number {
-  const city = CITY_IDS.findLast((id) => level >= spanOf(id).start) ?? CITY_IDS[0]
-  const n = level - spanOf(city).start + 1
-  return cities[city].scale * 10 * n * (n + 1)
+  return 10 * level * (level + 1)
 }
 
 // What reaching a level pays: 体力, which may go past the max, and coins. Level 2 pays ⚡20

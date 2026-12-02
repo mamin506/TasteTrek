@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { cities, xpToNext } from '../src/game/content.ts'
+import { xpToNext } from '../src/game/content.ts'
 import { test, expect } from './fixtures.ts'
 
 const app = (page: Page) => page.locator('main.game')
@@ -67,9 +67,9 @@ test('finishing 东京 offers the flight to 巴黎, and 出发 lands on its own 
   await expect(travelCard(page)).toHaveCount(0)
   await expect(app(page)).toHaveAttribute('data-city', 'paris')
   await expect(chip(page)).toHaveText('🥐 巴黎 ▾')
-  // The level curve starts over in 巴黎: level 11 takes 东京's first 20 ⭐ times its scale.
+  // One level curve runs through every city: level 11 takes 1320 ⭐, more than 东京's last.
   await expect(badge(page)).toHaveAttribute('data-player-level', '11')
-  await expect(badge(page)).toContainText(`⭐0/${20 * cities.paris.scale}`)
+  await expect(badge(page)).toContainText('⭐0/1320')
   await expect(page.locator('.board [data-generator="flourSack"]')).toHaveAttribute('data-gen-level', '1')
   await expect(page.locator('.board [data-generator="milkPail"]')).toHaveAttribute('data-gen-level', '1')
   await expect(page.locator('.board [data-generator="riceBasket"]')).toHaveCount(0)

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { chains, cities } from './content.ts'
+import { chains } from './content.ts'
 import { COLS, ROWS, boardFrom, capOf, cell, discover, gainXp, generator, here, item, present, orderOf, startingCity, startingGame, type CityState, type Game } from './model.ts'
 import { MAX_ENERGY } from './energy.ts'
 import { DISCARDED_KEY, SAVE_KEY, clearSave, loadGame, migrate, parse, saveGame, serialize } from './save.ts'
@@ -369,11 +369,11 @@ describe('parse empties what is wrong inside a readable save', () => {
     expect(read(text({ ...stored(), xp: 5000 }))).toEqual({ ...game, player: { level: 4, xp: 199 } })
   })
 
-  test('a level-11 save from the old curve keeps its level, stops one short of 12, and its next XP levels up', () => {
-    // The old curve took 1320 XP from level 11; the per-city curve takes 巴黎's first, 20 × its scale.
-    const loaded = read(text({ ...stored(), level: 11, xp: 1000 }))!
-    expect(loaded.player).toEqual({ level: 11, xp: 20 * cities.paris.scale - 1 })
-    expect(gainXp(loaded, 1, NOW).levelUp).toMatchObject({ level: 12 })
+  test('a level-12 save from the per-city curve keeps its level and its XP', () => {
+    // That curve took 360 XP from level 12; the one curve takes 1560, so its XP is still within the level.
+    const loaded = read(text({ ...stored(), level: 12, xp: 359 }))!
+    expect(loaded.player).toEqual({ level: 12, xp: 359 })
+    expect(gainXp(loaded, 1, NOW).levelUp).toBeNull()
   })
 
   test('a 美食图鉴 key it does not know, or that is not text, is dropped and the rest stay', () => {
