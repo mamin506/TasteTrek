@@ -236,11 +236,13 @@ export function rewardOf(order: Order): number {
   return Math.round(order.wants.reduce((sum, want) => sum + valueOf(want), 0) * 1.2)
 }
 
-// An order's XP is the number of merges its items took from level 1, times their city's scale:
-// 1 for a 东京 level-2 item, 3 for a level 3, 7 for a level 4. So it counts the work an order
-// asks for, while merging itself pays nothing.
+// An order's XP, by its city's `xp`: the merges its items took from level 1 (1 for a level-2
+// item, 3 for a level 3, 7 for a level 4) times `merge`, and `order` more, rounded to a whole ⭐.
+// So it counts the work an order asks for, while merging itself pays nothing. An order's items
+// all come from one city.
 export function xpOf(order: Order): number {
-  return order.wants.reduce((sum, want) => sum + (2 ** (want.level - 1) - 1) * cities[cityOf(want.chain)].scale, 0)
+  const { merge, order: base } = cities[cityOf(order.wants[0].chain)].xp
+  return Math.round(order.wants.reduce((sum, want) => sum + (2 ** (want.level - 1) - 1) * merge, 0) + base)
 }
 
 // Selling pays half an item's value, rounded up, so even a level-1 item pays 1.

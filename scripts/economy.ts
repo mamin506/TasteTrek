@@ -8,7 +8,7 @@
 //   npm run economy -- --runs 1000 --seed 5
 import { parseArgs } from 'node:util'
 import { CODEX_REWARDS, COIN_VALUES, GENERATOR_LEVELS, cities, generatorsOf, levelRow, orderLevels, playerLevelAt, spanOf, unlockLevel, xpToNext, type CityId } from '../src/game/content.ts'
-import { PACE, playCity, quantile, tapYield, type CityRun } from '../src/game/pace.ts'
+import { PACE, levelMinutes, playCity, quantile, tapYield, type CityRun } from '../src/game/pace.ts'
 
 const { values } = parseArgs({
   options: {
@@ -26,7 +26,7 @@ const runs = positive(values.runs, '--runs')
 const seed = positive(values.seed, '--seed')
 const span = spanOf(city)
 const ids = generatorsOf(city)
-const { scale } = cities[city]
+const { scale, xp } = cities[city]
 
 const played: CityRun[] = Array.from({ length: runs }, (_, i) => playCity(city, pace, seed + i))
 const spread = (minutes: readonly number[]) => `${time(quantile(minutes, 0.5))}  (${time(quantile(minutes, 0.1))} to ${time(quantile(minutes, 0.9))})`
@@ -48,20 +48,24 @@ table(
   }),
 )
 
-console.log(`\nItems (both chains, ${scale} times 东京's coins and XP):`)
+console.log(`\nItems (both chains, ${scale} times 东京's coins; XP ${xp.merge} a merge and ${xp.order} an order):`)
 table(
-  ['item', 'coins', 'order pays', '图鉴', 'XP', '体力 at Lv1'],
-  COIN_VALUES.map((coins, i) => [i + 1, coins * scale, Math.round(coins * scale * 1.2), CODEX_REWARDS.item[i] * scale, (2 ** i - 1) * scale, 2 ** i]),
+  ['item', 'coins', 'order pays', '图鉴', 'order XP', '体力 at Lv1'],
+  COIN_VALUES.map((coins, i) => [i + 1, coins * scale, Math.round(coins * scale * 1.2), CODEX_REWARDS.item[i] * scale, Math.round((2 ** i - 1) * xp.merge + xp.order), 2 ** i]),
 )
 
 console.log('\nPlayer levels:')
-let total = 0
+const took = played.map((run) => levelMinutes(city, run))
 table(
-  ['level', 'total XP', 'reached'],
+  ['level', 'XP', 'reached', 'took'],
   Array.from({ length: span.levels }, (_, i) => {
     const level = span.start + i + 1
-    total += xpToNext(level - 1)
-    return [level === span.start + span.levels ? `${level} (next city)` : level, total, spread(played.map((run) => run.playerLevels.get(level)!))]
+    return [
+      level === span.start + span.levels ? `${level} (next city)` : level,
+      xpToNext(level - 1),
+      spread(played.map((run) => run.playerLevels.get(level)!)),
+      spread(took.map((minutes) => minutes[i])),
+    ]
   }),
 )
 

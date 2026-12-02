@@ -114,6 +114,14 @@ function playOne(arrival: Game, city: CityId, pace: Pace, rng: Rng): { game: Gam
   return { game, run: { playerLevels, upgrades, end: minutes, orders, arrivalCoins, codexCoins } }
 }
 
+// The minutes each player level of `city` took her in `run`, in order: the first entry is from
+// her arrival to the city's second level, and the last ends at the next city's first.
+export function levelMinutes(city: CityId, run: CityRun): readonly number[] {
+  const { start, levels } = spanOf(city)
+  const at = (level: number) => (level === start ? 0 : run.playerLevels.get(level)!)
+  return Array.from({ length: levels }, (_, i) => at(start + i + 1) - at(start + i))
+}
+
 // The value at fraction `p` of the way through `values`, sorted: 0.5 is the median.
 export function quantile(values: readonly number[], p: number): number {
   const sorted = values.toSorted((a, b) => a - b)

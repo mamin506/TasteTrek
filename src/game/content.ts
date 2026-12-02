@@ -20,20 +20,36 @@ export const COIN_VALUES = [1, 3, 8, 20, 50, 115, 260, 600, 1400, 3200, 7400, 17
 // 环球食谱 tells when she can fly there.
 //   levels  how many player levels it lasts: the first city runs from level 1 until `levels`
 //           more are reached, and the next one opens there
-//   scale   how many times a 东京 item of the same level its items pay, in coins, XP, and 图鉴
-//           coins. Each player level takes more XP than the last, so a later city pays more per
-//           order to last about as long as the one before.
-export type City = { readonly name: string; readonly badge: string; readonly story: string; readonly levels: number; readonly scale: number }
+//   scale   how many times a 东京 item of the same level its items pay, in coins and 图鉴 coins
+//   xp      the XP ⭐ each of its orders pays: `merge` for each merge its items took from level 1,
+//           and `order` more for the order itself (see xpOf)
+export type City = {
+  readonly name: string
+  readonly badge: string
+  readonly story: string
+  readonly levels: number
+  readonly scale: number
+  readonly xp: { readonly merge: number; readonly order: number }
+}
 
 // Each city with content, in the order she travels them.
+//
+// One level curve runs through every city (see xpToNext), so 巴黎's levels take 1,320 to 4,200
+// XP, not much more than each other, while her generators come to make 2.65 times as much a
+// tap. Paid by the merge alone, every 巴黎 level would take about as long as the first, half
+// an hour. So a 巴黎 order pays a fixed 100 ⭐ on top of 3.5 ⭐ a merge: the 100 counts most while
+// the orders are small, as she lands, and less as they grow with her generators, so her first
+// level up comes within minutes and each level after takes a little longer than the one before.
+// Tuned with `npm run economy -- --city paris`.
 export const cities = {
-  tokyo: { name: '东京', badge: '🗼', story: '环球食谱翻开了第一页，米饭和鲜鱼的香味从东京飘来。', levels: 10, scale: 1 },
+  tokyo: { name: '东京', badge: '🗼', story: '环球食谱翻开了第一页，米饭和鲜鱼的香味从东京飘来。', levels: 10, scale: 1, xp: { merge: 1, order: 0 } },
   paris: {
     name: '巴黎',
     badge: '🥐',
     story: '环球食谱自己翻到了新的一页，可颂、奶酪和马卡龙的香味从纸上飘出来。巴黎的厨房在等你！',
     levels: 10,
     scale: 6,
+    xp: { merge: 3.5, order: 100 },
   },
 } as const satisfies Record<string, City>
 
@@ -151,18 +167,20 @@ const TOKYO_STEPS: Seven<GeneratorStep> = [
   { odds: [35, 35, 20, 10], upgradePrice: 4_500, unlockAt: 0.8, itemCap: 15 },
 ]
 
-// 巴黎's steps: the same odds, caps, and unlock points as 东京, at 东京's prices times 巴黎's
-// scale, since its items pay that much more. She arrives with what is left from 东京 (about
-// 7,000 coins), so each early level is bought the moment it unlocks, and the last Lv7 still
-// comes in the city's last fifth. Tuned with `npm run economy -- --city paris`.
+// 巴黎's steps: the same odds, caps, and unlock points as 东京. She arrives with what is left
+// from 东京 (about 7,000 coins) and buys both Lv2s at her first level up. Lv2 and Lv3 cost
+// 东京's prices times 巴黎's scale, and Lv4 to Lv7 a little more: at 东京's times the scale her
+// last level in 巴黎 came quicker than the one before, and the dearer top keeps each level a
+// little longer than the last and the last Lv7 in the city's last fifth, while every run still
+// buys it. Tuned with `npm run economy -- --city paris`.
 const PARIS_STEPS: Seven<GeneratorStep> = [
   { odds: [100], upgradePrice: 0, unlockAt: 0, itemCap: 5 },
   { odds: [85, 15], upgradePrice: 900, unlockAt: 0.1, itemCap: 7 },
   { odds: [70, 25, 5], upgradePrice: 2_400, unlockAt: 0.2, itemCap: 9 },
-  { odds: [60, 30, 10], upgradePrice: 6_000, unlockAt: 0.4, itemCap: 11 },
-  { odds: [50, 32, 14, 4], upgradePrice: 12_000, unlockAt: 0.5, itemCap: 13 },
-  { odds: [42, 35, 17, 6], upgradePrice: 21_000, unlockAt: 0.7, itemCap: 14 },
-  { odds: [35, 35, 20, 10], upgradePrice: 27_000, unlockAt: 0.8, itemCap: 15 },
+  { odds: [60, 30, 10], upgradePrice: 7_000, unlockAt: 0.4, itemCap: 11 },
+  { odds: [50, 32, 14, 4], upgradePrice: 14_000, unlockAt: 0.5, itemCap: 13 },
+  { odds: [42, 35, 17, 6], upgradePrice: 23_000, unlockAt: 0.7, itemCap: 14 },
+  { odds: [35, 35, 20, 10], upgradePrice: 31_000, unlockAt: 0.8, itemCap: 15 },
 ]
 
 // Each generator, keyed by its stable id: the city it belongs to, its name, the chain whose

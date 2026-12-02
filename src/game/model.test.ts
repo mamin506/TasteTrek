@@ -631,12 +631,28 @@ describe('cities', () => {
     expect(upgrade(at(12), 'flourSack')).toMatchObject({ result: 'upgraded', price: levelRow('flourSack', 2).upgradePrice })
   })
 
-  test("a 巴黎 order pays its scale times the coins and XP of the same 东京 order", () => {
+  test("a 巴黎 order pays its scale times the coins of the same 东京 order", () => {
     const { scale } = cities.paris
     expect(scale).toBeGreaterThan(1)
     expect(valueOf(item('bread', 3))).toBe(scale * 8)
     expect(rewardOf(orderOf([item('dairy', 4)]))).toBe(scale * rewardOf(orderOf([item('fish', 4)])))
-    expect(xpOf(orderOf([item('bread', 3)]))).toBe(scale * 3)
+  })
+
+  test('a 巴黎 order pays 100 XP and 3.5 a merge, rounded', () => {
+    // Level 3 took 3 merges, and levels 2 and 4 took 1 and 7.
+    expect(xpOf(orderOf([item('bread', 3)]))).toBe(111)
+    expect(xpOf(orderOf([item('bread', 2), item('dairy', 4)]))).toBe(128)
+  })
+
+  test("every order 巴黎 can ask for pays more XP than the 东京 order of the same items' levels", () => {
+    for (const cap of [5, 7, 9, 11, 13, 14, 15]) {
+      for (const size of ['easy', 'medium', 'big'] as const) {
+        const { from, to } = orderLevels(size, cap)
+        for (let level = from; level <= to; level++) {
+          expect(xpOf(orderOf([item('bread', level)]))).toBeGreaterThan(xpOf(orderOf([item('rice', level)])))
+        }
+      }
+    }
   })
 
   test('reaching level 11 opens 巴黎, and no other level up opens anything', () => {
