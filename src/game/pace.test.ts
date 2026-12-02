@@ -33,8 +33,9 @@ describe('东京 pace', () => {
   })
 })
 
-// 巴黎's targets, played after 东京 with the coins left from it: about as long as 东京 or a bit
-// longer, every generator level bought, and the last level 7 again a long goal.
+// 巴黎's targets, played after 东京 with the coins left from it: a start as quick as 东京's, about
+// as long as 东京 or a bit longer, every generator level bought, and the last level 7 again a
+// long goal.
 describe('巴黎 pace', () => {
   const tokyo = quantile(Array.from({ length: 20 }, (_, i) => playCity('tokyo', PACE, i + 1).end), 0.5)
   const runs = Array.from({ length: 20 }, (_, i) => playCity('paris', PACE, i + 1))
@@ -48,9 +49,13 @@ describe('巴黎 pace', () => {
     expect(median((run) => run.end)).toBeLessThanOrEqual(6.5 * 60)
   })
 
-  test('the first level and upgrade in 巴黎 come within 40 minutes', () => {
-    expect(median((run) => run.playerLevels.get(12)!)).toBeLessThanOrEqual(40)
-    expect(median((run) => Math.min(...ids.map((id) => run.upgrades[id].get(2)!)))).toBeLessThanOrEqual(40)
+  test('level 12 comes within 3 minutes of arriving and level 13 within 10, as 东京 starts', () => {
+    expect(median((run) => run.playerLevels.get(12)!)).toBeLessThanOrEqual(3)
+    expect(median((run) => run.playerLevels.get(13)!)).toBeLessThanOrEqual(10)
+  })
+
+  test('the first upgrade in 巴黎 is bought within 5 minutes of arriving', () => {
+    expect(median((run) => Math.min(...ids.map((id) => run.upgrades[id].get(2)!)))).toBeLessThanOrEqual(5)
   })
 
   test('every run buys every generator level before the city ends', () => {
